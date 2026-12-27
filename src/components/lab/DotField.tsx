@@ -62,7 +62,7 @@ export function DotField() {
   }, [theme, reduced])
   return (
     <>
-      <canvas ref={ref} className="block h-[230px] w-full" aria-label="Field of dots that bends away from the pointer" role="img" />
+      <canvas ref={ref} className="block h-[190px] w-full" aria-label="Field of dots that bends away from the pointer" role="img" />
       <div className="border-t border-line p-6"><h3 className="text-[1.15rem] font-semibold">Dot field</h3><p className="mt-1">Move across it, then press.</p></div>
     </>
   )

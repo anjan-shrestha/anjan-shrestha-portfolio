@@ -32,7 +32,7 @@ export function KycFlow() {
     </label>
   )
   return (
-    <div className="flex h-full min-h-[560px] flex-col p-6 sm:p-8">
+    <div className="flex h-full min-h-[490px] flex-col p-6 sm:p-8">
       <h3 className="text-[1.35rem] font-semibold tracking-tight">Open an account</h3>
       <p className="mt-1">A tiny KYC flow. Invent the details, then try sending it back from review.</p>
       <ol className="my-7 grid grid-cols-5 gap-1.5" aria-label="Progress">
@@ -49,7 +49,7 @@ export function KycFlow() {
             {note && <p className="rounded-lg border border-line bg-raise px-4 py-3 text-ink">{note}</p>}
             {field('name', 'Full name', name, setName)}
             {field('id', 'Made-up ID, 6 digits', id, setId)}
-            <button className="btn btn-fill mt-auto self-start">Continue</button>
+            <button className="btn btn-fill mt-2 self-start">Continue</button>
           </form>
         )}
         {step === 1 && (
@@ -62,7 +62,7 @@ export function KycFlow() {
               ))}
             </fieldset>
             {errors.doc && <p className="mt-3 text-bad">{errors.doc}</p>}
-            <button type="button" className="btn btn-fill mt-auto self-start" onClick={() => (doc ? go(2) : setErrors({ doc: 'Choose a document to continue' }))}>Attach and continue</button>
+            <button type="button" className="btn btn-fill mt-7 self-start" onClick={() => (doc ? go(2) : setErrors({ doc: 'Choose a document to continue' }))}>Attach and continue</button>
           </>
         )}
         {step === 2 && (
@@ -79,7 +79,7 @@ export function KycFlow() {
             <dl className="grid gap-3 rounded-xl border border-line bg-raise p-5">
               {[['Name', name], ['ID', id], ['Document', doc], ['Video check', 'Completed']].map(([k, v]) => <div key={k} className="flex justify-between gap-4"><dt>{k}</dt><dd className="min-w-0 text-right break-words text-ink">{v}</dd></div>)}
             </dl>
-            <div className="mt-auto flex flex-wrap gap-3 pt-6">
+            <div className="flex flex-wrap gap-3 pt-6">
               <button type="button" className="btn btn-fill" onClick={() => go(4)}>Approve</button>
               <button type="button" className="btn" onClick={() => { setNote('Sent back for correction. Your answers and document are still here.'); go(0) }}>Send back</button>
             </div>

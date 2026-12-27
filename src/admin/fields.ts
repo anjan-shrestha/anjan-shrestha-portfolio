@@ -6,7 +6,7 @@ export type Field = { key: string; label: string; hint?: string; when?: (parent:
   | { kind: 'select'; options: [value: string | number, label: string][] }
   | { kind: 'range'; min: number; max: number; step: number; unit?: string }
   | { kind: 'group'; fields: Field[]; fold?: boolean }
-  | { kind: 'items'; fields: Field[]; one: string; title: string; make: () => unknown }
+  | { kind: 'items'; fields: Field[]; one: string; title: string; make: () => unknown; extra?: { label: string; make: () => unknown }; copy?: (item: never) => unknown }
 )
 export type Section = { id: string; label: string; intro: string; fields: Field[] }
 
@@ -21,6 +21,8 @@ export const newProject = (): Project => ({
   breakdown: { problem: '', architecture: '', challenge: '', impact: '' }, flow: [], tradeoff: { title: '', before: '', after: '', why: '' },
 })
 const newPage = (): Page => ({ slug: '', title: '', intro: '', published: false, inNav: true, blocks: [{ type: 'text', text: '', url: '' }] })
+/** A case study with its headings in place, ready to fill in. */
+const newCaseStudy = (): Page => ({ ...newPage(), title: 'Case study', slug: 'case-study', blocks: ['The problem', 'What I built', 'The result'].flatMap((text): Block[] => [{ type: 'heading', text, url: '' }, { type: 'text', text: '', url: '' }]) })
 const isType = (...types: Block['type'][]) => (p: Record<string, Json>) => types.includes(p.type as Block['type'])
 
 export const sections: Section[] = [
@@ -36,7 +38,7 @@ export const sections: Section[] = [
     { key: 'seo', label: 'Search and sharing', kind: 'group', fold: true, fields: [t('title', 'Browser title'), area('description', 'Description in search results')] },
   ] },
   { id: 'projects', label: 'Projects', intro: 'The first projects get large cards. More work is the short list below them.', fields: [
-    { key: 'projects', label: 'Featured projects', kind: 'items', one: 'project', title: 'name', make: newProject, fields: [
+    { key: 'projects', label: 'Featured projects', kind: 'items', one: 'project', title: 'name', make: newProject, copy: (p: Project) => ({ ...p, id: newProject().id, name: `${p.name} copy` }), fields: [
       t('name', 'Name'), t('client', 'Client'), t('category', 'Category', 'Categories become the filter buttons'), area('summary', 'One-sentence summary'), t('role', 'Your part'), lines('stack', 'Tech stack'),
       { key: 'image', label: 'Screenshot', kind: 'image', hint: 'Replaces the illustration' },
       { key: 'illustration', label: 'Illustration', kind: 'select', when: (p) => !p.image, options: [['none', 'None'], ['forms', 'Paper to form'], ['ims', 'Rising chart'], ['broker', 'One to many'], ['core', 'Record review']] },
@@ -56,7 +58,7 @@ export const sections: Section[] = [
     { key: 'education', label: 'Education and training', kind: 'items', one: 'entry', title: 'name', make: () => ({ name: '', place: '', dates: '' }), fields: [t('name', 'Name'), t('place', 'Place'), t('dates', 'Dates')] },
   ] },
   { id: 'pages', label: 'Pages', intro: 'Extra pages, such as a blog post or case study. Unpublished pages appear only in this preview.', fields: [
-    { key: 'pages', label: 'Pages', kind: 'items', one: 'page', title: 'title', make: newPage, fields: [
+    { key: 'pages', label: 'Pages', kind: 'items', one: 'page', title: 'title', make: newPage, extra: { label: 'Add case study', make: newCaseStudy }, copy: (p: Page) => ({ ...p, title: `${p.title} copy`, slug: `${p.slug}-copy`, published: false }), fields: [
       t('title', 'Title'), { key: 'slug', label: 'Address', kind: 'slug' }, area('intro', 'Introduction'), bool('published', 'Published'), bool('inNav', 'Show in the top menu', 'The first three fit on desktop. All pages are linked in the footer'),
       { key: 'blocks', label: 'Content', kind: 'items', one: 'block', title: 'text', make: () => ({ type: 'text', text: '', url: '' }), fields: [
         { key: 'type', label: 'Type', kind: 'select', options: [['text', 'Text'], ['heading', 'Heading'], ['list', 'List'], ['image', 'Image'], ['quote', 'Quote'], ['code', 'Code'], ['button', 'Button']] },

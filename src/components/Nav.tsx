@@ -4,7 +4,7 @@ import { setPrefs, usePrefs } from '../lib/preferences'
 import { goTo, paletteOpen } from '../lib/actions'
 import { tick } from '../lib/sound'
 import { Icon } from './Icon'
-import { DisplayMenu, DisplayOptions } from './DisplayMenu'
+import { DisplayMenu, DisplayOptions, MuteButton } from './DisplayMenu'
 
 const isMac = typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.userAgent)
 
@@ -17,7 +17,7 @@ function ViewToggle() {
 }
 
 export function Nav() {
-  const { view } = usePrefs()
+  const { view, sound } = usePrefs()
   const [open, setOpen] = useState(false)
   const links = ['Projects', ...(view === 'creative' && effects.lab ? ['Lab'] : []), 'Experience', 'Contact']
 
@@ -42,7 +42,8 @@ export function Nav() {
           <button type="button" className="mx-1 hidden h-9 items-center rounded-lg border border-line px-2.5 font-mono text-[0.78rem] whitespace-nowrap hover:border-edge hover:text-ink sm:flex"
             aria-label="Open command palette" onClick={() => paletteOpen.set(true)}>{isMac ? '⌘ K' : 'Ctrl K'}</button>
           <div className="hidden items-center min-[1180px]:flex"><ViewToggle /><DisplayMenu /></div>
-          <a className="icon-btn" href={site.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Icon name="github" /></a>
+          <MuteButton />
+          <a className={`icon-btn ${sound ? 'max-sm:!hidden' : ''}`} href={site.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Icon name="github" /></a>
           {site.linkedin && <a className="icon-btn" href={site.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Icon name="linkedin" /></a>}
           <a className="btn btn-fill ml-1 !min-h-10 !px-3.5" href={site.cv} download>Resume</a>
           <button type="button" className="icon-btn min-[1180px]:!hidden" aria-label="Menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'} /></button>
@@ -50,7 +51,7 @@ export function Nav() {
         {open && (
           <div id="menu" className="border-t border-line p-3 min-[1180px]:hidden">
             <nav aria-label="Sections" className="grid text-ink">{linkList}{pageLinks}</nav>
-            <div className="mt-2 border-t border-line px-2.5 pt-2"><DisplayOptions /><div className="-ml-2.5"><ViewToggle /></div></div>
+            <div className="mt-2 border-t border-line px-2.5 pt-2"><DisplayOptions withSound /><div className="-ml-2.5"><ViewToggle /></div></div>
           </div>
         )}
       </div>

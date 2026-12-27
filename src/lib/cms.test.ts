@@ -1,6 +1,7 @@
+import { applyPreset, original, presets } from '../admin/presets'
 import { afterEach, expect, it, vi } from 'vitest'
 import raw from '../../content/site.json'
-import { validate, type Site } from '../schema'
+import { themeNames, validate, type Site } from '../schema'
 import { Conflict, extractUploads, publishToGitHub } from '../admin/publish'
 import { set } from '../admin/fields'
 import { contrast, designCss, onColor } from './design'
@@ -47,4 +48,8 @@ it('commits everything at once, and refuses when the live file moved', async () 
   await publishToGitHub(c, site, [{ path: 'a.webp', base64: 'AAAA' }], 'live')
   expect(calls.filter(([m]) => m === 'PATCH')).toHaveLength(1)
   expect(calls.at(-1)![2]!.force).toBe(false)
+})
+
+it('keeps every accent preset readable in every theme', () => {
+  for (const p of presets) { const c = applyPreset(original, p); for (const t of themeNames) for (const bg of ['page', 'card'] as const) expect(contrast(c[t].accent, c[t][bg]), `${p.name} ${t} ${bg}`).toBeGreaterThan(4.5) }
 })

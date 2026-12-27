@@ -3,7 +3,7 @@ import { slugify } from '../schema'
 import { get, type Field, type Json } from './fields'
 
 type Path = (string | number)[]
-type Ctx = { data: unknown; change: (path: Path, value: unknown) => void; onOpen?: (path: Path, index: number | null) => void; onError: (m: string) => void }
+type Ctx = { data: unknown; change: (path: Path, value: unknown) => void; onOpen?: (path: Path, index: number | null) => void; onError: (m: string) => void; onInfo: (m: string) => void }
 const input = 'mt-1.5 block w-full rounded-lg border border-line bg-page px-3 py-2.5 text-ink placeholder:text-body'
 const small = 'grid size-9 place-items-center rounded-lg text-body hover:bg-raise hover:text-ink disabled:opacity-30'
 type Rec = Record<string, Json>
@@ -28,6 +28,7 @@ function Items({ f, path, ctx }: { f: Extract<Field, { kind: 'items' }>; path: P
   const [open, setOpenState] = useState<number | null>(null)
   const setOpen = (i: number | null) => { setOpenState(i); ctx.onOpen?.(path, i) }
   const move = (i: number, by: number) => { const next = [...list]; const [x] = next.splice(i, 1); next.splice(i + by, 0, x); ctx.change(path, next); if (open === i) setOpen(i + by); else setOpen(null) }
+  const add = (item: unknown, at = list.length) => { ctx.change(path, [...list.slice(0, at), item, ...list.slice(at)]); setOpen(at) }
   return (
     <fieldset>
       <legend className="mb-2 text-[1.08rem] font-semibold text-ink">{f.label}</legend>
@@ -40,14 +41,18 @@ function Items({ f, path, ctx }: { f: Extract<Field, { kind: 'items' }>; path: P
                 <button type="button" aria-expanded={open === i} className="min-h-12 min-w-0 flex-1 truncate px-4 text-left text-ink" onClick={() => setOpen(open === i ? null : i)}>{name}{item.published === false && <span className="ml-2 text-[0.88rem] text-body">Not published</span>}</button>
                 <button type="button" className={small} disabled={!i} aria-label={`Move ${name} up`} onClick={() => move(i, -1)}>↑</button>
                 <button type="button" className={small} disabled={i === list.length - 1} aria-label={`Move ${name} down`} onClick={() => move(i, 1)}>↓</button>
-                <button type="button" className={small} aria-label={`Delete ${name}`} title="Delete" onClick={() => { ctx.change(path, list.filter((_, j) => j !== i)); setOpen(null) }}>✕</button>
+                {f.copy && <button type="button" className={small} aria-label={`Duplicate ${name}`} title="Duplicate" onClick={() => add((f.copy as (x: Rec) => unknown)(structuredClone(item)), i + 1)}>⧉</button>}
+                <button type="button" className={small} aria-label={`Delete ${name}`} title="Delete" onClick={() => { ctx.change(path, list.filter((_, j) => j !== i)); setOpen(null); ctx.onInfo(`Deleted "${name}". Undo brings it back.`) }}>✕</button>
               </div>
               {open === i && <div className="grid gap-5 border-t border-line p-4"><Fields fields={f.fields} path={[...path, i]} ctx={ctx} /></div>}
             </li>
           )
         })}
       </ul>
-      <button type="button" className="btn mt-2" onClick={() => { ctx.change(path, [...list, f.make()]); setOpen(list.length) }}>Add {f.one}</button>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button type="button" className="btn" onClick={() => add(f.make())}>Add {f.one}</button>
+        {f.extra && <button type="button" className="btn" onClick={() => add(f.extra!.make())}>{f.extra.label}</button>}
+      </div>
     </fieldset>
   )
 }

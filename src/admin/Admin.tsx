@@ -22,11 +22,13 @@ export function Admin() {
   const [theme, setTheme] = useState<ThemeName>('dark')
   const [page, setPage] = useState('')
   const [phone, setPhone] = useState(false)
+  const [peek, setPeek] = useState(false)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<Note>(null)
   const history = useRef<{ data: Site; key: string; at: number }[]>([])
   const [undoable, setUndoable] = useState(false)
   const frame = useRef<HTMLIFrameElement>(null)
+  const scroll = useRef(0)
 
   /** Starts from a loaded version, bringing back an unpublished draft if there is one. */
   const start = useCallback((next: Base) => {
@@ -72,7 +74,13 @@ export function Admin() {
   }, [data, theme])
   useEffect(() => {
     send()
-    const ready = (e: MessageEvent) => { if (e.origin === location.origin && e.data?.type === 'cms-ready') send() }
+    const ready = (e: MessageEvent) => {
+      if (e.origin !== location.origin || e.data?.type !== 'cms-ready') return
+      send()
+      const win = frame.current?.contentWindow
+      if (scroll.current) win?.scrollTo({ top: scroll.current, behavior: 'instant' })
+      else if (!new URLSearchParams(win?.location.search).has('page')) showSection(frame.current, location.hash.slice(1))
+    }
     window.addEventListener('message', ready)
     return () => window.removeEventListener('message', ready)
   }, [send])
@@ -81,7 +89,7 @@ export function Admin() {
   useEffect(() => {
     if (!content) return
     if (first.current) { first.current = false; return }
-    const id = setTimeout(() => frame.current?.contentWindow?.location.reload(), 700)
+    const id = setTimeout(() => { const win = frame.current?.contentWindow; scroll.current = win?.scrollY ?? 0; win?.location.reload() }, 700)
     return () => clearTimeout(id)
   }, [content])
 
@@ -113,6 +121,25 @@ export function Admin() {
     } catch (e) { setNote({ kind: 'bad', text: (e as Error).message }); if (e instanceof Conflict) setStale(true) }
     setBusy(false)
   }
+  // Ctrl or Cmd + S saves, as in any editor.
+  const save = useRef(publish)
+  useEffect(() => { save.current = publish })
+  const canSave = dirty && !busy
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (canSave) void save.current() } }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [canSave])
+  const restore = async (file: File | undefined) => {
+    if (!file || !data) return
+    try {
+      const next = JSON.parse(await file.text()) as Site
+      if (!validateShape(next)) throw new Error()
+      const wrong = validate(clean(next))
+      if (wrong.length) return setNote({ kind: 'bad', text: `This backup has problems: ${wrong.join('. ')}.` })
+      change([], next); setNote({ kind: 'ok', text: 'Backup loaded as a draft. Check the preview, then save or publish. Undo goes back.' })
+    } catch { setNote({ kind: 'bad', text: 'That file is not a backup of this site.' }) }
+  }
   const reload = async () => {
     setBusy(true)
     try {
@@ -130,12 +157,14 @@ export function Admin() {
 
   if (!data || !base) return <p className="p-10" role="status">{note?.text ?? 'Loading your site'}</p>
   const section = sections.find((s) => s.id === tab)
-  const go = (id: string) => { setTab(id); setPage(''); window.history.replaceState(null, '', `#${id}`) }
+  const go = (id: string) => { setTab(id); setPage(''); window.history.replaceState(null, '', `#${id}`); scroll.current = 0; if (!page) showSection(frame.current, id) }
   return (
     <div className="grid h-dvh grid-rows-[auto_1fr] text-[0.97rem]">
       <header className="flex flex-wrap items-center gap-2 border-b border-line bg-card px-4 py-2.5">
         <h1 className="mr-2 text-[1.05rem]">Edit your site</h1>
-        <p className="mr-auto" role="status">{busy ? 'Working' : dirty ? 'Unpublished changes' : 'Everything is published'}</p>
+        <p className="mr-auto" role="status">{busy ? 'Working' : dirty ? (local ? 'Unsaved changes' : 'Unpublished changes') : local ? 'Everything is saved' : 'Everything is published'}</p>
+        <a className="link mr-2" href="/" target="_blank" rel="noreferrer">View site</a>
+        <button type="button" className="btn !min-h-10 lg:!hidden" aria-pressed={peek} onClick={() => setPeek(!peek)}>{peek ? 'Edit' : 'Preview'}</button>
         <button type="button" className="btn !min-h-10" disabled={!undoable} onClick={undo}>Undo</button>
         <button type="button" className="btn !min-h-10" disabled={!dirty} onClick={discard}>Discard draft</button>
         <button type="button" className="btn btn-fill !min-h-10 disabled:opacity-50" disabled={busy || !dirty} onClick={() => void publish()}>{local ? 'Save' : 'Publish'}</button>
@@ -144,20 +173,20 @@ export function Admin() {
         <nav aria-label="Editor sections" className="flex gap-1 overflow-x-auto border-line p-3 max-lg:border-b lg:flex-col lg:border-r">
           {[...sections, { id: 'publish', label: 'Publishing' }].map((s) => <button key={s.id} type="button" aria-current={tab === s.id ? 'page' : undefined} onClick={() => go(s.id)} className="min-h-10 rounded-lg px-3 text-left whitespace-nowrap hover:text-ink aria-[current]:bg-raise aria-[current]:text-accent">{s.label}</button>)}
         </nav>
-        <main className="min-h-0 overflow-y-auto border-line p-5 lg:border-r">
+        <main className={`min-h-0 overflow-y-auto border-line p-5 lg:border-r ${peek ? 'max-lg:hidden' : ''}`}>
           {note && <p role={note.kind === 'bad' ? 'alert' : 'status'} className={`mb-5 rounded-xl border border-line bg-raise p-4 ${note.kind === 'bad' ? 'text-bad' : 'text-ink'}`}>{note.text}</p>}
           {stale && <div className="mb-5 rounded-xl border border-line bg-raise p-4 text-ink"><p>The live site changed after this draft was started. Publishing the draft replaces those changes.</p><button type="button" className="link mt-2" disabled={busy} onClick={() => void reload()}>Load the live version to compare against</button></div>}
           {section ? (
             <div key={tab}>
               <h2 className="text-[1.6rem] tracking-tight">{section.label}</h2><p className="mt-1 mb-7">{section.intro}</p>
               <div className="grid gap-9">
-                <Fields fields={section.fields} path={[]} ctx={{ data, change, onError: (text) => setNote({ kind: 'bad', text }), onOpen: (path, i) => { if (path.join() === 'pages') setPage(i === null ? '' : data.pages[i]?.slug ?? '') } }} />
+                <Fields fields={section.fields} path={[]} ctx={{ data, change, onError: (text) => setNote({ kind: 'bad', text }), onInfo: (text) => setNote({ kind: 'ok', text }), onOpen: (path, i) => { if (path.join() === 'pages') setPage(i === null ? '' : data.pages[i]?.slug ?? '') } }} />
                 {tab === 'design' && <Colors site={data} theme={theme} setTheme={setTheme} change={change} />}
               </div>
             </div>
-          ) : <Publishing local={local} conn={conn} busy={busy} problems={problems} repo={data.profile.repo} connect={connect} disconnect={() => { sessionStorage.removeItem('cms-connection'); setConn(null) }} data={data} setRepo={(v) => change(['profile', 'repo'], v)} />}
+          ) : <Publishing local={local} conn={conn} busy={busy} problems={problems} repo={data.profile.repo} connect={connect} disconnect={() => { sessionStorage.removeItem('cms-connection'); setConn(null) }} data={data} setRepo={(v) => change(['profile', 'repo'], v)} restore={restore} />}
         </main>
-        <section aria-label="Preview" className="hidden min-h-0 flex-col bg-page lg:flex">
+        <section aria-label="Preview" className={`min-h-0 flex-col bg-page lg:flex ${peek ? 'flex' : 'hidden'}`}>
           <div className="flex items-center gap-3 border-b border-line px-4 py-2"><span className="mr-auto">Preview{page && ` of /${page}`}</span>
             <div className="seg" role="group" aria-label="Preview size"><button type="button" aria-pressed={!phone} onClick={() => setPhone(false)}>Desktop</button><button type="button" aria-pressed={phone} onClick={() => setPhone(true)}>Phone</button></div></div>
           <iframe ref={frame} title="Site preview" src={`/?preview=1${page ? `&page=${encodeURIComponent(page)}` : ''}`} className={`min-h-0 flex-1 border-0 ${phone ? 'mx-auto w-[390px] border-x border-line' : 'w-full'}`} />
@@ -166,9 +195,15 @@ export function Admin() {
     </div>
   )
 }
+/** Brings the part being edited into view in the preview. */
+function showSection(frame: HTMLIFrameElement | null, tab: string) {
+  const id = ({ projects: 'projects', skills: 'experience', experience: 'experience' } as Record<string, string>)[tab]
+  if (id) frame?.contentDocument?.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  else frame?.contentWindow?.scrollTo({ top: 0, behavior: 'instant' })
+}
 const validateShape = (d: Site) => { try { return !!d.design.colors.ultra && !!d.effects && !!d.chat && !!d.story && Array.isArray(d.pages) && Array.isArray(d.projects) } catch { return false } }
 
-function Publishing({ local, conn, busy, problems, repo, connect, disconnect, data, setRepo }: { local: boolean; conn: Connection | null; busy: boolean; problems: string[]; repo: string; connect: (c: Connection) => Promise<void>; disconnect: () => void; data: Site; setRepo: (v: string) => void }) {
+function Publishing({ local, conn, busy, problems, repo, connect, disconnect, data, setRepo, restore }: { restore: (f: File | undefined) => Promise<void>; local: boolean; conn: Connection | null; busy: boolean; problems: string[]; repo: string; connect: (c: Connection) => Promise<void>; disconnect: () => void; data: Site; setRepo: (v: string) => void }) {
   const field = 'mt-1.5 block w-full rounded-lg border border-line bg-page px-3 py-2.5 text-ink'
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -194,7 +229,7 @@ function Publishing({ local, conn, busy, problems, repo, connect, disconnect, da
         </form>
       ))}
       <label className="text-ink">Repository shown on the site<input className={field} value={repo} placeholder="owner/name" onChange={(e) => setRepo(e.target.value)} /><span className="mt-1 block text-[0.88rem] text-body">Turns on live activity in the "Last shipped" card</span></label>
-      <div><h3 className="font-semibold">Backup</h3><p className="mt-1 mb-3">Download everything in this draft as one file.</p><button type="button" className="btn" onClick={backup}>Download backup</button></div>
+      <div><h3 className="font-semibold">Backup</h3><p className="mt-1 mb-3">Download everything in this draft as one file, or load an earlier backup as a new draft.</p><div className="flex flex-wrap gap-2"><button type="button" className="btn" onClick={backup}>Download backup</button><label className="btn cursor-pointer focus-within:border-edge">Restore backup<input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} /></label></div></div>
     </div>
   )
 }

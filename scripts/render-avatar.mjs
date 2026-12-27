@@ -7,7 +7,7 @@ await Promise.all([
     const p = await b.newPage({ viewport: { width: 700, height: 1000 }, deviceScaleFactor: 1.5, reducedMotion: 'reduce' })
     await p.goto(url); await p.waitForSelector('canvas'); await p.waitForTimeout(3500)
     // Clear everything behind the canvas so the PNG keeps its transparency.
-    await p.addStyleTag({ content: 'html, body, .card { background: none !important; border-color: transparent !important } body::before, header { display: none !important }' })
+    await p.addStyleTag({ content: 'html, body, .card { background: none !important; border-color: transparent !important } body::before, header, #root > .no-print { display: none !important }' })
     await p.locator('.stage canvas').screenshot({ path: 'public/images/avatar-cartoon.png', omitBackground: true })
   })(),
   (async () => {

@@ -5,7 +5,7 @@ import { Icon } from './Icon'
 export function Footer() {
   return (
     <footer id="contact" tabIndex={-1} className="border-t border-line outline-none">
-      <div className="wrap py-24 lg:py-32">
+      <div className="wrap pt-20 pb-24 lg:py-28">
         <h2 className="max-w-[12ch] text-[clamp(2.8rem,9vw,7rem)] leading-[0.95] font-semibold tracking-[-0.05em]">{headings.contact}</h2>
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <button type="button" className="btn btn-fill max-w-full" onClick={() => void copyEmail()}><Icon name="copy" />{site.email}</button>

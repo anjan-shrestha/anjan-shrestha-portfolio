@@ -2,6 +2,10 @@
 // Node names used by the site: Head, Body, Arm, LidL, LidR, BrowL, BrowR, Mouth, Teeth.
 import { writeFile } from 'node:fs/promises'
 import * as THREE from 'three'
+import { NodeIO } from '@gltf-transform/core'
+import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions'
+import { quantize, reorder, weld } from '@gltf-transform/functions'
+import { MeshoptEncoder } from 'meshoptimizer'
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js'
 import c from './avatar.config.mjs'
 
@@ -145,8 +149,10 @@ for (const s of [-1, 1]) {
     const x = ex + s * t, y = 0.35 + [-0.012, 0.012, 0.028, 0.004][i]
     return new THREE.Vector3(x - ex, y - 0.35, faceZ(x, y) - faceZ(ex, 0.35) + 0.012)
   })
-  const brow = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, c.browWeight, 12), M.brow, `Brow${L}`, [ex, 0.35, faceZ(ex, 0.35)], [1, 1.15, 1])
-  for (const i of [0, 3]) brow.add(mesh(new THREE.SphereGeometry(c.browWeight, 12, 12), M.brow, `BrowEnd${L}${i}`, pts[i].toArray()))
+  // Thick near the nose and tapering outward. Built in place, then moved so it still turns about its own center.
+  const at = new THREE.Vector3(ex, 0.35, faceZ(ex, 0.35))
+  const brow = mesh(strand(pts.map((p) => p.clone().add(at)), c.browWeight * 1.25, 0.7).translate(-at.x, -at.y, -at.z), M.brow, `Brow${L}`, at.toArray())
+  brow.add(mesh(new THREE.SphereGeometry(c.browWeight * 0.72, 12, 12), M.brow, `BrowEnd${L}`, pts[0].toArray(), [1, 1, 0.75]))
   head.add(brow)
 }
 
@@ -192,20 +198,19 @@ if (c.beard) {
   // Beard: a thin shell along the jaw and chin that rises to the sideburns and leaves the mouth clear.
   const line = (d) => {
     const x = Math.abs(d.x)
-    return THREE.MathUtils.lerp(-0.63, -0.44, smooth(x, 0.1, 0.4)) + 0.56 * smooth(x, 0.55, 0.93)
+    return THREE.MathUtils.lerp(-0.61, -0.37, smooth(x, 0.12, 0.36)) + 0.5 * smooth(x, 0.55, 0.93)
   }
   head.add(mesh(shape((d) => {
-    const on = smooth(line(d) - d.y, -0.05, 0.12) * smooth(d.z, -0.3, -0.08)
+    const on = smooth(line(d) - d.y, -0.05, 0.12) * smooth(d.z, -0.14, 0.04)
     const chin = 0.05 * smooth(-d.y, 0.55, 0.95) * Math.max(0, d.z)
     return headPoint(d).multiplyScalar(THREE.MathUtils.lerp(0.95, 1.028 + chin, on))
   }, 128, 110), M.beard, 'Beard'))
-  // Moustache, running down past the corners of the mouth into the beard.
+  // Moustache: tapers past the corners of the mouth and into the beard.
   for (const s of [-1, 1]) {
-    const pts = [[0.012, my + 0.112], [0.12, my + 0.12], [0.24, my + 0.07], [0.315, my - 0.04], [0.33, my - 0.18]].map(([x, y]) => new THREE.Vector3(s * x, y, faceZ(s * x, y) + 0.006))
-    head.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, 0.046, 12), M.beard, `Moustache${s}`))
-    head.add(mesh(new THREE.SphereGeometry(0.046, 12, 12), M.beard, `MoustacheEnd${s}`, pts[0].toArray()))
+    const pts = [[-0.012, my + 0.1], [0.1, my + 0.108], [0.2, my + 0.075], [0.28, my + 0.005], [0.31, my - 0.07]].map(([x, y]) => new THREE.Vector3(s * x, y, faceZ(s * x, y) + 0.006))
+    head.add(mesh(strand(pts, 0.05, 0.6), M.beard, `Moustache${s}`))
   }
-  head.add(mesh(new THREE.SphereGeometry(1, 20, 16), M.beard, 'SoulPatch', [0, my - 0.115, faceZ(0, my - 0.115)], [0.07, 0.075, 0.03]))
+  head.add(mesh(new THREE.SphereGeometry(1, 20, 16), M.beard, 'SoulPatch', [0, my - 0.165, faceZ(0, my - 0.165)], [0.04, 0.09, 0.028]))
 }
 if (c.glasses) {
   for (const s of [-1, 1]) {
@@ -241,5 +246,12 @@ arm.rotation.z = -2.6
 
 const scene = new THREE.Scene(); scene.name = 'Avatar'; scene.add(body, head, arm)
 const glb = await new GLTFExporter().parseAsync(scene, { binary: true })
-await writeFile('public/models/avatar.glb', Buffer.from(glb))
-console.log('avatar.glb', Math.round(glb.byteLength / 1024), 'KB')
+// Compressed for the web. Only normals are rounded, so every part keeps its own pivot.
+await MeshoptEncoder.ready
+const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder })
+const doc = await io.readBinary(new Uint8Array(glb))
+await doc.transform(weld(), quantize({ pattern: /^NORMAL$/, patternTargets: /^NORMAL$/, quantizeNormal: 8 }), reorder({ encoder: MeshoptEncoder }))
+doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE })
+const small = await io.writeBinary(doc)
+await writeFile('public/models/avatar.glb', small)
+console.log('avatar.glb', Math.round(small.byteLength / 1024), 'KB')

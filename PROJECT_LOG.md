@@ -15,7 +15,7 @@ What this site is, how it fits together, and why it was built this way. Add a da
 | Build, page files, local saving | `vite-cms.ts` |
 
 ## Features
-- **Themes**: Dark, Light and Ultra, with a Display menu for theme, sound and motion
+- **Themes**: Dark, Light and Ultra, with a Display menu for theme and motion, and a mute button always in view on desktop
 - **Hero**: 3D avatar that follows the cursor, with moods: focused while a breakdown is open, grin in the Lab, wave when the email is copied
 - **Scroll story**: one bank application goes from form to approved as the visitor scrolls
 - **Projects**: filters and an engineering breakdown with overview, system flow and trade-off
@@ -23,7 +23,7 @@ What this site is, how it fits together, and why it was built this way. Add a da
 - **Recruiter view**: compact, printable, no 3D. Share it with `/?view=recruiter`
 - **Command palette**: Ctrl or Cmd + K. Secret words: `lime`, `roast`, `stack`. The Konami code works too
 - **Last shipped card**: deploy and test results, with a fallback if GitHub is unavailable
-- **CMS**: draft, live preview, undo, checks before publishing
+- **CMS**: draft, live preview, undo, checks before publishing, accent presets, duplicate, case study template, backup and restore, Ctrl or Cmd + S, and a preview switch on phones
 - **Chat assistant**: answers from the site's own content
 
 ## Decisions
@@ -45,3 +45,8 @@ What this site is, how it fits together, and why it was built this way. Add a da
 - Added the CMS and extra pages; moved all content and design settings to `content/site.json`
 - Added the chat assistant
 - Added the scroll story and moved theme, sound and motion into one Display menu
+- Tested every requested feature and fixed what turned up:
+  - Avatar: tapered moustache and brows, beard joins at the mouth, model compressed from 2 MB to under 700 KB, still picture shown while it loads
+  - Mute button back in the menu bar; ticker pause button no longer sits under the chat button; chat button steps aside on phones while reading
+  - Chat: works with models that have no fallback (Claude Haiku 5.5), links are clickable, better answers when the AI is offline
+  - CMS: accent presets, reset colors, duplicate, case study template, restore backup, keyboard save, preview follows the section being edited

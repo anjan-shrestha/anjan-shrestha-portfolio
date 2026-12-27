@@ -11,7 +11,7 @@
 @import '@fontsource-variable/jetbrains-mono';
 
 /* Colors, fonts, corners and effect settings come from content/site.json through src/lib/design.ts. */
-:root { --badge: #4d7c0f; --on-badge: #f4f6f5; }
+:root { --on-badge: #f4f6f5; }
 @theme inline {
   --color-page: var(--page); --color-card: var(--card); --color-raise: var(--raise); --color-line: var(--line);
   --color-ink: var(--ink); --color-body: var(--body); --color-accent: var(--accent); --color-edge: var(--edge);

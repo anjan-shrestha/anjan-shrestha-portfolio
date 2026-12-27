@@ -14,13 +14,13 @@ export function Lab() {
     return () => { io.disconnect(); setMoodSource({ lab: false }) }
   }, [])
   return (
-    <section id="lab" ref={ref} tabIndex={-1} className="wrap py-24 lg:py-32">
+    <section id="lab" ref={ref} tabIndex={-1} className="wrap py-16 lg:py-28">
       <h2 className="title">{headings.lab}</h2>
       <p className="mt-4 mb-10 max-w-[56ch] text-[1.1rem]">{headings.labIntro}</p>
       <div className="grid gap-5 lg:grid-cols-2">
-        <SpotlightCard className="lg:row-span-2"><KycFlow /></SpotlightCard>
-        <SpotlightCard><DotField /></SpotlightCard>
+        <SpotlightCard><KycFlow /></SpotlightCard>
         <SpotlightCard><CacheRace /></SpotlightCard>
+        <SpotlightCard className="lg:col-span-2"><DotField /></SpotlightCard>
       </div>
     </section>
   )

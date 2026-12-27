@@ -12,7 +12,7 @@ function themeCss(name: string, p: Palette, glow: number) {
   const light = luminance(p.page) > 0.4
   const vars = {
     page: p.page, card: p.card, line: p.line, ink: p.ink, body: p.body, accent: p.accent, edge: p.edge, fill: p.fill,
-    raise: mix(p.card, p.ink, light ? 7 : 3.5), 'on-fill': onColor(p.fill), 'fill-hover': mix(p.fill, light ? '#000' : '#fff', 14),
+    raise: mix(p.card, p.ink, light ? 7 : 3.5), 'on-fill': onColor(p.fill), badge: mix(p.edge, '#000', name === 'ultra' ? 45 : 25), 'fill-hover': mix(p.fill, light ? '#000' : '#fff', 14),
     glow: mix('transparent', p.edge, name === 'ultra' ? Math.min(100, glow * 1.6) : glow), dot: mix('transparent', p.ink, light ? 8 : name === 'ultra' ? 9 : 5.5),
     glass: mix('transparent', p.card, 80), bad: light ? '#a83a28' : '#f29b8c',
   }

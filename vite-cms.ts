@@ -63,7 +63,7 @@ export function cms(): Plugin {
           res.writeHead(out.status, Object.fromEntries(out.headers))
           if (out.body) for await (const part of out.body as unknown as AsyncIterable<Uint8Array>) res.write(part)
           res.end()
-        }).catch(() => { if (!res.headersSent) res.statusCode = 500; res.end() })
+        }).catch(() => { if (res.headersSent) return res.destroy(); res.statusCode = 500; res.end() }) // a half-sent answer must not look complete
       })
       server.middlewares.use((req, res, next) => {
         const path = req.url?.split('?')[0]

@@ -23,7 +23,7 @@ function BundleCard() {
 
 export function Bento() {
   return (
-    <section id="experience" tabIndex={-1} className="wrap py-24 lg:py-32">
+    <section id="experience" tabIndex={-1} className="wrap py-16 lg:py-28">
       <h2 className="title mb-10">{headings.experience}</h2>
       <div className="grid gap-5 lg:grid-cols-5">
         <SpotlightCard className="p-6 sm:p-8 lg:col-span-3 lg:row-span-3">

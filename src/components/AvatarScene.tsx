@@ -16,7 +16,7 @@ const poses: Record<Mood, { tilt: number; pitch: number; grin: number; brow: num
 }
 
 function Avatar({ reduced, tracking, onLoad }: { reduced: boolean; tracking: boolean; onLoad: () => void }) {
-  const { scene } = useGLTF(MODEL, false, false)
+  const { scene } = useGLTF(MODEL, false, true)
   const invalidate = useThree((s) => s.invalidate)
   const size = useThree((s) => s.size)
   const current = mood.use()

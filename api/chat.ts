@@ -3,6 +3,9 @@ import Anthropic from '@anthropic-ai/sdk'
 import site from '../content/site.json' with { type: 'json' }
 
 const MODEL = process.env.CHAT_MODEL || 'claude-opus-5-6'
+// Only these models accept the fallback setting. Others, such as Claude Haiku 5.5, reject the whole request.
+const canFallBack = ['claude-fable-5', 'claude-fable-5-1', 'claude-fable-5-2', 'claude-opus-5', 'claude-opus-5-5', 'claude-opus-5-6', 'claude-sonnet-5-5', 'claude-sonnet-5-6']
+export const fallbackFor = (model: string) => (canFallBack.includes(model) ? { betas: ['server-side-fallback-2026-07-01' as const], fallbacks: 'default' as const } : {})
 const MAX_CHARS = 500, MAX_TURNS = 12, LIMIT = 15, WINDOW = 10 * 60_000
 
 const { profile, focus, projects, moreWork, experience, stack, education, pages, chat } = site as unknown as import('../src/schema.js').Site
@@ -66,7 +69,7 @@ export async function POST(request: Request): Promise<Response> {
       system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
       messages,
       // If a safety check declines a harmless question, another model answers it in the same call.
-      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+      ...fallbackFor(MODEL),
     }, { signal: request.signal })
     const encoder = new TextEncoder()
     const body = new ReadableStream<Uint8Array>({

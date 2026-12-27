@@ -15,7 +15,7 @@ export function Projects() {
   const [open, setOpen] = useState<Project | null>(null)
   const shown = projects.filter((p) => filter === 'All' || p.category === filter)
   return (
-    <section id="projects" tabIndex={-1} className="wrap py-24 lg:py-32">
+    <section id="projects" tabIndex={-1} className="wrap py-16 lg:py-28">
       <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
         <h2 className="title max-w-[17ch]">{headings.projects}</h2>
         {filters.length > 2 && <div className="seg flex-wrap" role="group" aria-label="Filter projects">

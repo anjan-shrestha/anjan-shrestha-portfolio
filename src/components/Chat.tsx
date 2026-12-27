@@ -8,6 +8,10 @@ import { Icon } from './Icon'
 type Message = { role: 'user' | 'assistant'; content: string }
 const { chat } = data
 
+/** Turns web and email addresses into links. Everything else stays plain text. */
+const linked = (text: string) => text.split(/(https:\/\/[^\s<>"]+[^\s<>".,;:!?)]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/).map((part, i) => i % 2
+  ? <a key={i} className="link" href={part.startsWith('https://') ? part : `mailto:${part}`} target={part.startsWith('https://') ? '_blank' : undefined} rel="noreferrer">{part}</a> : part)
+
 export function Chat() {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
@@ -22,6 +26,19 @@ export function Chat() {
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }) }, [messages, open])
   useEffect(() => { if (open) input.current?.focus({ preventScroll: true }) }, [open])
   useEffect(() => () => request.current?.abort(), [])
+  // On phones the button steps aside while someone reads down the page.
+  const [tucked, setTucked] = useState(false)
+  useEffect(() => {
+    let last = scrollY
+    const on = () => {
+      const moved = scrollY - last, end = scrollY + innerHeight > document.documentElement.scrollHeight - 120
+      if (Math.abs(moved) < 8 && !end) return
+      last = scrollY
+      setTucked(moved > 0 && !end && scrollY > 80)
+    }
+    addEventListener('scroll', on, { passive: true })
+    return () => removeEventListener('scroll', on)
+  }, [])
   const close = () => { setOpen(false); launcher.current?.focus() }
 
   const ask = async (question: string) => {
@@ -64,7 +81,7 @@ export function Chat() {
             <div ref={log} role="log" aria-live="polite" aria-busy={busy} tabIndex={0} className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
               <p className="mr-8 rounded-xl bg-raise px-4 py-2.5 text-ink">{chat.greeting}</p>
               {messages.map((m, i) => (
-                <p key={i} className={`rounded-xl px-4 py-2.5 break-words whitespace-pre-wrap ${m.role === 'user' ? 'ml-8 self-end bg-badge text-on-badge' : 'mr-8 self-start bg-raise text-ink'}`}><span className="sr-only">{m.role === 'user' ? 'You: ' : 'Assistant: '}</span>{m.content}</p>
+                <p key={i} className={`rounded-xl px-4 py-2.5 break-words whitespace-pre-wrap ${m.role === 'user' ? 'ml-8 self-end bg-badge text-on-badge' : 'mr-8 self-start bg-raise text-ink'}`}><span className="sr-only">{m.role === 'user' ? 'You: ' : 'Assistant: '}</span>{m.role === 'user' ? m.content : linked(m.content)}</p>
               ))}
               {busy && messages.at(-1)?.role === 'user' && <p className="mr-8 self-start rounded-xl bg-raise px-4 py-2.5">Thinking</p>}
               {!messages.length && <div className="mt-auto grid justify-items-start gap-2">{chat.suggestions.map((s) => <button key={s} type="button" className="rounded-xl border border-line px-4 py-2 text-left text-ink hover:border-edge" onClick={() => void ask(s)}>{s}</button>)}</div>}
@@ -82,7 +99,7 @@ export function Chat() {
         )}
       </AnimatePresence>
       <button ref={launcher} type="button" aria-expanded={open} aria-label={open ? 'Close chat' : chat.title} onClick={() => { tick(); setOpen(!open) }}
-        className="btn btn-fill fixed right-4 bottom-4 z-40 !min-h-12 shadow-lg"><Icon name={open ? 'close' : 'chat'} /><span className="max-sm:sr-only">{open ? 'Close' : 'Ask AI'}</span></button>
+        className={`btn btn-fill fixed right-4 bottom-4 z-40 !min-h-12 shadow-lg !transition-[translate,opacity,background-color] duration-200 ${tucked && !open ? 'max-sm:translate-y-20 max-sm:opacity-0 max-sm:focus-visible:translate-y-0 max-sm:focus-visible:opacity-100' : ''}`}><Icon name={open ? 'close' : 'chat'} /><span className="max-sm:sr-only">{open ? 'Close' : 'Ask AI'}</span></button>
     </div>
   )
 }

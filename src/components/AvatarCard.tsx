@@ -48,7 +48,7 @@ export function AvatarCard() {
 
   // Docks only where the page margin has room, or while a breakdown covers the page.
   const docked = !inView && wide && !dismissed && effects.avatarDock && effects.avatar3d && (gutter || reading)
-  const skeleton = <div className="skeleton absolute inset-0 rounded-[inherit]" role="img" aria-label="Loading avatar" />
+  const skeleton = <div className="skeleton absolute inset-0 rounded-[inherit]" role="img" aria-label="Loading avatar"><img src="/images/avatar-cartoon.png" alt="" className="h-full w-full object-contain object-bottom opacity-60" /></div>
   return (
     <div ref={slot} className="card relative mx-auto aspect-[1/1.08] w-full max-w-[480px]" style={{ backgroundImage: 'radial-gradient(circle at 50% 55%, var(--glow), transparent 68%)' }}>
       <div className="stage no-print" data-docked={docked} data-large={reading}>

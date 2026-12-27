@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { POST, readMessages } from '../../api/chat'
+import { fallbackFor, POST, readMessages } from '../../api/chat'
 
 const user = (content: string) => ({ role: 'user', content })
 const call = (body: unknown, headers: Record<string, string> = {}) => POST(new Request('https://site.test/api/chat', {
@@ -19,7 +19,7 @@ it('streams the answer as plain text', async () => {
   expect(await res.text()).toBe('Anjan built IMS.')
   const sent = JSON.parse(api.mock.calls[0][1].body)
   expect(sent.system[0].text).toContain('Kamana Sewa Bikas Bank')
-  expect(sent.system[0].text).not.toMatch(/9861692690/)
+  expect(sent.system[0].text).not.toMatch(/9[678]\d{8}/)
 })
 it('replies politely to a refusal', async () => {
   api.mockResolvedValue(sse([stop('refusal'), { type: 'message_stop' }]))
@@ -43,4 +43,8 @@ it('keeps recent turns and starts with the visitor', () => {
   const long = Array.from({ length: 21 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` }))
   const out = readMessages({ messages: long })!
   expect(out[0].role).toBe('user'); expect(out.at(-1)!.content).toBe('m20'); expect(out.length).toBeLessThanOrEqual(12)
+})
+it('asks for a fallback only on models that accept it', () => {
+  expect(fallbackFor('claude-opus-5-6')).toMatchObject({ fallbacks: 'default' })
+  expect(fallbackFor('claude-haiku-5-5')).toEqual({})
 })
