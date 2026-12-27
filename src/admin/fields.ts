@@ -1,0 +1,103 @@
+import { mono, sans, themeNames, type Block, type Page, type Project, type Site } from '../schema'
+
+export type Json = string | number | boolean | Json[] | { [k: string]: Json }
+export type Field = { key: string; label: string; hint?: string; when?: (parent: Record<string, Json>) => boolean } & (
+  | { kind: 'text' | 'area' | 'lines' | 'code' | 'bool' | 'color' | 'image' | 'pdf' | 'slug' }
+  | { kind: 'select'; options: [value: string | number, label: string][] }
+  | { kind: 'range'; min: number; max: number; step: number; unit?: string }
+  | { kind: 'group'; fields: Field[]; fold?: boolean }
+  | { kind: 'items'; fields: Field[]; one: string; title: string; make: () => unknown }
+)
+export type Section = { id: string; label: string; intro: string; fields: Field[] }
+
+const t = (key: string, label: string, hint?: string): Field => ({ key, label, hint, kind: 'text' })
+const area = (key: string, label: string, hint?: string): Field => ({ key, label, hint, kind: 'area' })
+const lines = (key: string, label: string, hint = 'One per line'): Field => ({ key, label, hint, kind: 'lines' })
+const bool = (key: string, label: string, hint?: string): Field => ({ key, label, hint, kind: 'bool' })
+const opts = (a: string[]): [string, string][] => a.map((x) => [x, x])
+
+export const newProject = (): Project => ({
+  id: `project-${Math.random().toString(36).slice(2, 9)}`, name: '', client: '', category: '', summary: '', role: '', stack: [], live: '', repo: '', image: '', illustration: 'none',
+  breakdown: { problem: '', architecture: '', challenge: '', impact: '' }, flow: [], tradeoff: { title: '', before: '', after: '', why: '' },
+})
+const newPage = (): Page => ({ slug: '', title: '', intro: '', published: false, inNav: true, blocks: [{ type: 'text', text: '', url: '' }] })
+const isType = (...types: Block['type'][]) => (p: Record<string, Json>) => types.includes(p.type as Block['type'])
+
+export const sections: Section[] = [
+  { id: 'profile', label: 'Profile', intro: 'Who you are and how people reach you.', fields: [
+    { key: 'profile', label: 'You', kind: 'group', fields: [
+      t('name', 'Name'), t('role', 'Role'), area('headline', 'Headline'), area('bio', 'Short bio'), t('status', 'Availability line'), t('location', 'Location'),
+      t('email', 'Email'), t('github', 'GitHub link'), t('linkedin', 'LinkedIn link', 'Leave empty to hide it everywhere'), { key: 'cv', label: 'Resume PDF', kind: 'pdf', hint: 'Everything in this file becomes public' },
+    ] },
+    { key: 'focus', label: 'Current focus', kind: 'group', fields: [t('title', 'Title'), area('text', 'Text')] },
+    { key: 'facts', label: 'Key facts in Recruiter view', kind: 'items', one: 'fact', title: 'label', make: () => ({ value: '', label: '' }), fields: [t('value', 'Value'), t('label', 'Label')] },
+    { key: 'story', label: 'Scroll story', kind: 'group', fold: true, fields: [t('title', 'Title'), { key: 'steps', label: 'Steps', kind: 'items', one: 'step', title: 'title', make: () => ({ title: '', text: '' }), fields: [t('title', 'Title'), area('text', 'Text')] }] },
+    { key: 'headings', label: 'Section titles', kind: 'group', fold: true, fields: [t('projects', 'Projects'), t('lab', 'Lab'), area('labIntro', 'Lab introduction'), t('experience', 'Experience'), t('contact', 'Contact')] },
+    { key: 'seo', label: 'Search and sharing', kind: 'group', fold: true, fields: [t('title', 'Browser title'), area('description', 'Description in search results')] },
+  ] },
+  { id: 'projects', label: 'Projects', intro: 'The first projects get large cards. More work is the short list below them.', fields: [
+    { key: 'projects', label: 'Featured projects', kind: 'items', one: 'project', title: 'name', make: newProject, fields: [
+      t('name', 'Name'), t('client', 'Client'), t('category', 'Category', 'Categories become the filter buttons'), area('summary', 'One-sentence summary'), t('role', 'Your part'), lines('stack', 'Tech stack'),
+      { key: 'image', label: 'Screenshot', kind: 'image', hint: 'Replaces the illustration' },
+      { key: 'illustration', label: 'Illustration', kind: 'select', when: (p) => !p.image, options: [['none', 'None'], ['forms', 'Paper to form'], ['ims', 'Rising chart'], ['broker', 'One to many'], ['core', 'Record review']] },
+      t('live', 'Live link'), t('repo', 'Code link', 'Empty shows "Private client code"'),
+      { key: 'breakdown', label: 'Engineering breakdown', kind: 'group', fold: true, fields: [area('problem', 'The problem'), area('architecture', 'Architecture and stack'), area('challenge', 'Key technical challenge'), area('impact', 'Impact')] },
+      { key: 'flow', label: 'System flow', kind: 'items', one: 'step', title: 'title', make: () => ({ title: '', detail: '' }), fields: [t('title', 'Step'), t('detail', 'Detail')] },
+      { key: 'tradeoff', label: 'Trade-off', kind: 'group', fold: true, fields: [t('title', 'Title', 'Leave empty to hide this tab'), area('why', 'Explanation'), { key: 'before', label: 'Code before', kind: 'code' }, { key: 'after', label: 'Code after', kind: 'code' }] },
+    ] },
+    { key: 'moreWork', label: 'More work', kind: 'items', one: 'entry', title: 'name', make: () => ({ name: '', text: '', live: '', image: '' }), fields: [t('name', 'Name'), area('text', 'Description'), t('live', 'Link'), { key: 'image', label: 'Image', kind: 'image' }] },
+  ] },
+  { id: 'skills', label: 'Skills', intro: 'Your stack, and the words that scroll under the hero.', fields: [
+    { key: 'stack', label: 'Skill groups', kind: 'items', one: 'group', title: 'group', make: () => ({ group: '', items: [] }), fields: [t('group', 'Group name'), lines('items', 'Skills')] },
+    lines('ticker', 'Scrolling words'),
+  ] },
+  { id: 'experience', label: 'Experience', intro: 'Jobs, education and training.', fields: [
+    { key: 'experience', label: 'Jobs', kind: 'items', one: 'job', title: 'role', make: () => ({ role: '', company: '', dates: '', points: [] }), fields: [t('role', 'Role'), t('company', 'Company'), t('dates', 'Dates'), lines('points', 'What you did')] },
+    { key: 'education', label: 'Education and training', kind: 'items', one: 'entry', title: 'name', make: () => ({ name: '', place: '', dates: '' }), fields: [t('name', 'Name'), t('place', 'Place'), t('dates', 'Dates')] },
+  ] },
+  { id: 'pages', label: 'Pages', intro: 'Extra pages, such as a blog post or case study. Unpublished pages appear only in this preview.', fields: [
+    { key: 'pages', label: 'Pages', kind: 'items', one: 'page', title: 'title', make: newPage, fields: [
+      t('title', 'Title'), { key: 'slug', label: 'Address', kind: 'slug' }, area('intro', 'Introduction'), bool('published', 'Published'), bool('inNav', 'Show in the top menu', 'The first three fit on desktop. All pages are linked in the footer'),
+      { key: 'blocks', label: 'Content', kind: 'items', one: 'block', title: 'text', make: () => ({ type: 'text', text: '', url: '' }), fields: [
+        { key: 'type', label: 'Type', kind: 'select', options: [['text', 'Text'], ['heading', 'Heading'], ['list', 'List'], ['image', 'Image'], ['quote', 'Quote'], ['code', 'Code'], ['button', 'Button']] },
+        { ...area('text', 'Text', 'Leave a blank line between paragraphs'), when: isType('text') }, { ...t('text', 'Heading'), when: isType('heading') }, { ...area('text', 'List', 'One item per line'), when: isType('list') },
+        { ...area('text', 'Quote'), when: isType('quote') }, { key: 'text', label: 'Code', kind: 'code', when: isType('code') }, { ...t('text', 'Button label'), when: isType('button') },
+        { key: 'url', label: 'Image', kind: 'image', when: isType('image') }, { ...t('text', 'Image description', 'Read aloud to people who cannot see it'), when: isType('image') }, { ...t('url', 'Link'), when: isType('button') },
+      ] },
+    ] },
+  ] },
+  { id: 'design', label: 'Design', intro: 'Fonts, colors and corners. Visitors can still switch between the three themes.', fields: [
+    { key: 'design', label: 'Fonts and shape', kind: 'group', fields: [
+      { key: 'fonts', label: '', kind: 'group', fields: [
+        { key: 'heading', label: 'Heading font', kind: 'select', options: opts(sans) }, { key: 'body', label: 'Text font', kind: 'select', options: opts(sans) }, { key: 'mono', label: 'Code font', kind: 'select', options: opts(mono) },
+      ] },
+      { key: 'headingWeight', label: 'Heading weight', kind: 'range', min: 400, max: 800, step: 50 }, { key: 'radius', label: 'Corner roundness', kind: 'range', min: 0, max: 32, step: 2, unit: 'px' },
+      { key: 'defaultTheme', label: 'Theme for new visitors', kind: 'select', options: themeNames.map((n) => [n, n[0].toUpperCase() + n.slice(1)]) },
+    ] },
+  ] },
+  { id: 'effects', label: 'Effects', intro: 'Animation and visual effects. Visitors who ask for reduced motion always get the calm version.', fields: [
+    { key: 'effects', label: 'Animation', kind: 'group', fields: [
+      { key: 'speed', label: 'Animation speed', kind: 'range', min: 0.5, max: 2, step: 0.1, unit: '×' }, bool('headline', 'Headline rises in'), bool('marquee', 'Scrolling words'),
+      { key: 'marqueeSeconds', label: 'Time for one full scroll', kind: 'range', min: 15, max: 120, step: 5, unit: 's', when: (p) => !!p.marquee },
+      bool('avatar3d', '3D avatar', 'Off shows a still picture and loads faster'), { ...bool('avatarDock', 'Avatar follows in the corner'), when: (p) => !!p.avatar3d },
+    ] },
+    { key: 'effects', label: 'Visual effects', kind: 'group', fields: [
+      { key: 'background', label: 'Background texture', kind: 'select', options: [['dots', 'Dots'], ['grid', 'Grid lines'], ['none', 'Plain']] }, { key: 'glow', label: 'Glow strength', kind: 'range', min: 0, max: 60, step: 2, unit: '%' },
+      bool('spotlight', 'Card borders light up under the cursor'), bool('glass', 'Glass effect on menu and messages'), bool('story', 'Scroll story'), bool('lab', 'Lab section'),
+    ] },
+  ] },
+  { id: 'chat', label: 'Chat assistant', intro: 'Answers visitor questions using the content of this site.', fields: [
+    { key: 'chat', label: 'Assistant', kind: 'group', fields: [
+      bool('enabled', 'Show the assistant'), t('title', 'Title'), area('greeting', 'First message'), lines('suggestions', 'Suggested questions'),
+      area('notes', 'Extra facts it may share', 'These become public. For example: notice period, preferred work type, or time zone'),
+    ] },
+  ] },
+]
+export const get = (o: unknown, path: (string | number)[]) => path.reduce<unknown>((v, k) => (v as Record<string | number, unknown>)?.[k], o)
+export function set<T>(o: T, [k, ...rest]: (string | number)[], value: unknown): T {
+  if (k === undefined) return value as T
+  const copy = (Array.isArray(o) ? [...o] : { ...o }) as Record<string | number, unknown>
+  copy[k] = set(copy[k], rest, value)
+  return copy as T
+}
+export type SiteData = Site

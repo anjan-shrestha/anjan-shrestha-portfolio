@@ -1,0 +1,477 @@
+{
+  "profile": {
+    "name": "Anjan Shrestha",
+    "role": "Frontend Developer",
+    "location": "Bhaktapur, Nepal",
+    "email": "anjanstha25@gmail.com",
+    "github": "https://github.com/anjan-shrestha",
+    "linkedin": "",
+    "repo": "",
+    "cv": "/Anjan_Shrestha_CV.pdf",
+    "status": "Available for Full-Stack roles",
+    "headline": "I'm Anjan. I build the interfaces behind banking and KYC.",
+    "bio": "React and TypeScript for account opening, video KYC and portfolio systems. Building for the web professionally since 2023, now at Ureka Systems."
+  },
+  "seo": {
+    "title": "Anjan Shrestha | Frontend developer for banking and KYC",
+    "description": "Anjan Shrestha is a frontend developer in Nepal building banking, KYC and capital-market interfaces with React, Next.js and TypeScript."
+  },
+  "headings": {
+    "projects": "Work for banks, brokers and investors",
+    "lab": "Lab",
+    "labIntro": "Three small things to poke at. They run in your browser, and nothing you enter is sent or stored.",
+    "experience": "Experience and tools",
+    "contact": "Let's build something together"
+  },
+  "facts": [
+    {
+      "value": "2023",
+      "label": "building professionally since"
+    },
+    {
+      "value": "2",
+      "label": "software companies"
+    },
+    {
+      "value": "7",
+      "label": "named projects"
+    },
+    {
+      "value": "Led",
+      "label": "Investment Management System"
+    }
+  ],
+  "ticker": [
+    "React",
+    "TypeScript",
+    "Next.js",
+    "Micro-frontends",
+    "TanStack Query",
+    "WebRTC",
+    "Socket.io",
+    "Forms that keep your data",
+    "Reusable over repeated",
+    "Load less, later",
+    "Keyboard first"
+  ],
+  "projects": [
+    {
+      "id": "bank-process-automation",
+      "name": "Bank Process Automation",
+      "client": "Kamana Sewa Bikas Bank",
+      "category": "Banking",
+      "summary": "Paper banking forms turned into guided online workflows.",
+      "role": "Built and maintained the frontend",
+      "stack": [
+        "React",
+        "Dynamic forms",
+        "Document handling"
+      ],
+      "breakdown": {
+        "problem": "Kamana Sewa Bikas Bank handled customer requests through manual, form-based processes.",
+        "architecture": "A React frontend that presents each banking form as a digital workflow, built from reusable form components.",
+        "challenge": "Bank forms are long and vary by request, so fields and validation need to be consistent without rebuilding every form by hand.",
+        "impact": "Replaced manual form handling with a digital workflow, improving data accuracy, security and processing speed."
+      },
+      "flow": [
+        {
+          "title": "Customer form",
+          "detail": "Guided fields replace the paper form"
+        },
+        {
+          "title": "Validation",
+          "detail": "Entries are checked before submission"
+        },
+        {
+          "title": "Documents",
+          "detail": "Supporting files are attached to the request"
+        },
+        {
+          "title": "Bank review",
+          "detail": "Staff work from one digital record"
+        }
+      ],
+      "tradeoff": {
+        "title": "Describe the form, or write the form",
+        "before": "<Input name=\"fullName\" required />\n<Input name=\"idNumber\" required />\n{type === 'minor' && (\n  <Input name=\"guardian\" required />\n)}\n// repeated for every bank form",
+        "after": "const fields: Field[] = [\n  { name: 'fullName', required: true },\n  { name: 'idNumber', required: true },\n  { name: 'guardian', required: true,\n    when: (v) => v.type === 'minor' },\n]\n\n<DynamicForm fields={fields} />",
+        "why": "A field list costs more to set up than one form, and it hides some detail from the markup. It pays off once many forms share the same rules, because a fix lands everywhere."
+      },
+      "live": "https://digiaccount.kamanasewabank.com/",
+      "repo": "",
+      "image": "",
+      "illustration": "forms"
+    },
+    {
+      "id": "investment-management-system",
+      "name": "Investment Management System",
+      "client": "Asset management companies",
+      "category": "Capital markets",
+      "summary": "Portfolio and transaction management with live NEPSE prices.",
+      "role": "Led development",
+      "stack": [
+        "React",
+        "Real-time NEPSE data",
+        "Reporting"
+      ],
+      "breakdown": {
+        "problem": "Asset managers need portfolio values, transactions and reports to agree with each other while market prices keep moving.",
+        "architecture": "A React application covering portfolio valuation, transaction management and report generation, fed by real-time NEPSE stock data.",
+        "challenge": "Valuation depends on both holdings and changing prices, so the two have to be combined in one place for every screen to show the same number.",
+        "impact": "Automated portfolio valuation, transaction management and report generation for asset management clients."
+      },
+      "flow": [
+        {
+          "title": "NEPSE prices",
+          "detail": "Real-time stock data comes in"
+        },
+        {
+          "title": "Holdings",
+          "detail": "Transactions determine what is owned"
+        },
+        {
+          "title": "Valuation",
+          "detail": "Prices and holdings combine automatically"
+        },
+        {
+          "title": "Reports",
+          "detail": "The same figures feed client reports"
+        }
+      ],
+      "tradeoff": {
+        "title": "Store the value, or work it out",
+        "before": "const [holdings, setHoldings] = useState(initial)\nconst [total, setTotal] = useState(0)\n\n// every update must remember this\nsetTotal(calculate(holdings, prices))",
+        "after": "const total = useMemo(\n  () => holdings.reduce(\n    (sum, h) => sum + h.units * prices[h.symbol],\n    0,\n  ),\n  [holdings, prices],\n)",
+        "why": "Working the total out again on each price change takes some computation. In return, a stale total cannot appear beside a fresh price."
+      },
+      "live": "",
+      "repo": "",
+      "image": "",
+      "illustration": "ims"
+    },
+    {
+      "id": "broker-360",
+      "name": "Broker 360",
+      "client": "Brokerage services",
+      "category": "Capital markets",
+      "summary": "One online path to DEMAT, TMS and Mero Share accounts.",
+      "role": "Delivered form mapping and account opening",
+      "stack": [
+        "React",
+        "Form mapping",
+        "Account opening"
+      ],
+      "breakdown": {
+        "problem": "Investors need separate DEMAT, TMS and Mero Share accounts, and each one asks for its own form.",
+        "architecture": "A form-mapping and design platform where users select a scheme and complete account opening online through their broker.",
+        "challenge": "The same customer details have to reach several forms that name and arrange their fields differently.",
+        "impact": "Customers can open DEMAT, TMS and Mero Share accounts through one streamlined online platform."
+      },
+      "flow": [
+        {
+          "title": "Choose scheme",
+          "detail": "The customer picks the accounts they need"
+        },
+        {
+          "title": "Enter details",
+          "detail": "Information is collected online"
+        },
+        {
+          "title": "Map fields",
+          "detail": "Details are matched to each form"
+        },
+        {
+          "title": "Open accounts",
+          "detail": "DEMAT, TMS and Mero Share"
+        }
+      ],
+      "tradeoff": {
+        "title": "Map in code, or map in data",
+        "before": "if (form === 'DEMAT') {\n  out.applicant_name = user.name\n} else if (form === 'TMS') {\n  out.clientName = user.name\n} // grows with every form",
+        "after": "const maps = {\n  DEMAT: { applicant_name: 'name' },\n  TMS: { clientName: 'name' },\n}\n\nconst fill = (map, user) =>\n  Object.fromEntries(\n    Object.entries(map)\n      .map(([to, from]) => [to, user[from]]),\n  )",
+        "why": "Mapping tables are less flexible than code for unusual cases. They are much easier to read, check and extend when a new form arrives."
+      },
+      "live": "",
+      "repo": "",
+      "image": "",
+      "illustration": "broker"
+    },
+    {
+      "id": "core-banking-eservice",
+      "name": "Core Banking eService",
+      "client": "Ureka Systems",
+      "category": "Banking",
+      "summary": "Banking service workflows inside a micro-frontend shell.",
+      "role": "Main shell, module integration and features",
+      "stack": [
+        "React",
+        "TypeScript",
+        "Micro-frontends",
+        "React Query",
+        "Formik",
+        "WebRTC"
+      ],
+      "breakdown": {
+        "problem": "Account opening and KYC involve long forms, documents, live video calls and several approval stages, spread across banking modules.",
+        "architecture": "A micro-frontend main shell that loads banking modules. React Query and Context API manage state, WebRTC carries video calls, and Socket.io and Firebase support live updates.",
+        "challenge": "Client-code lookups fill existing KYC forms. Remapping that data must not wipe uploaded document references or anything the user has already typed.",
+        "impact": "Brings account opening, video KYC, staff review and multi-stage approval into the same application."
+      },
+      "flow": [
+        {
+          "title": "Main shell",
+          "detail": "Loads the banking module"
+        },
+        {
+          "title": "KYC form",
+          "detail": "A client-code lookup fills known fields"
+        },
+        {
+          "title": "Video call",
+          "detail": "Identity check over WebRTC"
+        },
+        {
+          "title": "Staff review",
+          "detail": "Current and proposed values side by side"
+        },
+        {
+          "title": "Approval",
+          "detail": "Multiple stages before completion"
+        }
+      ],
+      "tradeoff": {
+        "title": "Refill the form without losing work",
+        "before": "const onLookup = (client) => {\n  form.setValues(mapClient(client))\n  // typed answers and uploads are gone\n}",
+        "after": "const onLookup = (client) => {\n  const next = mapClient(client)\n  for (const key of touchedFields(form)) {\n    next[key] = form.values[key]\n  }\n  next.documents = form.values.documents\n  form.setValues(next)\n}",
+        "why": "Replacing every value is simpler and always matches the server. Keeping touched fields adds a rule to maintain, but nobody has to type or upload anything twice."
+      },
+      "live": "",
+      "repo": "",
+      "image": "",
+      "illustration": "core"
+    }
+  ],
+  "moreWork": [
+    {
+      "name": "High Altitude Dreams",
+      "text": "CMS-driven site for a trekking company, built with React, Node, Express and SQL.",
+      "live": "https://highaltitudedreams.com/",
+      "image": "/images/high-altitude-dreams.jpg"
+    },
+    {
+      "name": "Mid West University",
+      "text": "Student search, reporting tools and an examination module for marks and GPA.",
+      "live": "",
+      "image": ""
+    },
+    {
+      "name": "Human Resource Management System",
+      "text": "Responsive HTML and CSS template made of reusable components.",
+      "live": "",
+      "image": ""
+    }
+  ],
+  "experience": [
+    {
+      "role": "Mid-Level React Developer",
+      "company": "Ureka Systems",
+      "dates": "Apr 2025 to present",
+      "points": [
+        "Develop the micro-frontend main shell and integrate banking modules, alongside Core Banking eService features.",
+        "Build account opening and video KYC with dynamic forms, WebRTC calls, staff review and multi-stage approvals.",
+        "Implement shared actions and keyboard shortcuts for banking setup screens.",
+        "Agree API contracts with backend and QA, and help other developers resolve frontend issues."
+      ]
+    },
+    {
+      "role": "React Developer",
+      "company": "Mango Software Solution",
+      "dates": "Aug 2023 to Apr 2025",
+      "points": [
+        "Led development of the Investment Management System with real-time NEPSE data.",
+        "Built the Bank Process Automation frontend for Kamana Sewa Bikas Bank.",
+        "Delivered form mapping and account opening for Broker 360.",
+        "Reviewed code and gave feedback to team members."
+      ]
+    },
+    {
+      "role": "Frontend Intern",
+      "company": "Mango Software Solution",
+      "dates": "May 2023 to Jul 2023",
+      "points": [
+        "Worked with React fundamentals and component-based architecture in a team."
+      ]
+    }
+  ],
+  "stack": [
+    {
+      "group": "Languages",
+      "items": [
+        "TypeScript",
+        "JavaScript",
+        "HTML5",
+        "CSS3",
+        "SCSS"
+      ]
+    },
+    {
+      "group": "Frameworks and state",
+      "items": [
+        "React",
+        "Next.js",
+        "TanStack Query",
+        "Redux Toolkit",
+        "Zustand",
+        "Formik",
+        "Yup",
+        "Zod"
+      ]
+    },
+    {
+      "group": "Backend and data",
+      "items": [
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "MySQL",
+        "JWT",
+        "Socket.io",
+        "WebRTC",
+        "Firebase"
+      ]
+    },
+    {
+      "group": "UI and tools",
+      "items": [
+        "Tailwind CSS",
+        "Material UI",
+        "Ant Design",
+        "shadcn/ui",
+        "Figma to UI",
+        "Vite",
+        "Webpack",
+        "Git",
+        "CI/CD"
+      ]
+    }
+  ],
+  "focus": {
+    "title": "Making separate banking modules feel like one app",
+    "text": "Right now that means Ureka's micro-frontend shell, shared keyboard shortcuts and forms that keep a person's work when data changes underneath them."
+  },
+  "education": [
+    {
+      "name": "BCS (Hons)",
+      "place": "Sunway College, Kathmandu",
+      "dates": "2021 to 2024"
+    },
+    {
+      "name": "MERN Stack course",
+      "place": "Broadway Infosys",
+      "dates": "2022"
+    },
+    {
+      "name": "+2 Management",
+      "place": "Supreme Academy, Bhaktapur",
+      "dates": "2019 to 2021"
+    },
+    {
+      "name": "Web Page Designing",
+      "place": "Cambridge Infotech",
+      "dates": "2018"
+    }
+  ],
+  "pages": [],
+  "design": {
+    "defaultTheme": "dark",
+    "colors": {
+      "dark": {
+        "page": "#0e100f",
+        "card": "#161917",
+        "line": "#242926",
+        "ink": "#f4f6f5",
+        "body": "#9ca3af",
+        "accent": "#84cc16",
+        "edge": "#65a30d",
+        "fill": "#84cc16"
+      },
+      "light": {
+        "page": "#f5f7f3",
+        "card": "#ffffff",
+        "line": "#d9ded5",
+        "ink": "#161917",
+        "body": "#4e574f",
+        "accent": "#456f0d",
+        "edge": "#65a30d",
+        "fill": "#84cc16"
+      },
+      "ultra": {
+        "page": "#000000",
+        "card": "#090b09",
+        "line": "#2f3a2b",
+        "ink": "#ffffff",
+        "body": "#c3cac5",
+        "accent": "#a3e635",
+        "edge": "#84cc16",
+        "fill": "#a3e635"
+      }
+    },
+    "fonts": {
+      "heading": "Geist",
+      "body": "Geist",
+      "mono": "Geist Mono"
+    },
+    "headingWeight": 600,
+    "radius": 20
+  },
+  "effects": {
+    "background": "dots",
+    "glow": 18,
+    "speed": 1,
+    "headline": true,
+    "spotlight": true,
+    "marquee": true,
+    "marqueeSeconds": 46,
+    "avatar3d": true,
+    "avatarDock": true,
+    "lab": true,
+    "glass": true,
+    "story": true
+  },
+  "chat": {
+    "enabled": true,
+    "title": "Ask about Anjan",
+    "greeting": "Hi, I'm an AI assistant for this site. Ask me about Anjan's projects, skills or experience.",
+    "suggestions": [
+      "What has Anjan built?",
+      "Does Anjan know Next.js?",
+      "How do I get in touch?"
+    ],
+    "notes": ""
+  },
+  "story": {
+    "title": "One application, start to approved",
+    "steps": [
+      {
+        "title": "It starts as a form",
+        "text": "Long bank forms, broken into steps a customer can finish."
+      },
+      {
+        "title": "Documents stay attached",
+        "text": "Uploads and typed answers survive when client data is filled in."
+      },
+      {
+        "title": "Someone says hello",
+        "text": "Identity is checked on a live video call, inside the same flow."
+      },
+      {
+        "title": "Staff see what changed",
+        "text": "Current and proposed values sit side by side for review."
+      },
+      {
+        "title": "Approved",
+        "text": "Each approval stage updates in real time, until the account is open."
+      }
+    ]
+  }
+}

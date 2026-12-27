@@ -1,0 +1,59 @@
+import { useEffect, useState } from 'react'
+import { effects, pages, route, site } from '../content'
+import { setPrefs, usePrefs } from '../lib/preferences'
+import { goTo, paletteOpen } from '../lib/actions'
+import { tick } from '../lib/sound'
+import { Icon } from './Icon'
+import { DisplayMenu, DisplayOptions } from './DisplayMenu'
+
+const isMac = typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.userAgent)
+
+function ViewToggle() {
+  const recruiter = usePrefs().view === 'recruiter'
+  return (
+    <button type="button" className="icon-btn !flex !w-auto items-center gap-2 px-2.5 text-[0.92rem]" aria-pressed={recruiter}
+      onClick={() => { tick(); setPrefs({ view: recruiter ? 'creative' : 'recruiter' }) }}><Icon name="recruiter" />Recruiter view</button>
+  )
+}
+
+export function Nav() {
+  const { view } = usePrefs()
+  const [open, setOpen] = useState(false)
+  const links = ['Projects', ...(view === 'creative' && effects.lab ? ['Lab'] : []), 'Experience', 'Contact']
+
+  useEffect(() => {
+    if (!open) return
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [open])
+
+  const pageLinks = pages.filter((p) => p.inNav).map((p) => <a key={p.slug} href={`/${p.slug}/`} aria-current={route.page === p ? 'page' : undefined} className="rounded-lg px-2.5 py-2 text-[0.94rem] whitespace-nowrap hover:text-ink aria-[current]:text-accent">{p.title}</a>)
+  const linkList = links.map((l) => (
+    <a key={l} href={`/#${l.toLowerCase()}`} className="rounded-lg px-2.5 py-2 text-[0.94rem] hover:text-ink"
+      onClick={(e) => { setOpen(false); if (!route.home) return; e.preventDefault(); goTo(l.toLowerCase()) }}>{l}</a>
+  ))
+  return (
+    <header className="no-print fixed inset-x-0 top-3 z-40">
+      <div className="wrap glass rounded-2xl">
+        <div className="flex h-14 items-center gap-1 pr-2 pl-4">
+          <a href="/" className="mr-auto font-semibold tracking-tight whitespace-nowrap text-ink" onClick={(e) => { if (!route.home) return; e.preventDefault(); window.scrollTo({ top: 0 }) }}>{site.name}</a>
+          <nav aria-label="Sections" className="hidden min-[1180px]:flex">{linkList}{pageLinks.slice(0, 3)}</nav>
+          <button type="button" className="mx-1 hidden h-9 items-center rounded-lg border border-line px-2.5 font-mono text-[0.78rem] whitespace-nowrap hover:border-edge hover:text-ink sm:flex"
+            aria-label="Open command palette" onClick={() => paletteOpen.set(true)}>{isMac ? '⌘ K' : 'Ctrl K'}</button>
+          <div className="hidden items-center min-[1180px]:flex"><ViewToggle /><DisplayMenu /></div>
+          <a className="icon-btn" href={site.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Icon name="github" /></a>
+          {site.linkedin && <a className="icon-btn" href={site.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Icon name="linkedin" /></a>}
+          <a className="btn btn-fill ml-1 !min-h-10 !px-3.5" href={site.cv} download>Resume</a>
+          <button type="button" className="icon-btn min-[1180px]:!hidden" aria-label="Menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'} /></button>
+        </div>
+        {open && (
+          <div id="menu" className="border-t border-line p-3 min-[1180px]:hidden">
+            <nav aria-label="Sections" className="grid text-ink">{linkList}{pageLinks}</nav>
+            <div className="mt-2 border-t border-line px-2.5 pt-2"><DisplayOptions /><div className="-ml-2.5"><ViewToggle /></div></div>
+          </div>
+        )}
+      </div>
+    </header>
+  )
+}

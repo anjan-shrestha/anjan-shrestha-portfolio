@@ -1,0 +1,126 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/sora';
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/unbounded';
+@import '@fontsource-variable/onest';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Colors, fonts, corners and effect settings come from content/site.json through src/lib/design.ts. */
+:root { --badge: #4d7c0f; --on-badge: #f4f6f5; }
+@theme inline {
+  --color-page: var(--page); --color-card: var(--card); --color-raise: var(--raise); --color-line: var(--line);
+  --color-ink: var(--ink); --color-body: var(--body); --color-accent: var(--accent); --color-edge: var(--edge);
+  --color-fill: var(--fill); --color-on-fill: var(--on-fill); --color-badge: var(--badge); --color-on-badge: var(--on-badge); --color-bad: var(--bad);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
+}
+
+@layer base {
+  html { scroll-padding-top: 0; background: var(--page); }
+  body { color: var(--body); font-family: var(--font-sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  body::before { content: ''; position: fixed; inset: 0; z-index: -2; }
+  [data-bg='grid'] body::before { background: linear-gradient(var(--dot) 1px, transparent 1px) 0 0 / 56px 56px, linear-gradient(90deg, var(--dot) 1px, transparent 1px) 0 0 / 56px 56px; }
+  [data-bg='dots'] body::before { background: radial-gradient(var(--dot) 1px, transparent 1.4px) 0 0 / 24px 24px; }
+  h1, h2, h3 { color: var(--ink); text-wrap: balance; font-family: var(--font-head); }
+  h1, h2 { font-weight: var(--head-weight) !important; }
+  p { text-wrap: pretty; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  section:focus { outline: none; }
+  ::selection { background: var(--fill); color: var(--on-fill); }
+}
+
+.wrap { width: min(1200px, 100% - 2.5rem); margin-inline: auto; }
+.title { font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05; letter-spacing: -0.035em; font-weight: 600; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0 1.15rem; border-radius: calc(var(--radius) * 0.6); font-weight: 550; color: var(--ink); border: 1px solid var(--line); background: var(--card); white-space: nowrap; transition: border-color 0.15s, background 0.15s, transform 0.12s; }
+.btn:hover { border-color: var(--edge); }
+.btn-fill { background: var(--fill); color: var(--on-fill); border-color: transparent; }
+.btn-fill:hover { background: var(--fill-hover); border-color: transparent; }
+[data-motion='full'] .btn:active { transform: scale(0.97); }
+.icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--body); transition: color 0.15s, background 0.15s; }
+.icon-btn:hover, .icon-btn[aria-pressed='true'] { color: var(--accent); background: var(--raise); }
+.pill { display: inline-block; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.7; padding: 0.05rem 0.55rem; border-radius: 6px; border: 1px solid var(--line); color: var(--body); }
+.link { color: var(--accent); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+.link:hover { text-decoration-thickness: 2px; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.seg button { min-height: 36px; padding: 0 0.85rem; border-radius: 9px; color: var(--body); font-size: 0.92rem; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed='true'], .seg button[aria-selected='true'] { background: var(--fill); color: var(--on-fill); font-weight: 550; }
+
+/* Cards. The lime border is a mask that follows the pointer through --mx and --my. */
+/* In a layer, so utilities such as `fixed` can still place a card. */
+@layer components { .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); } }
+.spot::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none; opacity: 0; transition: opacity 0.25s;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--accent), transparent 75%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@media (hover: hover) { [data-spot='on'] .spot:hover::after { opacity: 1; } }
+
+.glass { background: var(--card); border: 1px solid var(--line); }
+[data-glass='on'] .glass { background: var(--glass); backdrop-filter: blur(16px) saturate(1.3); }
+
+/* Ultra: a denser dot field lit around the pointer. */
+.ultra-field { display: none; }
+@media (min-width: 900px) and (hover: hover) {
+  [data-theme='ultra'][data-motion='full'] .ultra-field { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(var(--edge) 1.1px, transparent 1.5px) 0 0 / 12px 12px;
+    mask: radial-gradient(340px circle at var(--px, 70%) var(--py, 30%), rgb(0 0 0 / 0.75), transparent); }
+}
+
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+[data-motion='full'] .live-dot { animation: pulse calc(2.4s / var(--speed)) ease-out infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--edge); } 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
+
+.ticker { overflow: hidden; mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.ticker > div { display: flex; width: max-content; animation: slide var(--ticker) linear infinite; }
+.ticker[data-paused='true'] > div { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+[data-motion='reduce'] .ticker { mask: none; }
+[data-motion='reduce'] .ticker > div { animation: none; width: auto; }
+[data-motion='reduce'] .ticker ul { flex-wrap: wrap; }
+[data-motion='reduce'] .ticker ul + ul { display: none; }
+
+/* Avatar stage: sits in the hero, then docks bottom left. Never remounted. */
+.stage { position: absolute; inset: 0; }
+.stage[data-docked='true'] { position: fixed; --size: clamp(72px, (100vw - 1200px) / 2 - 20px, 148px); inset: auto auto 10px 10px; width: var(--size); height: var(--size); z-index: 30; border-radius: 20px; border: 1px solid var(--line); background: radial-gradient(circle at 50% 60%, var(--glow), transparent 70%), var(--card); overflow: hidden; }
+.stage[data-large='true'] { --size: 148px !important; }
+[data-motion='full'] .stage[data-docked='true'] { animation: dock calc(0.35s / var(--speed)) cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes dock { from { transform: translateY(24px) scale(0.85); } }
+.skeleton { background: linear-gradient(100deg, transparent 30%, var(--raise) 50%, transparent 70%) 0 0 / 220% 100%; }
+[data-motion='full'] .skeleton { animation: shimmer 1.5s linear infinite; }
+@keyframes shimmer { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+
+dialog { color: inherit; }
+dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+/* Leaves the docked avatar lit while a breakdown is open. */
+.drawer::backdrop { background: radial-gradient(circle at 84px calc(100% - 84px), transparent 110px, rgb(0 0 0 / 0.66) 210px); }
+.drawer { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(680px, 100%); height: 100dvh; max-width: none; max-height: none; background: var(--card); border-left: 1px solid var(--line); overflow-y: auto; overscroll-behavior: contain; }
+[data-motion='full'] .drawer[open] { animation: drawer calc(0.32s / var(--speed)) cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes drawer { from { transform: translateX(60px); opacity: 0; } }
+[data-motion='full'] .palette[open] { animation: palette 0.16s ease-out; }
+@keyframes palette { from { transform: scale(0.98); opacity: 0; } }
+
+.lime-flash { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+.lime-flash::before { content: ''; position: absolute; inset: -30% 0 auto; height: 30%; background: repeating-linear-gradient(transparent 0 3px, rgb(101 163 13 / 0.28) 3px 5px), linear-gradient(transparent, rgb(101 163 13 / 0.35)); animation: sweep 0.85s ease-in-out forwards; }
+@keyframes sweep { to { transform: translateY(460%); } }
+
+.code { font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.65; overflow-x: auto; padding: 1rem; margin: 0; }
+.bar { transform-origin: left; }
+[data-motion='full'][data-headline='on'] .rise { animation: rise calc(0.7s / var(--speed)) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes rise { from { transform: translateY(0.55em); opacity: 0; } }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html[data-theme] { --page: #fff; --card: #fff; --raise: #fff; --line: #ccc; --ink: #000; --body: #222; --accent: #2f4d08; color-scheme: light; }
+  html { font-size: 11.5px; }
+  body::before, .no-print, .ultra-field, .stage { display: none !important; }
+  .wrap { width: 100%; }
+  main { padding-top: 0 !important; }
+  .keep { break-inside: avoid; }
+  a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.85em; }
+}

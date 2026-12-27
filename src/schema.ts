@@ -1,0 +1,92 @@
+export type ThemeName = 'dark' | 'light' | 'ultra'
+export type Palette = { page: string; card: string; line: string; ink: string; body: string; accent: string; edge: string; fill: string }
+export type FlowStep = { title: string; detail: string }
+export type Project = {
+  id: string; name: string; client: string; category: string; summary: string; role: string; stack: string[]
+  live: string; repo: string; image: string; illustration: 'forms' | 'ims' | 'broker' | 'core' | 'none'
+  breakdown: { problem: string; architecture: string; challenge: string; impact: string }
+  flow: FlowStep[]
+  tradeoff: { title: string; before: string; after: string; why: string }
+}
+export type Block = { type: 'heading' | 'text' | 'list' | 'image' | 'quote' | 'code' | 'button'; text: string; url: string }
+export type Page = { slug: string; title: string; intro: string; published: boolean; inNav: boolean; blocks: Block[] }
+export type Design = { defaultTheme: ThemeName; colors: Record<ThemeName, Palette>; fonts: { heading: string; body: string; mono: string }; headingWeight: number; radius: number }
+export type Effects = {
+  background: 'dots' | 'grid' | 'none'; glow: number; speed: number; headline: boolean; spotlight: boolean; marquee: boolean
+  marqueeSeconds: number; avatar3d: boolean; avatarDock: boolean; story: boolean; lab: boolean; glass: boolean
+}
+export type Site = {
+  profile: { name: string; role: string; location: string; email: string; github: string; linkedin: string; repo: string; cv: string; status: string; headline: string; bio: string }
+  seo: { title: string; description: string }
+  headings: { projects: string; lab: string; labIntro: string; experience: string; contact: string }
+  facts: { value: string; label: string }[]
+  ticker: string[]
+  projects: Project[]
+  moreWork: { name: string; text: string; live: string; image: string }[]
+  experience: { role: string; company: string; dates: string; points: string[] }[]
+  stack: { group: string; items: string[] }[]
+  focus: { title: string; text: string }
+  education: { name: string; place: string; dates: string }[]
+  pages: Page[]
+  story: { title: string; steps: { title: string; text: string }[] }
+  chat: { enabled: boolean; title: string; greeting: string; suggestions: string[]; notes: string }
+  design: Design
+  effects: Effects
+}
+
+export const themeNames: ThemeName[] = ['dark', 'light', 'ultra']
+export const sans = ['Geist', 'Bricolage Grotesque', 'Instrument Sans', 'Manrope', 'Onest', 'Sora', 'Space Grotesk', 'Unbounded']
+export const mono = ['Geist Mono', 'JetBrains Mono']
+const reserved = ['admin', 'assets', 'images', 'models', 'uploads', '404', 'index']
+
+export const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+/** Only link types that cannot run code. */
+export const safeUrl = (u: string) => /^(https?:\/\/|mailto:|tel:|#|\/(?!\/))/i.test(u.trim())
+export const isUpload = (u: string) => /^data:(image\/(webp|png|jpeg)|application\/pdf);base64,/.test(u)
+
+/** Drops blank lines and empty list entries before saving. */
+export function clean(site: Site): Site {
+  const lines = (a: string[]) => a.map((x) => x.trim()).filter(Boolean)
+  return {
+    ...site, ticker: lines(site.ticker), chat: { ...site.chat, suggestions: lines(site.chat.suggestions) },
+    projects: site.projects.map((p) => ({ ...p, stack: lines(p.stack) })),
+    experience: site.experience.map((e) => ({ ...e, points: lines(e.points) })),
+    stack: site.stack.map((g) => ({ ...g, items: lines(g.items) })),
+  }
+}
+
+/** Returns problems that would break the site. An empty list means it is safe to publish. */
+export function validate(s: Site): string[] {
+  const out: string[] = []
+  const need = (v: unknown, label: string) => { if (typeof v !== 'string' || !v.trim()) out.push(`${label} is empty`) }
+  const link = (v: string, label: string) => { if (v && !safeUrl(v)) out.push(`${label} must start with https://, mailto: or /`) }
+  const file = (v: string, label: string) => { if (v && !isUpload(v) && !safeUrl(v)) out.push(`${label} is not a valid file or link`) }
+  need(s.profile.name, 'Your name'); need(s.profile.headline, 'Headline'); need(s.seo.title, 'Browser title')
+  if (!/^\S+@\S+\.\S+$/.test(s.profile.email)) out.push('Email address is not valid')
+  link(s.profile.github, 'GitHub link'); link(s.profile.linkedin, 'LinkedIn link'); file(s.profile.cv, 'Resume')
+  if (s.profile.repo && !/^[\w.-]+\/[\w.-]+$/.test(s.profile.repo)) out.push('Repository must look like owner/name')
+  s.projects.forEach((p, i) => {
+    const n = p.name || `Project ${i + 1}`
+    need(p.name, `Project ${i + 1} name`); link(p.live, `${n}: live link`); link(p.repo, `${n}: code link`); file(p.image, `${n}: image`)
+  })
+  s.moreWork.forEach((m, i) => { need(m.name, `More work ${i + 1} name`); link(m.live, `${m.name}: live link`); file(m.image, `${m.name}: image`) })
+  s.experience.forEach((e, i) => need(e.role, `Experience ${i + 1} role`))
+  s.stack.forEach((g, i) => need(g.group, `Skill group ${i + 1} name`))
+  const seen = new Set<string>()
+  s.pages.forEach((p, i) => {
+    const n = p.title || `Page ${i + 1}`
+    need(p.title, `Page ${i + 1} title`)
+    if (!p.slug || slugify(p.slug) !== p.slug) out.push(`${n}: address can use only lowercase letters, numbers and dashes`)
+    else if (reserved.includes(p.slug)) out.push(`${n}: the address "${p.slug}" is used by the site`)
+    else if (seen.has(p.slug)) out.push(`${n}: another page already uses the address "${p.slug}"`)
+    seen.add(p.slug)
+    p.blocks.forEach((b) => {
+      if (b.type === 'button') { need(b.text, `${n}: button label`); need(b.url, `${n}: button link`); link(b.url, `${n}: button link`) }
+      if (b.type === 'image') { need(b.url, `${n}: image`); file(b.url, `${n}: image`) }
+    })
+  })
+  for (const t of themeNames) for (const [k, v] of Object.entries(s.design.colors[t])) if (!/^#[0-9a-f]{6}$/i.test(v)) out.push(`${t} theme: ${k} color is not valid`)
+  for (const f of ['heading', 'body'] as const) if (!sans.includes(s.design.fonts[f])) out.push(`Unknown ${f} font`)
+  if (!mono.includes(s.design.fonts.mono)) out.push('Unknown code font')
+  return out
+}

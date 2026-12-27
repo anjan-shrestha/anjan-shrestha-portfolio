@@ -1,0 +1,47 @@
+# Project log
+
+What this site is, how it fits together, and why it was built this way. Add a dated entry under **Changes** whenever something meaningful changes.
+
+## Where things are
+
+| To change | Go to |
+|---|---|
+| Text, projects, skills, pages, colors, fonts, effects | `/admin`, which edits `content/site.json` |
+| Page sections | `src/components/` |
+| What the editor can edit | `src/admin/fields.ts` (forms) and `src/schema.ts` (types and checks) |
+| How design settings become CSS | `src/lib/design.ts` |
+| Chat assistant | `api/chat.ts` (server), `src/components/Chat.tsx` (panel), `src/lib/localAnswers.ts` (answers without AI) |
+| 3D avatar | `scripts/avatar.config.mjs` (features), `scripts/build-avatar.mjs` (shapes), `src/components/AvatarScene.tsx` (movement and moods) |
+| Build, page files, local saving | `vite-cms.ts` |
+
+## Features
+- **Themes**: Dark, Light and Ultra, with a Display menu for theme, sound and motion
+- **Hero**: 3D avatar that follows the cursor, with moods: focused while a breakdown is open, grin in the Lab, wave when the email is copied
+- **Scroll story**: one bank application goes from form to approved as the visitor scrolls
+- **Projects**: filters and an engineering breakdown with overview, system flow and trade-off
+- **Lab**: KYC flow, dot field, cache comparison
+- **Recruiter view**: compact, printable, no 3D. Share it with `/?view=recruiter`
+- **Command palette**: Ctrl or Cmd + K. Secret words: `lime`, `roast`, `stack`. The Konami code works too
+- **Last shipped card**: deploy and test results, with a fallback if GitHub is unavailable
+- **CMS**: draft, live preview, undo, checks before publishing
+- **Chat assistant**: answers from the site's own content
+
+## Decisions
+- **Content is one JSON file in Git.** No database to pay for or back up, and every publish can be undone from Git history.
+- **The CMS has no password.** Anyone can open `/admin`, but publishing needs a GitHub token with write access to this repository. The token stays in the browser tab and goes only to GitHub.
+- **Drafts live in the browser** that made them until they are published.
+- **Every page is a real HTML file**, so links, titles and search work without server rules.
+- **The chat key stays on the server.** Limits: 500 characters a question, 15 questions per 10 minutes per visitor (approximate), short answers. The firm limit is the spend limit on the API account.
+- **3D loads after the text**, and never in Recruiter view.
+- **Client work is described only as far as the resume supports.** Code samples and private interfaces are labeled illustrative. No invented metrics.
+- **Bank login page screenshot is not used**, because a picture of a bank login on another domain can look like phishing.
+- **The resume says "4+ years"; the site says "since 2023"**, matching the listed roles.
+- **The avatar was modeled from a photo.** The photo is not stored in this project.
+
+## Changes
+### 2026-12-27
+- First version: all sections, three themes, Recruiter view, palette, Lab, tests
+- Avatar modeled on Anjan: swept black hair, full beard, straight brows
+- Added the CMS and extra pages; moved all content and design settings to `content/site.json`
+- Added the chat assistant
+- Added the scroll story and moved theme, sound and motion into one Display menu
