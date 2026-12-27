@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKey } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKey } from 'react'
 import { filterCommands, getCommands, type Command } from '../lib/commands'
 import { paletteOpen } from '../lib/actions'
 import { usePrefs } from '../lib/preferences'
@@ -18,9 +18,12 @@ export function CommandPalette() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
-  useEffect(() => {
+  // Cleared on close, before the next key press, so a quick reopen never starts with the old search.
+  useLayoutEffect(() => {
     const dialog = ref.current!
-    if (open) { setQuery(''); setIndex(0); dialog.showModal() } else if (dialog.open) dialog.close()
+    if (open) { if (!dialog.open) dialog.showModal(); return }
+    setQuery(''); setIndex(0)
+    if (dialog.open) dialog.close()
   }, [open])
 
   const list = filterCommands(getCommands(), query)
