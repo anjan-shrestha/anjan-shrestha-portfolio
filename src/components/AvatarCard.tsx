@@ -62,11 +62,6 @@ export function AvatarCard() {
         )}
         {docked && <button type="button" className="absolute top-1 right-1 grid size-6 place-items-center rounded-lg bg-raise text-ink" aria-label="Hide avatar" onClick={() => setDismissed(true)}><Icon name="close" size={14} /></button>}
       </div>
-      {webgl && wide && !reduced && !docked && (
-        <p className="glass pointer-events-none absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full px-3.5 py-1.5 text-[0.84rem] whitespace-nowrap text-ink">
-          <span className="live-dot" />Interactive 3D. Move cursor to look
-        </p>
-      )}
     </div>
   )
 }

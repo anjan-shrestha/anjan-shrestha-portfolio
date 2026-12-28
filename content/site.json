@@ -9,7 +9,8 @@
     "repo": "",
     "cv": "/Anjan_Shrestha_CV.pdf",
     "status": "Available for Full-Stack roles",
-    "headline": "I'm Anjan. I build the interfaces behind banking and KYC.",
+    "headline": "Frontend Developer in Bhaktapur, Nepal.",
+    "tagline": "I build banking and fintech apps in React, connect them to live data, and help other developers solve frontend problems.",
     "bio": "React and TypeScript for account opening, video KYC and portfolio systems. Building for the web professionally since 2023, now at Ureka Systems."
   },
   "seo": {
@@ -44,15 +45,22 @@
   "ticker": [
     "React",
     "TypeScript",
+    "JavaScript",
     "Next.js",
-    "Micro-frontends",
+    "Redux Toolkit",
     "TanStack Query",
-    "WebRTC",
+    "Tailwind CSS",
+    "Material UI",
+    "Node.js",
+    "Express",
+    "MongoDB",
+    "MySQL",
+    "Firebase",
     "Socket.io",
-    "Forms that keep your data",
-    "Reusable over repeated",
-    "Load less, later",
-    "Keyboard first"
+    "WebRTC",
+    "Vite",
+    "Figma",
+    "Git"
   ],
   "projects": [
     {
@@ -546,7 +554,9 @@
     "story": true,
     "reveal": true,
     "soundStyle": "soft",
-    "volume": 1
+    "volume": 1,
+    "navPalette": false,
+    "navRecruiter": false
   },
   "chat": {
     "enabled": true,

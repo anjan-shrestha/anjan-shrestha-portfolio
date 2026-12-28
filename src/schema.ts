@@ -15,11 +15,12 @@ export type Effects = {
   background: 'dots' | 'grid' | 'none'; glow: number; speed: number; headline: boolean; spotlight: boolean; marquee: boolean
   marqueeSeconds: number; avatar3d: boolean; avatarDock: boolean; story: boolean; lab: boolean; glass: boolean
   reveal: boolean; soundStyle: 'soft' | 'glass' | 'arcade'; volume: number
+  navPalette: boolean; navRecruiter: boolean
 }
 export const demoNames = { kyc: 'Account opening flow', mapping: 'One form, several accounts', valuation: 'Live portfolio', builder: 'Form built from a list', cache: 'Shared cache' } as const
 export type LabDemo = { demo: keyof typeof demoNames; project: string; title: string; text: string; points: string[] }
 export type Site = {
-  profile: { name: string; role: string; location: string; email: string; github: string; linkedin: string; repo: string; cv: string; status: string; headline: string; bio: string }
+  profile: { name: string; role: string; location: string; email: string; github: string; linkedin: string; repo: string; cv: string; status: string; headline: string; tagline: string; bio: string }
   seo: { title: string; description: string }
   headings: { projects: string; lab: string; labIntro: string; experience: string; contact: string }
   facts: { value: string; label: string }[]
@@ -51,7 +52,7 @@ export const isUpload = (u: string) => /^data:(image\/(webp|png|jpeg)|applicatio
 
 /** Fills in settings added after a draft or backup was made. */
 export const withDefaults = (s: Site, base: Site): Site => ({
-  ...base, ...s, effects: { ...base.effects, ...s.effects }, headings: { ...base.headings, ...s.headings }, story: { ...base.story, ...s.story }, contact: { ...base.contact, ...s.contact },
+  ...base, ...s, profile: { ...base.profile, ...s.profile }, effects: { ...base.effects, ...s.effects }, headings: { ...base.headings, ...s.headings }, story: { ...base.story, ...s.story }, contact: { ...base.contact, ...s.contact },
 })
 const zoneOk = (z: string) => { try { new Intl.DateTimeFormat('en', { timeZone: z }); return !!z } catch { return false } }
 

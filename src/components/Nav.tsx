@@ -10,6 +10,8 @@ const isMac = typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(naviga
 
 function ViewToggle() {
   const recruiter = usePrefs().view === 'recruiter'
+  // Visitors who arrive in Recruiter view always get a way back.
+  if (!effects.navRecruiter && !recruiter) return null
   return (
     <button type="button" className="icon-btn !flex !w-auto items-center gap-2 px-2.5 text-[0.92rem]" aria-pressed={recruiter}
       onClick={() => { play('select'); setPrefs({ view: recruiter ? 'creative' : 'recruiter' }) }}><Icon name="recruiter" />Recruiter view</button>
@@ -39,8 +41,8 @@ export function Nav() {
         <div className="flex h-14 items-center gap-1 pr-2 pl-4">
           <a href="/" className="mr-auto font-semibold tracking-tight whitespace-nowrap text-ink" onClick={(e) => { if (!route.home) return; e.preventDefault(); window.scrollTo({ top: 0 }) }}>{site.name}</a>
           <nav aria-label="Sections" className="hidden min-[1180px]:flex">{linkList}{pageLinks.slice(0, 3)}</nav>
-          <button type="button" className="mx-1 hidden h-9 items-center rounded-lg border border-line px-2.5 font-mono text-[0.78rem] whitespace-nowrap hover:border-edge hover:text-ink sm:flex"
-            aria-label="Open command palette" onClick={() => paletteOpen.set(true)}>{isMac ? '⌘ K' : 'Ctrl K'}</button>
+          {effects.navPalette && <button type="button" className="mx-1 hidden h-9 items-center rounded-lg border border-line px-2.5 font-mono text-[0.78rem] whitespace-nowrap hover:border-edge hover:text-ink sm:flex"
+            aria-label="Open command palette" onClick={() => paletteOpen.set(true)}>{isMac ? '⌘ K' : 'Ctrl K'}</button>}
           <div className="hidden items-center min-[1180px]:flex"><ViewToggle /><DisplayMenu /></div>
           <MuteButton />
           <a className={`icon-btn ${sound ? 'max-sm:!hidden' : ''}`} href={site.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Icon name="github" /></a>

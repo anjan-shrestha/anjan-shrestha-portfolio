@@ -28,7 +28,7 @@ const isType = (...types: Block['type'][]) => (p: Record<string, Json>) => types
 export const sections: Section[] = [
   { id: 'profile', label: 'Profile', intro: 'Who you are and how people reach you.', fields: [
     { key: 'profile', label: 'You', kind: 'group', fields: [
-      t('name', 'Name'), t('role', 'Role'), area('headline', 'Headline'), area('bio', 'Short bio'), t('status', 'Availability line'), t('location', 'Location'),
+      t('name', 'Name'), t('role', 'Role'), area('headline', 'Headline', 'The large line at the top of the page, under your name'), area('tagline', 'What you do, in one sentence', 'The line under the headline'), area('bio', 'Longer bio', 'Used by the chat assistant'), t('status', 'Availability line', 'Shown in the footer and Recruiter view'), t('location', 'Location'),
       t('email', 'Email'), t('github', 'GitHub link'), t('linkedin', 'LinkedIn link', 'Leave empty to hide it everywhere'), { key: 'cv', label: 'Resume PDF', kind: 'pdf', hint: 'Everything in this file becomes public' },
     ] },
     { key: 'focus', label: 'Current focus', kind: 'group', fields: [t('title', 'Title'), area('text', 'Text')] },
@@ -49,9 +49,9 @@ export const sections: Section[] = [
     ] },
     { key: 'moreWork', label: 'More work', kind: 'items', one: 'entry', title: 'name', make: () => ({ name: '', text: '', live: '', image: '' }), fields: [t('name', 'Name'), area('text', 'Description'), t('live', 'Link'), { key: 'image', label: 'Image', kind: 'image' }] },
   ] },
-  { id: 'skills', label: 'Skills', intro: 'Your stack, and the words that scroll under the hero.', fields: [
+  { id: 'skills', label: 'Skills', intro: 'Your stack, and the logos that scroll under the hero.', fields: [
     { key: 'stack', label: 'Skill groups', kind: 'items', one: 'group', title: 'group', make: () => ({ group: '', items: [] }), fields: [t('group', 'Group name'), lines('items', 'Skills', 'One per line. Well-known names get their logo by themselves')] },
-    lines('ticker', 'Scrolling words'),
+    lines('ticker', 'Scrolling logos', 'One technology per line. A name without a known logo shows as text'),
   ] },
   { id: 'experience', label: 'Experience', intro: 'Jobs, education and training.', fields: [
     { key: 'experience', label: 'Jobs', kind: 'items', one: 'job', title: 'role', make: () => ({ role: '', company: '', dates: '', points: [] }), fields: [t('role', 'Role'), t('company', 'Company'), t('dates', 'Dates'), lines('points', 'What you did')] },
@@ -88,13 +88,13 @@ export const sections: Section[] = [
   ] },
   { id: 'effects', label: 'Effects', intro: 'Animation and visual effects. Visitors who ask for reduced motion always get the calm version.', fields: [
     { key: 'effects', label: 'Animation', kind: 'group', fields: [
-      { key: 'speed', label: 'Animation speed', kind: 'range', min: 0.5, max: 2, step: 0.1, unit: '×' }, bool('headline', 'Headline rises in'), bool('reveal', 'Sections slide and fade in while scrolling'), bool('marquee', 'Scrolling words'),
+      { key: 'speed', label: 'Animation speed', kind: 'range', min: 0.5, max: 2, step: 0.1, unit: '×' }, bool('headline', 'Name rises in'), bool('reveal', 'Sections slide and fade in while scrolling'), bool('marquee', 'Scrolling logos'),
       { key: 'marqueeSeconds', label: 'Time for one full scroll', kind: 'range', min: 15, max: 120, step: 5, unit: 's', when: (p) => !!p.marquee },
       bool('avatar3d', '3D avatar', 'Off shows a still picture and loads faster'), { ...bool('avatarDock', 'Avatar follows in the corner'), when: (p) => !!p.avatar3d },
     ] },
     { key: 'effects', label: 'Visual effects', kind: 'group', fields: [
       { key: 'background', label: 'Background texture', kind: 'select', options: [['dots', 'Dots'], ['grid', 'Grid lines'], ['none', 'Plain']] }, { key: 'glow', label: 'Glow strength', kind: 'range', min: 0, max: 60, step: 2, unit: '%' },
-      bool('spotlight', 'Card borders light up under the cursor'), bool('glass', 'Glass effect on menu and messages'), bool('story', 'Scroll story'), bool('lab', 'Lab section'),
+      bool('navPalette', 'Ctrl K button in the menu bar', 'The shortcut itself always works'), bool('navRecruiter', 'Recruiter view button in the menu bar', 'You can always share it with /?view=recruiter'), bool('spotlight', 'Card borders light up under the cursor'), bool('glass', 'Glass effect on menu and messages'), bool('story', 'Scroll story'), bool('lab', 'Lab section'),
     ] },
     { key: 'effects', label: 'Sound', kind: 'group', fields: [
       { key: 'soundStyle', label: 'Sound style', kind: 'select', hint: 'Visitors turn sound on themselves, with the speaker button', options: [['soft', 'Soft'], ['glass', 'Glass bells'], ['arcade', 'Arcade']] },

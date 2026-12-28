@@ -53,6 +53,8 @@ What this site is, how it fits together, and why it was built this way. Add a da
 - Scroll story now says which project it explains. Lab demos rebuilt around the four featured projects
 - New sounds with three styles and a volume setting
 - New footer with sections, projects, links and local time. The dot field moved from the Lab to the contact section
+- Hero shortened to name, role with location, and one sentence. The label on the avatar is gone. The scrolling row shows large logos only
+- Ctrl K and Recruiter view buttons hidden from the menu bar; switches are in the CMS under Effects. The shortcut and `/?view=recruiter` still work
 - Fixed: smooth jumps past the scroll story (menu links, back to top) could stop halfway
 - CMS: new Lab and Contact sections, story intro and tools, sound and scroll settings. Older drafts and backups still open
 ### 2026-12-27

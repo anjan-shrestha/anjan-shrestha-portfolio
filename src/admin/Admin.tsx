@@ -34,7 +34,9 @@ export function Admin() {
   const start = useCallback((next: Base) => {
     const saved = readDraft()
     const draft = saved && validateShape(saved.data) ? { ...saved, data: withDefaults(saved.data, next.site) } : null
-    const keep = draft && !same(draft.data, next.site)
+    // A draft that was never edited is only an old copy, so the newer content wins.
+    const edited = !!saved && hash(JSON.stringify(saved.data)) !== saved.base
+    const keep = draft && edited && !same(draft.data, next.site)
     setBase(next); setData(keep ? draft.data : next.site); setStale(!!keep && draft.base !== hash(JSON.stringify(next.site)))
     setTheme((keep ? draft.data : next.site).design.defaultTheme)
   }, [])
