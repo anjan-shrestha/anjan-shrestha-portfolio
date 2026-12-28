@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { data } from '../content'
 import { localAnswer } from '../lib/localAnswers'
-import { tick } from '../lib/sound'
+import { play } from '../lib/sound'
 import { Icon } from './Icon'
 
 type Message = { role: 'user' | 'assistant'; content: string }
@@ -44,7 +44,7 @@ export function Chat() {
   const ask = async (question: string) => {
     const q = question.trim()
     if (!q || busy) return
-    tick()
+    play('send')
     const history: Message[] = [...messages, { role: 'user', content: q }]
     const reply = (content: string) => setMessages([...history, { role: 'assistant', content }])
     setMessages(history); setText(''); setBusy(true)
@@ -66,6 +66,7 @@ export function Chat() {
       if (answer) reply(`${answer}\n\nThe connection dropped here. Ask again to get the rest.`)
       else { setBasic(true); reply(localAnswer(data, q)) }
     }
+    play('receive')
     setBusy(false)
   }
   const submit = (e: FormEvent) => { e.preventDefault(); void ask(text) }
@@ -98,7 +99,7 @@ export function Chat() {
           </motion.section>
         )}
       </AnimatePresence>
-      <button ref={launcher} type="button" aria-expanded={open} aria-label={open ? 'Close chat' : chat.title} onClick={() => { tick(); setOpen(!open) }}
+      <button ref={launcher} type="button" aria-expanded={open} aria-label={open ? 'Close chat' : chat.title} onClick={() => { play(open ? 'close' : 'open'); setOpen(!open) }}
         className={`btn btn-fill fixed right-4 bottom-4 z-40 !min-h-12 shadow-lg !transition-[translate,opacity,background-color] duration-200 ${tucked && !open ? 'max-sm:translate-y-20 max-sm:opacity-0 max-sm:focus-visible:translate-y-0 max-sm:focus-visible:opacity-100' : ''}`}><Icon name={open ? 'close' : 'chat'} /><span className="max-sm:sr-only">{open ? 'Close' : 'Ask AI'}</span></button>
     </div>
   )

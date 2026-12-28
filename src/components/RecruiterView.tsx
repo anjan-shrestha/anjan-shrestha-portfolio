@@ -1,5 +1,6 @@
 import { education, experience, facts, moreWork, projects, site, stack } from '../content'
 import { copyEmail } from '../lib/actions'
+import { ContactForm } from './Contact'
 
 const H2 = ({ children }: { children: string }) => <h2 className="mt-12 mb-4 text-[1.45rem] font-semibold tracking-tight print:mt-6 print:mb-2">{children}</h2>
 
@@ -58,6 +59,7 @@ export function RecruiterView() {
         <p><a className="link" href={`mailto:${site.email}`}>{site.email}</a></p>
         <p className="mt-1"><a className="link" href={site.github} target="_blank" rel="noreferrer">GitHub</a></p>
         <button type="button" className="btn no-print mt-5" onClick={() => void copyEmail()}>Copy email</button>
+        <div className="card no-print mt-8 p-6 sm:p-8"><ContactForm /></div>
       </section>
     </div>
   )

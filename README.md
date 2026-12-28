@@ -25,6 +25,13 @@ The default model is Claude Opus 5.6. Set `CHAT_MODEL` to use another, for examp
 
 To try the AI locally, put the key in `.env.local`, which Git ignores.
 
+## Contact form
+Messages are emailed through [Resend](https://resend.com/), which has a free plan.
+1. Sign up **with the email address that should receive the messages**. Until you verify a domain, Resend delivers only to that address.
+2. Create an API key with sending access, and set it as `RESEND_API_KEY` in the Vercel project settings.
+
+Optional settings: `CONTACT_TO` (a different inbox) and `CONTACT_FROM` (a sender on your own verified domain, such as `Portfolio <hello@anjanshrestha1.com.np>`). To try it locally, put the key in `.env.local`. Without a key, the form offers to open the message in the visitor's own email app.
+
 ## Deploying
 Vercel builds with `npm run build:deploy`: it runs the tests, records the result for the "Last shipped" card, and builds. A failing test stops the deploy.
 

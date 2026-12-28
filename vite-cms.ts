@@ -52,14 +52,14 @@ export function cms(): Plugin {
       return []
     },
     configureServer(server) {
-      // Runs the chat function during development. Put ANTHROPIC_API_KEY in .env.local to try the AI.
+      // Runs the chat and contact functions during development. Put ANTHROPIC_API_KEY and RESEND_API_KEY in .env.local to try them.
       const env = loadEnv('development', process.cwd(), '')
-      for (const k of ['ANTHROPIC_API_KEY', 'CHAT_MODEL']) if (env[k]) process.env[k] ??= env[k]
-      server.middlewares.use('/api/chat', (req, res) => {
+      for (const k of ['ANTHROPIC_API_KEY', 'CHAT_MODEL', 'RESEND_API_KEY', 'CONTACT_TO', 'CONTACT_FROM']) if (env[k]) process.env[k] ??= env[k]
+      for (const name of ['chat', 'contact']) server.middlewares.use(`/api/${name}`, (req, res) => {
         body(req).then(async (text) => {
-          const { POST } = (await server.ssrLoadModule('/api/chat.ts')) as { POST: (r: Request) => Promise<Response> }
+          const { POST } = (await server.ssrLoadModule(`/api/${name}.ts`)) as { POST: (r: Request) => Promise<Response> }
           const headers = new Headers(Object.entries(req.headers).map(([k, v]) => [k, String(v)]))
-          const out = await POST(new Request(`http://${req.headers.host}/api/chat`, { method: 'POST', headers, body: text || '{}' }))
+          const out = await POST(new Request(`http://${req.headers.host}/api/${name}`, { method: 'POST', headers, body: text || '{}' }))
           res.writeHead(out.status, Object.fromEntries(out.headers))
           if (out.body) for await (const part of out.body as unknown as AsyncIterable<Uint8Array>) res.write(part)
           res.end()

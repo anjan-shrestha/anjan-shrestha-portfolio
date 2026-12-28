@@ -1,4 +1,4 @@
-import { mono, sans, themeNames, type Block, type Page, type Project, type Site } from '../schema'
+import { demoNames, mono, sans, themeNames, type Block, type Page, type Project, type Site } from '../schema'
 
 export type Json = string | number | boolean | Json[] | { [k: string]: Json }
 export type Field = { key: string; label: string; hint?: string; when?: (parent: Record<string, Json>) => boolean } & (
@@ -33,7 +33,7 @@ export const sections: Section[] = [
     ] },
     { key: 'focus', label: 'Current focus', kind: 'group', fields: [t('title', 'Title'), area('text', 'Text')] },
     { key: 'facts', label: 'Key facts in Recruiter view', kind: 'items', one: 'fact', title: 'label', make: () => ({ value: '', label: '' }), fields: [t('value', 'Value'), t('label', 'Label')] },
-    { key: 'story', label: 'Scroll story', kind: 'group', fold: true, fields: [t('title', 'Title'), { key: 'steps', label: 'Steps', kind: 'items', one: 'step', title: 'title', make: () => ({ title: '', text: '' }), fields: [t('title', 'Title'), area('text', 'Text')] }] },
+    { key: 'story', label: 'Scroll story', kind: 'group', fold: true, fields: [t('title', 'Title'), area('intro', 'What this is about', 'Say which real project the visitor is about to follow, and your part in it'), t('project', 'Linked project', 'Exact name of a featured project. Adds a button to its breakdown'), { key: 'steps', label: 'Steps', kind: 'items', one: 'step', title: 'title', make: () => ({ title: '', text: '', tech: [] }), fields: [t('title', 'Title'), area('text', 'Text', 'One sentence: what happens at this stage'), lines('tech', 'Built with', 'One per line. Logos appear by themselves')] }] },
     { key: 'headings', label: 'Section titles', kind: 'group', fold: true, fields: [t('projects', 'Projects'), t('lab', 'Lab'), area('labIntro', 'Lab introduction'), t('experience', 'Experience'), t('contact', 'Contact')] },
     { key: 'seo', label: 'Search and sharing', kind: 'group', fold: true, fields: [t('title', 'Browser title'), area('description', 'Description in search results')] },
   ] },
@@ -50,12 +50,21 @@ export const sections: Section[] = [
     { key: 'moreWork', label: 'More work', kind: 'items', one: 'entry', title: 'name', make: () => ({ name: '', text: '', live: '', image: '' }), fields: [t('name', 'Name'), area('text', 'Description'), t('live', 'Link'), { key: 'image', label: 'Image', kind: 'image' }] },
   ] },
   { id: 'skills', label: 'Skills', intro: 'Your stack, and the words that scroll under the hero.', fields: [
-    { key: 'stack', label: 'Skill groups', kind: 'items', one: 'group', title: 'group', make: () => ({ group: '', items: [] }), fields: [t('group', 'Group name'), lines('items', 'Skills')] },
+    { key: 'stack', label: 'Skill groups', kind: 'items', one: 'group', title: 'group', make: () => ({ group: '', items: [] }), fields: [t('group', 'Group name'), lines('items', 'Skills', 'One per line. Well-known names get their logo by themselves')] },
     lines('ticker', 'Scrolling words'),
   ] },
   { id: 'experience', label: 'Experience', intro: 'Jobs, education and training.', fields: [
     { key: 'experience', label: 'Jobs', kind: 'items', one: 'job', title: 'role', make: () => ({ role: '', company: '', dates: '', points: [] }), fields: [t('role', 'Role'), t('company', 'Company'), t('dates', 'Dates'), lines('points', 'What you did')] },
     { key: 'education', label: 'Education and training', kind: 'items', one: 'entry', title: 'name', make: () => ({ name: '', place: '', dates: '' }), fields: [t('name', 'Name'), t('place', 'Place'), t('dates', 'Dates')] },
+  ] },
+  { id: 'lab', label: 'Lab', intro: 'Small working demos of your real projects. Choose a demo, link it to a project, and say what it proves about your work.', fields: [
+    { key: 'lab', label: 'Demos', kind: 'items', one: 'demo', title: 'title', make: () => ({ demo: 'kyc', project: '', title: '', text: '', points: [] }), fields: [
+      { key: 'demo', label: 'Demo', kind: 'select', options: Object.entries(demoNames) }, t('title', 'Title'), area('text', 'What to try', 'One or two sentences telling the visitor what to do'),
+      t('project', 'Linked project', 'Exact name of a featured project'), lines('points', 'What it shows', 'One per line. What you built in the real project that works this way'),
+    ] },
+  ] },
+  { id: 'contact', label: 'Contact', intro: 'The contact form. Messages arrive at the email in your profile.', fields: [
+    { key: 'contact', label: 'Contact form', kind: 'group', fields: [area('intro', 'Introduction'), lines('topics', 'Reasons to choose from'), area('thanks', 'Message after sending'), t('timeZone', 'Your time zone', 'Shows your local time beside the form. For example: Asia/Kathmandu')] },
   ] },
   { id: 'pages', label: 'Pages', intro: 'Extra pages, such as a blog post or case study. Unpublished pages appear only in this preview.', fields: [
     { key: 'pages', label: 'Pages', kind: 'items', one: 'page', title: 'title', make: newPage, extra: { label: 'Add case study', make: newCaseStudy }, copy: (p: Page) => ({ ...p, title: `${p.title} copy`, slug: `${p.slug}-copy`, published: false }), fields: [
@@ -79,13 +88,17 @@ export const sections: Section[] = [
   ] },
   { id: 'effects', label: 'Effects', intro: 'Animation and visual effects. Visitors who ask for reduced motion always get the calm version.', fields: [
     { key: 'effects', label: 'Animation', kind: 'group', fields: [
-      { key: 'speed', label: 'Animation speed', kind: 'range', min: 0.5, max: 2, step: 0.1, unit: '×' }, bool('headline', 'Headline rises in'), bool('marquee', 'Scrolling words'),
+      { key: 'speed', label: 'Animation speed', kind: 'range', min: 0.5, max: 2, step: 0.1, unit: '×' }, bool('headline', 'Headline rises in'), bool('reveal', 'Sections slide and fade in while scrolling'), bool('marquee', 'Scrolling words'),
       { key: 'marqueeSeconds', label: 'Time for one full scroll', kind: 'range', min: 15, max: 120, step: 5, unit: 's', when: (p) => !!p.marquee },
       bool('avatar3d', '3D avatar', 'Off shows a still picture and loads faster'), { ...bool('avatarDock', 'Avatar follows in the corner'), when: (p) => !!p.avatar3d },
     ] },
     { key: 'effects', label: 'Visual effects', kind: 'group', fields: [
       { key: 'background', label: 'Background texture', kind: 'select', options: [['dots', 'Dots'], ['grid', 'Grid lines'], ['none', 'Plain']] }, { key: 'glow', label: 'Glow strength', kind: 'range', min: 0, max: 60, step: 2, unit: '%' },
       bool('spotlight', 'Card borders light up under the cursor'), bool('glass', 'Glass effect on menu and messages'), bool('story', 'Scroll story'), bool('lab', 'Lab section'),
+    ] },
+    { key: 'effects', label: 'Sound', kind: 'group', fields: [
+      { key: 'soundStyle', label: 'Sound style', kind: 'select', hint: 'Visitors turn sound on themselves, with the speaker button', options: [['soft', 'Soft'], ['glass', 'Glass bells'], ['arcade', 'Arcade']] },
+      { key: 'volume', label: 'Volume', kind: 'range', min: 0, max: 2, step: 0.1, unit: '×' },
     ] },
   ] },
   { id: 'chat', label: 'Chat assistant', intro: 'Answers visitor questions using the content of this site.', fields: [

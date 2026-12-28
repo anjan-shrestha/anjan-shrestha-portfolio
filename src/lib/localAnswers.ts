@@ -24,7 +24,7 @@ export function localAnswer(s: Site, question: string): string {
   if (has(q, 'linkedin')) return linkedin ? `${first}'s LinkedIn is ${linkedin}.` : `There is no LinkedIn link on this site yet. The best way to reach ${first} is ${email}.`
   if (has(q, 'github', 'source code', 'repo')) return `${first}'s GitHub is ${github}. Client project code is private.`
   if (has(q, 'salary', 'rate([^a-z]|$)', 'notice', 'visa', 'relocat')) return `I don't have that information. Please ask ${first} at ${email}.`
-  if (has(q, 'contact', 'email', 'touch', 'reach', 'hire', 'phone', 'interview')) return `The best way to reach ${first} is ${email}.`
+  if (has(q, 'contact', 'email', 'touch', 'reach', 'hire', 'phone', 'interview')) return `The best way to reach ${first} is ${email}, or the contact form at the bottom of the page.`
   const vague = ['system', 'process', 'service', 'management']
   const project = s.projects.find((p) => p.name && q.includes(p.name.toLowerCase())) ?? s.projects.find((p) => p.name.toLowerCase().split(' ').some((w) => w.length > 5 && !vague.includes(w) && whole(q, w)))
   if (project) return `${project.name}: ${project.summary} ${first}'s part: ${project.role}. Stack: ${list(project.stack)}.`

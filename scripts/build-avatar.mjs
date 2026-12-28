@@ -17,7 +17,7 @@ const mat = (color, roughness = 0.62) => new THREE.MeshStandardMaterial({ color,
 const M = {
   skin: mat(c.skin), ear: mat(c.skinShade), hair: mat(c.hair, 0.72), brow: mat(c.brow, 0.8), iris: mat(c.iris, 0.25),
   white: mat('#F7F5F0', 0.3), black: mat('#0B0908', 0.2), hoodie: mat(c.hoodie, 0.85),
-  inner: mat('#1C201D', 0.9), trim: mat(c.trim, 0.5), beard: mat(c.beardColor, 0.95), lips: mat(c.lips, 0.55),
+  inner: mat('#1C201D', 0.9), trim: mat(c.trim, 0.5), lips: mat(c.lips, 0.55),
 }
 const mesh = (geo, material, name, pos = [0, 0, 0], scale = [1, 1, 1], rot = [0, 0, 0]) => {
   const m = new THREE.Mesh(geo, material)
@@ -156,11 +156,48 @@ for (const s of [-1, 1]) {
   head.add(brow)
 }
 
-const nz = faceZ(0, -0.16)
-head.add(mesh(new THREE.SphereGeometry(0.125, 32, 24), M.skin, 'Nose', [0, -0.215, nz + 0.005], [1.05, 0.8, 0.95]))
-for (const s of [-1, 1]) head.add(mesh(new THREE.SphereGeometry(0.075, 24, 18), M.skin, `Nostril${s}`, [s * 0.078 * c.noseWidth, -0.228, nz - 0.018], [1.05, 0.82, 1]))
-// A long shallow bridge, sunk into the face so it reads as a soft ridge.
-head.add(mesh(new THREE.SphereGeometry(1, 28, 24), M.skin, 'Bridge', [0, -0.03, nz - 0.065], [0.13, 0.36, 0.09], [-0.1, 0, 0]))
+// Exact height of the bare face at a point seen from the front, without the facets a raycast would pick up.
+function skinZ(x, y) {
+  const d = new THREE.Vector3(x, y / c.faceHeight, 0)
+  for (let i = 0; i < 12; i++) {
+    d.z = Math.sqrt(Math.max(0, 1 - d.x * d.x - d.y * d.y))
+    const p = headPoint(d)
+    d.x += (x - p.x) * 0.9
+  }
+  d.z = Math.sqrt(Math.max(0, 1 - d.x * d.x - d.y * d.y))
+  return headPoint(d).z
+}
+const bump = (x, y, cx, cy, rx, ry) => Math.exp(-(((x - cx) / rx) ** 2) - ((y - cy) / ry) ** 2)
+
+// Nose: one surface raised out of the face, so the bridge, tip and wings flow into each other and into the cheeks.
+function noseHeight(x, y) {
+  const w = c.noseWidth, a = Math.abs(x)
+  const down = smooth(-y, -0.16, 0.2) // 0 between the brows, 1 at the tip
+  const bridge = THREE.MathUtils.lerp(0.0, 0.115, down) * Math.exp(-((x / (THREE.MathUtils.lerp(0.062, 0.085, down) * w)) ** 2))
+  const tip = 0.165 * bump(x, y, 0, -0.195, 0.1 * w, 0.088)
+  const wing = 0.108 * bump(a, y, 0.11 * w, -0.222, 0.052 * w, 0.056)
+  // A smooth maximum keeps the joins soft.
+  const k = 22, top = Math.log(Math.exp(k * bridge) + Math.exp(k * tip) + Math.exp(k * wing) - 2) / k
+  return top * smooth(y, -0.35, -0.2)
+}
+{
+  const half = 0.3, y0 = 0.2, y1 = -0.37, nx = 84, ny = 84, v = [], col = [], idx = []
+  const skin = new THREE.Color('#ffffff'), shade = new THREE.Color(c.nostril)
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const x = THREE.MathUtils.lerp(-half, half, i / nx), y = THREE.MathUtils.lerp(y0, y1, j / ny)
+    // Where the nose has no height the patch dips under the skin, so its own edge is never seen.
+    const rise = noseHeight(x, y)
+    v.push(x, y, skinZ(x, y) + rise - 0.007 * (1 - smooth(rise, 0, 0.03)))
+    const hole = Math.min(1, 0.55 * bump(Math.abs(x), y, 0.06 * c.noseWidth, -0.282, 0.03, 0.013))
+    const t = skin.clone().lerp(shade, hole)
+    col.push(t.r * 255, t.g * 255, t.b * 255, 255)
+  }
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; idx.push(a, b, a + 1, b, b + 1, a + 1) }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('color', new THREE.Uint8BufferAttribute(col, 4, true)); g.setIndex(idx); g.computeVertexNormals()
+  const m = mat(c.skin); m.vertexColors = true
+  head.add(mesh(g, m, 'Nose'))
+}
 
 // Mouth: a curved patch on the face, morphing from a closed smile to an open grin.
 function patch(upper, lower, half, lift) {
@@ -195,22 +232,54 @@ head.add(morph(
   patch((t) => my + 0.02 + 0.045 * t * t, (t) => my + 0.055 - 0.085 * bow(t), 0.205, 0.032), M.white, 'Teeth'))
 
 if (c.beard) {
-  // Beard: a thin shell along the jaw and chin that rises to the sideburns and leaves the mouth clear.
-  const line = (d) => {
-    const x = Math.abs(d.x)
-    return THREE.MathUtils.lerp(-0.61, -0.37, smooth(x, 0.12, 0.36)) + 0.5 * smooth(x, 0.55, 0.93)
+  // Beard: a thin shell whose opacity follows how dense the hair is, so it fades into the cheeks and sideburns.
+  const lash = [[0, my + 0.112], [0.1, my + 0.112], [0.19, my + 0.082], [0.265, my + 0.015], [0.3, my - 0.08], [0.3, my - 0.2]]
+  const toLine = (x, y, pts) => {
+    let best = 9, at = 0
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[i + 1], dx = bx - ax, dy = by - ay
+      const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+      const d = Math.hypot(x - ax - t * dx, y - ay - t * dy)
+      if (d < best) { best = d; at = (i + t) / (pts.length - 1) }
+    }
+    return [best, at]
   }
-  head.add(mesh(shape((d) => {
-    const on = smooth(line(d) - d.y, -0.05, 0.12) * smooth(d.z, -0.14, 0.04)
+  const density = (d, p) => {
+    if (d.z < -0.2) return 0
+    const a = Math.abs(p.x), y = p.y, front = smooth(d.z, -0.16, 0.12)
+    // Cheek line: low beside the mouth, climbing to the sideburns.
+    const line = THREE.MathUtils.lerp(-0.63, -0.38, smooth(a, 0.1, 0.36)) + 0.52 * smooth(a, 0.5, 0.92)
+    const cheek = smooth(line - y, -0.05, c.beardFade)
+    // Trimmed short by the ears and full at the chin.
+    const length = THREE.MathUtils.lerp(0.34, 1, smooth(-y, 0.02, 0.62))
+    const [off, along] = toLine(a, y, lash)
+    const lip = smooth(0.064 + 0.02 * along - off, 0, 0.045) * (0.9 - 0.3 * Math.exp(-((a / 0.028) ** 2))) * THREE.MathUtils.lerp(0.92, 1, along)
+    const soul = 0.85 * smooth(0.06 - 0.35 * Math.max(0, my - 0.1 - y) - a, 0, 0.045) * smooth(y, my - 0.27, my - 0.2) * smooth(my - 0.075 - y, 0, 0.03)
+    const mouth = smooth(Math.hypot(a / 0.235, (y - my + 0.005) / 0.085), 0.86, 1.08)
+    return Math.max(cheek * length, lip, soul) * mouth * front
+  }
+  const w = 230, h = 170, v = [], col = [], dens = [], idx = []
+  for (let j = 0; j <= h; j++) for (let i = 0; i <= w; i++) {
+    const th = THREE.MathUtils.lerp(Math.PI * 0.42, Math.PI, j / h), ph = THREE.MathUtils.lerp(-1.85, 1.85, i / w)
+    const d = new THREE.Vector3(Math.sin(th) * Math.sin(ph), Math.cos(th), Math.sin(th) * Math.cos(ph))
+    const p = headPoint(d), k = density(d, p)
+    // Uneven growth: finer than the shape, only visible where the beard is thin.
+    const n = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453, grain = n - Math.floor(n)
     const chin = 0.05 * smooth(-d.y, 0.55, 0.95) * Math.max(0, d.z)
-    return headPoint(d).multiplyScalar(THREE.MathUtils.lerp(0.95, 1.028 + chin, on))
-  }, 128, 110), M.beard, 'Beard'))
-  // Moustache: tapers past the corners of the mouth and into the beard.
-  for (const s of [-1, 1]) {
-    const pts = [[-0.012, my + 0.1], [0.1, my + 0.108], [0.2, my + 0.075], [0.28, my + 0.005], [0.31, my - 0.07]].map(([x, y]) => new THREE.Vector3(s * x, y, faceZ(s * x, y) + 0.006))
-    head.add(mesh(strand(pts, 0.05, 0.6), M.beard, `Moustache${s}`))
+    p.multiplyScalar(1.004 + (0.02 + chin) * k ** 1.5)
+    v.push(p.x, p.y, p.z); dens.push(k)
+    col.push(255, 255, 255, 255 * Math.min(1, k * (1 - 0.45 * grain * (1 - k)) * 1.02))
   }
-  head.add(mesh(new THREE.SphereGeometry(1, 20, 16), M.beard, 'SoulPatch', [0, my - 0.165, faceZ(0, my - 0.165)], [0.04, 0.09, 0.028]))
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const a = j * (w + 1) + i, b = a + w + 1
+    if (Math.max(dens[a], dens[a + 1], dens[b], dens[b + 1]) > 0.004) idx.push(a, b, a + 1, b, b + 1, a + 1)
+  }
+  // Keep only the vertices in use.
+  const used = new Map(), pv = [], pc = [], pi = idx.map((o) => { if (!used.has(o)) { used.set(o, used.size); pv.push(...v.slice(o * 3, o * 3 + 3)); pc.push(...col.slice(o * 4, o * 4 + 4)) } return used.get(o) })
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pv, 3)); g.setAttribute('color', new THREE.Uint8BufferAttribute(pc, 4, true)); g.setIndex(pi); g.computeVertexNormals()
+  const m = mat(c.beardColor, 0.95); m.vertexColors = true; m.transparent = true
+  head.add(mesh(g, m, 'Beard'))
 }
 if (c.glasses) {
   for (const s of [-1, 1]) {

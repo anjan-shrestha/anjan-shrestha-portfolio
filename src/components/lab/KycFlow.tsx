@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { motion } from 'motion/react'
-import { tick } from '../../lib/sound'
+import { play, playStep } from '../../lib/sound'
 import { Icon } from '../Icon'
 
 const steps = ['Details', 'Document', 'Video check', 'Review', 'Approved']
@@ -12,7 +12,7 @@ export function KycFlow() {
   const [doc, setDoc] = useState('')
   const [errors, setErrors] = useState<{ name?: string; id?: string; doc?: string }>({})
   const [note, setNote] = useState('')
-  const go = (n: number) => { tick(480 + n * 60); setStep(n) }
+  const go = (n: number) => { if (n === 4) play('success'); else if (n < step) play('back'); else playStep(n); setStep(n) }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -21,6 +21,7 @@ export function KycFlow() {
       id: /^\d{6}$/.test(id) ? undefined : 'Enter exactly 6 digits',
     }
     setErrors(found)
+    if (found.name || found.id) play('error')
     if (!found.name && !found.id) { setNote(''); go(doc ? 3 : 1) }
   }
   const field = (key: 'name' | 'id', label: string, value: string, set: (v: string) => void) => (
@@ -32,10 +33,8 @@ export function KycFlow() {
     </label>
   )
   return (
-    <div className="flex h-full min-h-[490px] flex-col p-6 sm:p-8">
-      <h3 className="text-[1.35rem] font-semibold tracking-tight">Open an account</h3>
-      <p className="mt-1">A tiny KYC flow. Invent the details, then try sending it back from review.</p>
-      <ol className="my-7 grid grid-cols-5 gap-1.5" aria-label="Progress">
+    <div className="flex min-h-[380px] flex-col">
+      <ol className="mb-7 grid grid-cols-5 gap-1.5" aria-label="Progress">
         {steps.map((s, i) => (
           <li key={s} aria-current={i === step ? 'step' : undefined} className={`text-[0.8rem] ${i === step ? 'text-ink' : ''}`}>
             <span className="mb-2 block h-1 overflow-hidden rounded-full bg-raise"><motion.span className="bar block h-full bg-accent" initial={false} animate={{ scaleX: i <= step ? 1 : 0 }} transition={{ duration: 0.3 }} /></span>
@@ -62,7 +61,7 @@ export function KycFlow() {
               ))}
             </fieldset>
             {errors.doc && <p className="mt-3 text-bad">{errors.doc}</p>}
-            <button type="button" className="btn btn-fill mt-7 self-start" onClick={() => (doc ? go(2) : setErrors({ doc: 'Choose a document to continue' }))}>Attach and continue</button>
+            <button type="button" className="btn btn-fill mt-7 self-start" onClick={() => { if (doc) return go(2); play('error'); setErrors({ doc: 'Choose a document to continue' }) }}>Attach and continue</button>
           </>
         )}
         {step === 2 && (

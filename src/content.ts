@@ -1,6 +1,6 @@
 import raw from '../content/site.json'
-import type { Site } from './schema'
-export type { Project, FlowStep, Page, Block } from './schema'
+import { withDefaults, type Site } from './schema'
+export type { Project, FlowStep, Page, Block, LabDemo } from './schema'
 
 import { DRAFT_KEY } from './content-keys'
 const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.search)
@@ -12,9 +12,9 @@ function readDraft(): Site | null {
 }
 const draft = readDraft()
 export const isPreview = params.has('preview')
-export const data = draft ?? (raw as Site)
+export const data = draft ? withDefaults(draft, raw as Site) : (raw as Site)
 
-export const { profile: site, headings, facts, ticker, projects, moreWork, experience, stack, story, focus, education, design, effects } = data
+export const { profile: site, headings, facts, ticker, projects, moreWork, experience, stack, story, lab, contact, focus, education, design, effects } = data
 export const pages = data.pages.filter((p) => p.published || isPreview)
 const slug = params.get('page') ?? (typeof location === 'undefined' ? '' : location.pathname.replace(/^\/|\/$/g, ''))
 export const route: { home: boolean; page?: (typeof pages)[number] } = { home: !slug, page: pages.find((p) => p.slug === slug) }

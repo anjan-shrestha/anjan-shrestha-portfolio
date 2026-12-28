@@ -2,11 +2,13 @@ import { site } from '../content'
 import { createStore } from './store'
 import { wave } from './avatarMood'
 import { reducedNow, setPrefs } from './preferences'
-import { tick } from './sound'
+import { play } from './sound'
 
 export const toast = createStore<{ id: number; text: string } | null>(null)
 export const paletteOpen = createStore(false)
 export const flash = createStore(0)
+/** Name of the project whose breakdown is open. */
+export const breakdown = createStore('')
 
 let timer: ReturnType<typeof setTimeout> | undefined
 export function showToast(text: string) {
@@ -16,7 +18,7 @@ export function showToast(text: string) {
 }
 
 export async function copyEmail() {
-  tick(700)
+  play('copy')
   try {
     await navigator.clipboard.writeText(site.email)
     showToast('Email copied')
@@ -28,6 +30,7 @@ export async function copyEmail() {
 
 export function limeFlash() {
   if (reducedNow()) return showToast('Lime mode, minus the motion')
+  play('lime')
   flash.set(flash.get() + 1)
 }
 

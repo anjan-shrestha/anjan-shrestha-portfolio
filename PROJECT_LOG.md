@@ -11,15 +11,21 @@ What this site is, how it fits together, and why it was built this way. Add a da
 | What the editor can edit | `src/admin/fields.ts` (forms) and `src/schema.ts` (types and checks) |
 | How design settings become CSS | `src/lib/design.ts` |
 | Chat assistant | `api/chat.ts` (server), `src/components/Chat.tsx` (panel), `src/lib/localAnswers.ts` (answers without AI) |
+| Contact form | `src/components/Contact.tsx` (form), `api/contact.ts` (sends the email), `api/_shared.ts` (checks used by both) |
+| Sounds | `src/lib/sound.ts` |
+| Skill logos | `scripts/build-logos.mjs`, then `npm run logos` |
+| Scroll effects | `src/components/Reveal.tsx`, `src/components/Story.tsx` |
 | 3D avatar | `scripts/avatar.config.mjs` (features), `scripts/build-avatar.mjs` (shapes), `src/components/AvatarScene.tsx` (movement and moods) |
 | Build, page files, local saving | `vite-cms.ts` |
 
 ## Features
 - **Themes**: Dark, Light and Ultra, with a Display menu for theme and motion, and a mute button always in view on desktop
 - **Hero**: 3D avatar that follows the cursor, with moods: focused while a breakdown is open, grin in the Lab, wave when the email is copied
-- **Scroll story**: one bank application goes from form to approved as the visitor scrolls
+- **Scroll story**: explains the Core Banking eService by following one application from form to approval, with the tools used at each stage
 - **Projects**: filters and an engineering breakdown with overview, system flow and trade-off
-- **Lab**: KYC flow, dot field, cache comparison
+- **Lab**: five working demos, each linked to a real project and its breakdown
+- **Contact form**: name, email, company, reason and message, sent to the email in the profile
+- **Sounds**: off until a visitor turns them on. A different sound for each kind of action, in three styles
 - **Recruiter view**: compact, printable, no 3D. Share it with `/?view=recruiter`
 - **Command palette**: Ctrl or Cmd + K. Secret words: `lime`, `roast`, `stack`. The Konami code works too
 - **Last shipped card**: deploy and test results, with a fallback if GitHub is unavailable
@@ -39,6 +45,16 @@ What this site is, how it fits together, and why it was built this way. Add a da
 - **The avatar was modeled from a photo.** The photo is not stored in this project.
 
 ## Changes
+### 2026-12-28
+- Official logos for skills, project stacks and the scrolling words (from Simple Icons). Zustand, Yup and CI/CD have none there and use plain icons
+- Avatar: beard fades into the cheeks and sideburns; nose rebuilt as one surface with a bridge, rounded tip and wings
+- Contact form that emails messages through Resend. If sending fails, the text is kept and can be opened in the visitor's email app
+- Sections slide and fade in; the scroll story enters from both sides and drifts away. Switch: Effects in the CMS
+- Scroll story now says which project it explains. Lab demos rebuilt around the four featured projects
+- New sounds with three styles and a volume setting
+- New footer with sections, projects, links and local time. The dot field moved from the Lab to the contact section
+- Fixed: smooth jumps past the scroll story (menu links, back to top) could stop halfway
+- CMS: new Lab and Contact sections, story intro and tools, sound and scroll settings. Older drafts and backups still open
 ### 2026-12-27
 - First version: all sections, three themes, Recruiter view, palette, Lab, tests
 - Avatar modeled on Anjan: swept black hair, full beard, straight brows

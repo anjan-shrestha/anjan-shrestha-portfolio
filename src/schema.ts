@@ -14,7 +14,10 @@ export type Design = { defaultTheme: ThemeName; colors: Record<ThemeName, Palett
 export type Effects = {
   background: 'dots' | 'grid' | 'none'; glow: number; speed: number; headline: boolean; spotlight: boolean; marquee: boolean
   marqueeSeconds: number; avatar3d: boolean; avatarDock: boolean; story: boolean; lab: boolean; glass: boolean
+  reveal: boolean; soundStyle: 'soft' | 'glass' | 'arcade'; volume: number
 }
+export const demoNames = { kyc: 'Account opening flow', mapping: 'One form, several accounts', valuation: 'Live portfolio', builder: 'Form built from a list', cache: 'Shared cache' } as const
+export type LabDemo = { demo: keyof typeof demoNames; project: string; title: string; text: string; points: string[] }
 export type Site = {
   profile: { name: string; role: string; location: string; email: string; github: string; linkedin: string; repo: string; cv: string; status: string; headline: string; bio: string }
   seo: { title: string; description: string }
@@ -28,7 +31,9 @@ export type Site = {
   focus: { title: string; text: string }
   education: { name: string; place: string; dates: string }[]
   pages: Page[]
-  story: { title: string; steps: { title: string; text: string }[] }
+  story: { title: string; intro: string; project: string; steps: { title: string; text: string; tech: string[] }[] }
+  lab: LabDemo[]
+  contact: { intro: string; topics: string[]; thanks: string; timeZone: string }
   chat: { enabled: boolean; title: string; greeting: string; suggestions: string[]; notes: string }
   design: Design
   effects: Effects
@@ -44,6 +49,12 @@ export const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(
 export const safeUrl = (u: string) => /^(https?:\/\/|mailto:|tel:|#|\/(?!\/))/i.test(u.trim())
 export const isUpload = (u: string) => /^data:(image\/(webp|png|jpeg)|application\/pdf);base64,/.test(u)
 
+/** Fills in settings added after a draft or backup was made. */
+export const withDefaults = (s: Site, base: Site): Site => ({
+  ...base, ...s, effects: { ...base.effects, ...s.effects }, headings: { ...base.headings, ...s.headings }, story: { ...base.story, ...s.story }, contact: { ...base.contact, ...s.contact },
+})
+const zoneOk = (z: string) => { try { new Intl.DateTimeFormat('en', { timeZone: z }); return !!z } catch { return false } }
+
 /** Drops blank lines and empty list entries before saving. */
 export function clean(site: Site): Site {
   const lines = (a: string[]) => a.map((x) => x.trim()).filter(Boolean)
@@ -52,6 +63,8 @@ export function clean(site: Site): Site {
     projects: site.projects.map((p) => ({ ...p, stack: lines(p.stack) })),
     experience: site.experience.map((e) => ({ ...e, points: lines(e.points) })),
     stack: site.stack.map((g) => ({ ...g, items: lines(g.items) })),
+    story: { ...site.story, steps: site.story.steps.map((s) => ({ ...s, tech: lines(s.tech ?? []) })) },
+    lab: site.lab.map((d) => ({ ...d, points: lines(d.points) })), contact: { ...site.contact, topics: lines(site.contact.topics) },
   }
 }
 
@@ -72,6 +85,10 @@ export function validate(s: Site): string[] {
   s.moreWork.forEach((m, i) => { need(m.name, `More work ${i + 1} name`); link(m.live, `${m.name}: live link`); file(m.image, `${m.name}: image`) })
   s.experience.forEach((e, i) => need(e.role, `Experience ${i + 1} role`))
   s.stack.forEach((g, i) => need(g.group, `Skill group ${i + 1} name`))
+  const known = (name: string, label: string) => { if (name && !s.projects.some((p) => p.name === name)) out.push(`${label}: there is no featured project called "${name}"`) }
+  known(s.story.project, 'Scroll story')
+  s.lab.forEach((d, i) => { need(d.title, `Lab demo ${i + 1} title`); known(d.project, d.title || `Lab demo ${i + 1}`); if (!(d.demo in demoNames)) out.push(`Lab demo ${i + 1}: choose a demo`) })
+  if (!zoneOk(s.contact.timeZone)) out.push('Time zone must look like Asia/Kathmandu')
   const seen = new Set<string>()
   s.pages.forEach((p, i) => {
     const n = p.title || `Page ${i + 1}`

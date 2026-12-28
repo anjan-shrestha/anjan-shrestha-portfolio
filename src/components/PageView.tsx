@@ -1,5 +1,6 @@
 import type { Block, Page } from '../content'
 import { isUpload, safeUrl } from '../schema'
+import { Reveal } from './Reveal'
 
 function BlockView({ block: b }: { block: Block }) {
   switch (b.type) {
@@ -17,7 +18,7 @@ export function PageView({ page }: { page: Page }) {
     <article className="wrap max-w-[760px] pt-32 pb-28 lg:pt-40">
       <h1 className="text-[clamp(2.4rem,6vw,4rem)] leading-[1.02] tracking-[-0.04em]">{page.title}</h1>
       {page.intro && <p className="mt-5 text-[1.25rem]">{page.intro}</p>}
-      <div className="mt-12 grid gap-5">{page.blocks.map((b, i) => <BlockView key={i} block={b} />)}</div>
+      <div className="mt-12 grid gap-5">{page.blocks.map((b, i) => <Reveal key={i} className="grid gap-5"><BlockView block={b} /></Reveal>)}</div>
     </article>
   )
 }

@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { ticker } from '../content'
 import { useReduced } from '../lib/preferences'
 import { Icon } from './Icon'
+import { Logo } from './Logo'
 
 export function Marquee() {
   const [paused, setPaused] = useState(false)
   const reduced = useReduced()
   const list = (hidden: boolean) => (
     <ul className="flex" aria-hidden={hidden || undefined}>
-      {ticker.map((t) => <li key={t} className="px-6 text-[1.2rem] whitespace-nowrap text-ink">{t}</li>)}
+      {ticker.map((t) => <li key={t} className="flex items-center gap-3 px-6 text-[1.2rem] whitespace-nowrap text-ink"><Logo name={t} size={24} />{t}</li>)}
     </ul>
   )
   return (

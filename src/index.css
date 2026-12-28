@@ -53,6 +53,24 @@
 .seg button:hover { color: var(--ink); }
 .seg button[aria-pressed='true'], .seg button[aria-selected='true'] { background: var(--fill); color: var(--on-fill); font-weight: 550; }
 
+/* In a layer, so a form can still size its own fields. */
+@layer components {
+.field { display: block; width: 100%; min-height: 46px; margin-top: 0.4rem; padding: 0 0.85rem; border: 1px solid color-mix(in srgb, var(--line), var(--body) 35%); border-radius: calc(var(--radius) * 0.5); background: var(--page); color: var(--ink); transition: border-color 0.15s; }
+.field:hover { border-color: var(--body); }
+.field[aria-invalid='true'] { border-color: var(--bad); }
+}
+.skill { display: flex; align-items: center; gap: 0.65rem; min-height: 50px; padding: 0.5rem 0.75rem; border: 1px solid var(--line); border-radius: calc(var(--radius) * 0.55); color: var(--ink); font-size: 0.94rem; line-height: 1.25; transition: border-color 0.15s, background 0.15s, transform 0.2s; }
+.skill:hover { border-color: var(--edge); background: var(--raise); }
+[data-motion='full'] .skill:hover { transform: translateY(-3px); }
+[data-motion='full'] .skill > svg { transition: transform 0.25s; }
+[data-motion='full'] .skill:hover > svg { transform: scale(1.18); }
+/* Demo tabs: one scrolling row, so long names stay readable on phones. */
+.tabs { display: flex; gap: 0.25rem; margin-bottom: 1rem; overflow-x: auto; scrollbar-width: none; }
+.tabs button { min-height: 44px; padding: 0 1rem; border-radius: calc(var(--radius) * 0.6); white-space: nowrap; color: var(--body); border: 1px solid transparent; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected='true'] { color: var(--ink); background: var(--card); border-color: var(--edge); }
+.tabs button:focus-visible { outline-offset: -3px; }
+
 /* Cards. The lime border is a mask that follows the pointer through --mx and --my. */
 /* In a layer, so utilities such as `fixed` can still place a card. */
 @layer components { .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); } }

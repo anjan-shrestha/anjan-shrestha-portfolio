@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { DRAFT_KEY } from '../content-keys'
-import { clean, validate, type Site, type ThemeName } from '../schema'
+import { clean, validate, withDefaults, type Site, type ThemeName } from '../schema'
 import { Colors } from './Colors'
 import { Fields } from './Form'
 import { sections, set } from './fields'
@@ -32,8 +32,9 @@ export function Admin() {
 
   /** Starts from a loaded version, bringing back an unpublished draft if there is one. */
   const start = useCallback((next: Base) => {
-    const draft = readDraft()
-    const keep = draft && validateShape(draft.data) && !same(draft.data, next.site)
+    const saved = readDraft()
+    const draft = saved && validateShape(saved.data) ? { ...saved, data: withDefaults(saved.data, next.site) } : null
+    const keep = draft && !same(draft.data, next.site)
     setBase(next); setData(keep ? draft.data : next.site); setStale(!!keep && draft.base !== hash(JSON.stringify(next.site)))
     setTheme((keep ? draft.data : next.site).design.defaultTheme)
   }, [])
@@ -133,8 +134,9 @@ export function Admin() {
   const restore = async (file: File | undefined) => {
     if (!file || !data) return
     try {
-      const next = JSON.parse(await file.text()) as Site
-      if (!validateShape(next)) throw new Error()
+      const file_ = JSON.parse(await file.text()) as Site
+      if (!validateShape(file_)) throw new Error()
+      const next = withDefaults(file_, data)
       const wrong = validate(clean(next))
       if (wrong.length) return setNote({ kind: 'bad', text: `This backup has problems: ${wrong.join('. ')}.` })
       change([], next); setNote({ kind: 'ok', text: 'Backup loaded as a draft. Check the preview, then save or publish. Undo goes back.' })
@@ -197,7 +199,7 @@ export function Admin() {
 }
 /** Brings the part being edited into view in the preview. */
 function showSection(frame: HTMLIFrameElement | null, tab: string) {
-  const id = ({ projects: 'projects', skills: 'experience', experience: 'experience' } as Record<string, string>)[tab]
+  const id = ({ projects: 'projects', skills: 'experience', experience: 'experience', lab: 'lab', contact: 'contact' } as Record<string, string>)[tab]
   if (id) frame?.contentDocument?.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
   else frame?.contentWindow?.scrollTo({ top: 0, behavior: 'instant' })
 }

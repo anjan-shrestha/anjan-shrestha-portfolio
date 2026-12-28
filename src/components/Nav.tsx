@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { effects, pages, route, site } from '../content'
 import { setPrefs, usePrefs } from '../lib/preferences'
 import { goTo, paletteOpen } from '../lib/actions'
-import { tick } from '../lib/sound'
+import { play } from '../lib/sound'
 import { Icon } from './Icon'
 import { DisplayMenu, DisplayOptions, MuteButton } from './DisplayMenu'
 
@@ -12,7 +12,7 @@ function ViewToggle() {
   const recruiter = usePrefs().view === 'recruiter'
   return (
     <button type="button" className="icon-btn !flex !w-auto items-center gap-2 px-2.5 text-[0.92rem]" aria-pressed={recruiter}
-      onClick={() => { tick(); setPrefs({ view: recruiter ? 'creative' : 'recruiter' }) }}><Icon name="recruiter" />Recruiter view</button>
+      onClick={() => { play('select'); setPrefs({ view: recruiter ? 'creative' : 'recruiter' }) }}><Icon name="recruiter" />Recruiter view</button>
   )
 }
 
@@ -31,7 +31,7 @@ export function Nav() {
   const pageLinks = pages.filter((p) => p.inNav).map((p) => <a key={p.slug} href={`/${p.slug}/`} aria-current={route.page === p ? 'page' : undefined} className="rounded-lg px-2.5 py-2 text-[0.94rem] whitespace-nowrap hover:text-ink aria-[current]:text-accent">{p.title}</a>)
   const linkList = links.map((l) => (
     <a key={l} href={`/#${l.toLowerCase()}`} className="rounded-lg px-2.5 py-2 text-[0.94rem] hover:text-ink"
-      onClick={(e) => { setOpen(false); if (!route.home) return; e.preventDefault(); goTo(l.toLowerCase()) }}>{l}</a>
+      onClick={(e) => { setOpen(false); play('tap'); if (!route.home) return; e.preventDefault(); goTo(l.toLowerCase()) }}>{l}</a>
   ))
   return (
     <header className="no-print fixed inset-x-0 top-3 z-40">
@@ -46,7 +46,7 @@ export function Nav() {
           <a className={`icon-btn ${sound ? 'max-sm:!hidden' : ''}`} href={site.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Icon name="github" /></a>
           {site.linkedin && <a className="icon-btn" href={site.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Icon name="linkedin" /></a>}
           <a className="btn btn-fill ml-1 !min-h-10 !px-3.5" href={site.cv} download>Resume</a>
-          <button type="button" className="icon-btn min-[1180px]:!hidden" aria-label="Menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'} /></button>
+          <button type="button" className="icon-btn min-[1180px]:!hidden" aria-label="Menu" aria-expanded={open} aria-controls="menu" onClick={() => { play(open ? 'close' : 'open'); setOpen(!open) }}><Icon name={open ? 'close' : 'menu'} /></button>
         </div>
         {open && (
           <div id="menu" className="border-t border-line p-3 min-[1180px]:hidden">

@@ -18,8 +18,8 @@
   },
   "headings": {
     "projects": "Work for banks, brokers and investors",
-    "lab": "Lab",
-    "labIntro": "Three small things to poke at. They run in your browser, and nothing you enter is sent or stored.",
+    "lab": "Try the work yourself",
+    "labIntro": "Small working versions of things I build in real projects. The data is made up, and nothing you enter is sent or stored.",
     "experience": "Experience and tools",
     "contact": "Let's build something together"
   },
@@ -382,6 +382,113 @@
     }
   ],
   "pages": [],
+  "story": {
+    "title": "How an account gets opened online",
+    "intro": "This is the kind of work I do on the Core Banking eService at Ureka Systems, shown as one customer's application. Scroll to follow it from the first form to approval.",
+    "project": "Core Banking eService",
+    "steps": [
+      {
+        "title": "It starts as a form",
+        "text": "Long bank forms, broken into steps a customer can finish.",
+        "tech": [
+          "React",
+          "Formik"
+        ]
+      },
+      {
+        "title": "Documents stay attached",
+        "text": "Uploads and typed answers survive when client data is filled in.",
+        "tech": [
+          "React Query"
+        ]
+      },
+      {
+        "title": "Someone says hello",
+        "text": "Identity is checked on a live video call, inside the same flow.",
+        "tech": [
+          "WebRTC"
+        ]
+      },
+      {
+        "title": "Staff see what changed",
+        "text": "Current and proposed values sit side by side for review.",
+        "tech": [
+          "TypeScript"
+        ]
+      },
+      {
+        "title": "Approved",
+        "text": "Each approval stage updates in real time, until the account is open.",
+        "tech": [
+          "Socket.io",
+          "Firebase"
+        ]
+      }
+    ]
+  },
+  "lab": [
+    {
+      "demo": "kyc",
+      "project": "Core Banking eService",
+      "title": "Open an account",
+      "text": "Fill it in as a customer, then switch sides and review it as the bank. Try sending it back.",
+      "points": [
+        "Account opening and KYC in stages, with checks at each one",
+        "Sending an application back keeps every answer and document",
+        "Staff review and approval happen in the same application"
+      ]
+    },
+    {
+      "demo": "mapping",
+      "project": "Broker 360",
+      "title": "One form, three accounts",
+      "text": "Change a detail once and watch it land in all three forms, each with its own field names and formats.",
+      "points": [
+        "Customers type their details once for DEMAT, TMS and Mero Share",
+        "Each form has a mapping table, so a new form needs data and not new code"
+      ]
+    },
+    {
+      "demo": "valuation",
+      "project": "Investment Management System",
+      "title": "A portfolio that moves",
+      "text": "Prices change every second. Buy or sell units and check that every figure still agrees.",
+      "points": [
+        "Real-time NEPSE prices in the real system, simulated prices here",
+        "Totals are worked out from holdings and prices, never stored, so they cannot disagree"
+      ]
+    },
+    {
+      "demo": "builder",
+      "project": "Bank Process Automation",
+      "title": "A form made from a list",
+      "text": "Pick a bank request, or mark the applicant as under 18. The fields and their checks follow.",
+      "points": [
+        "Paper bank forms became guided digital workflows",
+        "Reusable fields keep validation the same across every form"
+      ]
+    },
+    {
+      "demo": "cache",
+      "project": "Core Banking eService",
+      "title": "Load it once",
+      "text": "Four screens need the same client record. Compare the wait with and without a shared cache. Timings are simulated.",
+      "points": [
+        "React Query keeps client data ready between banking screens"
+      ]
+    }
+  ],
+  "contact": {
+    "intro": "Hiring, planning a project, or have a question about my work? Tell me who you are and what you need.",
+    "topics": [
+      "Job opportunity",
+      "Freelance project",
+      "Collaboration",
+      "Something else"
+    ],
+    "thanks": "Thank you. Your message is in my inbox, and I will reply to the email address you gave.",
+    "timeZone": "Asia/Kathmandu"
+  },
   "design": {
     "defaultTheme": "dark",
     "colors": {
@@ -436,7 +543,10 @@
     "avatarDock": true,
     "lab": true,
     "glass": true,
-    "story": true
+    "story": true,
+    "reveal": true,
+    "soundStyle": "soft",
+    "volume": 1
   },
   "chat": {
     "enabled": true,
@@ -448,30 +558,5 @@
       "How do I get in touch?"
     ],
     "notes": ""
-  },
-  "story": {
-    "title": "One application, start to approved",
-    "steps": [
-      {
-        "title": "It starts as a form",
-        "text": "Long bank forms, broken into steps a customer can finish."
-      },
-      {
-        "title": "Documents stay attached",
-        "text": "Uploads and typed answers survive when client data is filled in."
-      },
-      {
-        "title": "Someone says hello",
-        "text": "Identity is checked on a live video call, inside the same flow."
-      },
-      {
-        "title": "Staff see what changed",
-        "text": "Current and proposed values sit side by side for review."
-      },
-      {
-        "title": "Approved",
-        "text": "Each approval stage updates in real time, until the account is open."
-      }
-    ]
   }
 }

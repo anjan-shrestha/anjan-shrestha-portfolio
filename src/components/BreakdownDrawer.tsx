@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { Project } from '../content'
 import { setMoodSource } from '../lib/avatarMood'
+import { play } from '../lib/sound'
 import { CodeDiff } from './CodeDiff'
 import { FlowDiagram } from './FlowDiagram'
 import { Icon } from './Icon'
@@ -42,7 +43,7 @@ export function BreakdownDrawer({ project, onClose }: { project: Project | null;
             <button type="button" className="icon-btn shrink-0" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
           </div>
           <div className="seg my-7" role="tablist" aria-label="Breakdown" onKeyDown={onKey}>
-            {tabs.map((t, i) => <button key={t} type="button" role="tab" id={`tab-${i}`} aria-controls="tab-panel" aria-selected={tab === i} tabIndex={tab === i ? 0 : -1} onClick={() => setTab(i)}>{t}</button>)}
+            {tabs.map((t, i) => <button key={t} type="button" role="tab" id={`tab-${i}`} aria-controls="tab-panel" aria-selected={tab === i} tabIndex={tab === i ? 0 : -1} onClick={() => { play('tap'); setTab(i) }}>{t}</button>)}
           </div>
           <div role="tabpanel" id="tab-panel" aria-labelledby={`tab-${tab}`}>
             {tabs[tab] === 'Overview' && (

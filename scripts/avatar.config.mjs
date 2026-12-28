@@ -9,6 +9,8 @@ export default {
   hairStyle: 'swept', // 'swept' or 'curly'
   browWeight: 0.05,
   eyeSize: 1.04,
-  noseWidth: 1.3,
+  noseWidth: 1.12,
+  nostril: '#8A5238',  // tint at the nostrils
   beard: true,
+  beardFade: 0.26,   // higher fades further down the cheek
 }

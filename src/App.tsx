@@ -11,6 +11,7 @@ import { Story } from './components/Story'
 import { Projects } from './components/Projects'
 import { Lab } from './components/lab/Lab'
 import { Bento } from './components/Bento'
+import { Contact } from './components/Contact'
 import { Footer } from './components/Footer'
 import { RecruiterView } from './components/RecruiterView'
 import { NotFound, PageView } from './components/PageView'
@@ -74,7 +75,7 @@ export default function App() {
       <a href="#main" className="btn btn-fill no-print fixed top-3 left-3 z-50 -translate-y-24 focus:translate-y-0">Skip to content</a>
       <div className="ultra-field" aria-hidden />
       <Nav />
-      <main id="main" tabIndex={-1} className="outline-none">
+      <main id="main" tabIndex={-1} className="overflow-x-clip outline-none">
         {route.page ? <PageView page={route.page} /> : !route.home ? <NotFound /> : view === 'recruiter' ? <RecruiterView /> : (
           <>
             <Hero />
@@ -85,8 +86,9 @@ export default function App() {
             <Bento />
           </>
         )}
+        {(view === 'creative' || !route.home) && <Contact />}
       </main>
-      {(view === 'creative' || !route.home) && <Footer />}
+      <Footer />
       <CommandPalette />
       {data.chat.enabled && <Chat />}
       <Toast />
