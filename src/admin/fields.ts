@@ -28,7 +28,7 @@ const isType = (...types: Block['type'][]) => (p: Record<string, Json>) => types
 export const sections: Section[] = [
   { id: 'profile', label: 'Profile', intro: 'Who you are and how people reach you.', fields: [
     { key: 'profile', label: 'You', kind: 'group', fields: [
-      t('name', 'Name'), t('role', 'Role'), area('headline', 'Headline', 'The large line at the top of the page, under your name'), area('tagline', 'What you do, in one sentence', 'The line under the headline'), area('bio', 'Longer bio', 'Used by the chat assistant'), t('status', 'Availability line', 'Shown in the footer and Recruiter view'), t('location', 'Location'),
+      t('name', 'Name'), t('role', 'Role'), area('headline', 'Headline', 'Follows your name at the top of the page, in the same size'), area('tagline', 'What you do, in one sentence', 'The line under the headline'), area('bio', 'Longer bio', 'Used by the chat assistant'), t('status', 'Availability line', 'Shown in the footer and Recruiter view'), t('location', 'Location'),
       t('email', 'Email'), t('github', 'GitHub link'), t('linkedin', 'LinkedIn link', 'Leave empty to hide it everywhere'), { key: 'cv', label: 'Resume PDF', kind: 'pdf', hint: 'Everything in this file becomes public' },
     ] },
     { key: 'focus', label: 'Current focus', kind: 'group', fields: [t('title', 'Title'), area('text', 'Text')] },
@@ -88,7 +88,7 @@ export const sections: Section[] = [
   ] },
   { id: 'effects', label: 'Effects', intro: 'Animation and visual effects. Visitors who ask for reduced motion always get the calm version.', fields: [
     { key: 'effects', label: 'Animation', kind: 'group', fields: [
-      { key: 'speed', label: 'Animation speed', kind: 'range', min: 0.5, max: 2, step: 0.1, unit: '×' }, bool('headline', 'Name rises in'), bool('reveal', 'Sections slide and fade in while scrolling'), bool('marquee', 'Scrolling logos'),
+      { key: 'speed', label: 'Animation speed', kind: 'range', min: 0.5, max: 2, step: 0.1, unit: '×' }, bool('headline', 'Name and description animate in'), bool('reveal', 'Sections slide and fade in while scrolling'), bool('marquee', 'Scrolling logos'),
       { key: 'marqueeSeconds', label: 'Time for one full scroll', kind: 'range', min: 15, max: 120, step: 5, unit: 's', when: (p) => !!p.marquee },
       bool('avatar3d', '3D avatar', 'Off shows a still picture and loads faster'), { ...bool('avatarDock', 'Avatar follows in the corner'), when: (p) => !!p.avatar3d },
     ] },
