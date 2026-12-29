@@ -1,7 +1,7 @@
-// Chat assistant endpoint. Runs as a Vercel function, so the API key never reaches the browser.
+// Chat assistant endpoint. Runs as a Next.js route handler, so the API key never reaches the browser.
 import Anthropic from '@anthropic-ai/sdk'
-import site from '../content/site.json' with { type: 'json' }
-import { json as reply, limiter, sameSite } from './_shared.js'
+import site from '../../content/site.json' 
+import { json as reply, limiter, sameSite } from './shared'
 
 const MODEL = process.env.CHAT_MODEL || 'claude-opus-5-6'
 // Only these models accept the fallback setting. Others, such as Claude Haiku 5.5, reject the whole request.
@@ -9,12 +9,12 @@ const canFallBack = ['claude-fable-5', 'claude-fable-5-1', 'claude-fable-5-2', '
 export const fallbackFor = (model: string) => (canFallBack.includes(model) ? { betas: ['server-side-fallback-2026-07-01' as const], fallbacks: 'default' as const } : {})
 const MAX_CHARS = 500, MAX_TURNS = 12, LIMIT = 15, WINDOW = 10 * 60_000
 
-const { profile, focus, projects, moreWork, experience, stack, education, pages, chat } = site as unknown as import('../src/schema.js').Site
+const { profile, focus, projects, moreWork, experience, stack, education, pages, chat } = site as unknown as import('../schema').Site
 const facts = {
   profile: { name: profile.name, role: profile.role, location: profile.location, bio: profile.bio, status: profile.status, email: profile.email, github: profile.github, linkedin: profile.linkedin || undefined },
   focus, experience, stack, education, moreWork: moreWork.map(({ name, text, live }) => ({ name, text, live })),
   projects: projects.map(({ name, client, category, summary, role, stack: s, live, breakdown }) => ({ name, client, category, summary, role, stack: s, live, breakdown })),
-  pages: pages.filter((p) => p.published).map((p) => ({ title: p.title, intro: p.intro, address: `/${p.slug}/` })),
+  pages: pages.filter((p) => p.published).map((p) => ({ title: p.title, intro: p.intro, address: `/${p.slug}` })),
   notes: chat.notes || undefined,
 }
 const system = `You are the AI assistant on ${profile.name}'s portfolio website. Visitors are mostly recruiters, hiring managers and developers.

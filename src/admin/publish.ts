@@ -64,7 +64,7 @@ export async function publishToGitHub(c: Connection, site: Site, files: Upload[]
 }
 
 export async function saveLocally(base: Site, site: Site, files: Upload[]) {
-  const res = await fetch('/__cms/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ base: JSON.stringify(base), site, files }) })
+  const res = await fetch('/api/cms/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ base: JSON.stringify(base), site, files }) })
   if (res.ok) return
   const { error } = (await res.json().catch(() => ({ error: `Saving failed (${res.status})` }))) as { error: string }
   throw res.status === 409 ? new Conflict(error) : new Error(error)

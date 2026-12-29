@@ -7,12 +7,27 @@ import { design } from '../content'
 import { usePrefs } from '../lib/preferences'
 
 const MODEL = '/models/avatar.glb'
-// lid: -0.6 wide open, 0.3 closed. arm: -2.6 hidden, 0 raised.
-const poses: Record<Mood, { tilt: number; pitch: number; grin: number; brow: number; browTilt: number; lid: number; arm: number }> = {
-  idle: { tilt: 0, pitch: 0, grin: 0, brow: 0, browTilt: 0, lid: -0.5, arm: -2.6 },
-  focused: { tilt: 0.17, pitch: 0.08, grin: 0, brow: -0.035, browTilt: 0.16, lid: -0.3, arm: -2.6 },
-  grin: { tilt: -0.1, pitch: -0.05, grin: 1, brow: 0.05, browTilt: -0.05, lid: -0.44, arm: -2.6 },
-  wave: { tilt: -0.07, pitch: 0, grin: 0.85, brow: 0.06, browTilt: -0.05, lid: -0.5, arm: 0.08 },
+// lid: -0.6 wide open, 0.3 closed. arm: where the forearm points (x right, y up, z toward the visitor) and how the hand is rolled. null hides it below the frame.
+type Arm = { dir: [number, number, number]; roll: number; pos?: [number, number, number] } | null
+const REST: [number, number, number] = [1.18, -2.3, 0.35]
+type Pose = { tilt: number; pitch: number; turn: number; grin: number; brow: number; browTilt: number; lid: number; arm: Arm }
+const base: Pose = { tilt: 0, pitch: 0, turn: 0, grin: 0, brow: 0, browTilt: 0, lid: -0.5, arm: null }
+const poses: Record<Mood, Pose> = {
+  idle: base,
+  focused: { ...base, tilt: 0.17, pitch: 0.08, brow: -0.035, browTilt: 0.16, lid: -0.3 },
+  grin: { ...base, tilt: -0.1, pitch: -0.05, grin: 1, brow: 0.05, browTilt: -0.05, lid: -0.44 },
+  wave: { ...base, tilt: -0.07, grin: 0.85, brow: 0.06, browTilt: -0.05, arm: { dir: [-0.08, 1, 0], roll: 0 } },
+  // Reaches toward the visitor with the palm turned sideways.
+  handshake: { ...base, tilt: -0.05, pitch: 0.03, grin: 0.95, brow: 0.06, browTilt: -0.06, lid: -0.46, arm: { dir: [-0.3, 0.35, 0.88], roll: 1.45, pos: [0.9, -1.8, 0.6] } },
+  // Looks up and aside, one brow lifted, hand under the chin.
+  think: { ...base, tilt: 0.12, pitch: -0.07, turn: -0.32, brow: 0.045, browTilt: 0.2, lid: -0.34, arm: { dir: [-0.5, 0.88, 0.12], roll: 0.5, pos: [0.72, -2.1, 0.85] } },
+  talk: { ...base, tilt: -0.03, grin: 0.22, brow: 0.03, lid: -0.5 },
+}
+const Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), X = new THREE.Vector3(1, 0, 0)
+const hiddenQ = new THREE.Quaternion().setFromUnitVectors(Y, new THREE.Vector3(0.515, -0.857, 0).normalize())
+const armQuat = (arm: Arm, out: THREE.Quaternion) => {
+  if (!arm) return out.copy(hiddenQ)
+  return out.setFromUnitVectors(Y, new THREE.Vector3(...arm.dir).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(Y, arm.roll))
 }
 
 function Avatar({ reduced, tracking, onLoad }: { reduced: boolean; tracking: boolean; onLoad: () => void }) {
@@ -24,7 +39,8 @@ function Avatar({ reduced, tracking, onLoad }: { reduced: boolean; tracking: boo
   useEffect(() => loaded.current(), [])
   const root = useRef<THREE.Group>(null)
   const pointer = useRef({ x: 0, y: 0 })
-  const v = useRef({ ...poses.idle, yaw: 0, look: 0, since: 0, mood: 'idle' as Mood })
+  const v = useRef({ ...base, yaw: 0, look: 0, since: 0, mood: 'idle' as Mood, q: hiddenQ.clone(), pos: new THREE.Vector3(...REST) })
+  const tmp = useRef({ target: new THREE.Quaternion(), shake: new THREE.Quaternion(), goal: new THREE.Vector3(), final: new THREE.Quaternion() })
   // A replacement model may lack some of these nodes; each is optional.
   const n = useMemo(() => {
     const get = (name: string) => scene.getObjectByName(name)
@@ -52,26 +68,46 @@ function Avatar({ reduced, tracking, onLoad }: { reduced: boolean; tracking: boo
     const s = v.current
     const p = poses[current]
     if (s.mood !== current) { s.mood = current; s.since = t }
+    const since = t - s.since
     const k = reduced ? 1 : 1 - Math.exp(-7 * Math.min(delta, 0.1))
     const ease = (from: number, to: number) => from + (to - from) * k
-    // Reduced motion changes expression only, never position.
-    const pose = reduced ? { ...p, tilt: 0, pitch: 0, arm: poses.idle.arm } : p
-    s.tilt = ease(s.tilt, pose.tilt); s.pitch = ease(s.pitch, pose.pitch); s.arm = ease(s.arm, pose.arm)
+    // Reduced motion changes expression only, never position. The arm stays hidden.
+    const pose = reduced ? { ...p, tilt: 0, pitch: 0, turn: 0, arm: null } : p
+    s.tilt = ease(s.tilt, pose.tilt); s.pitch = ease(s.pitch, pose.pitch)
     s.grin = ease(s.grin, pose.grin); s.brow = ease(s.brow, pose.brow); s.browTilt = ease(s.browTilt, pose.browTilt); s.lid = ease(s.lid, pose.lid)
-    s.yaw = ease(s.yaw, pointer.current.x * 0.55); s.look = ease(s.look, pointer.current.y * 0.3)
+    s.turn = ease(s.turn, pose.turn)
+    s.yaw = ease(s.yaw, pointer.current.x * (current === 'think' ? 0.2 : 0.55)); s.look = ease(s.look, pointer.current.y * 0.3)
 
-    const nod = current === 'wave' && !reduced ? Math.sin((t - s.since) * 7) * 0.07 * Math.max(0, 1 - (t - s.since) / 1.4) : 0
+    const talk = current === 'talk' && !reduced
+    // Syllables: two sine waves beat against each other, so the mouth opens and closes unevenly.
+    const mouth = talk ? Math.max(0, Math.sin(t * 13) * Math.sin(t * 5.1 + 1) + 0.25) : 0
+    const nod = current === 'wave' && !reduced ? Math.sin(since * 7) * 0.07 * Math.max(0, 1 - since / 1.4)
+      : talk ? Math.sin(t * 3.1) * 0.035 : current === 'handshake' && !reduced ? Math.sin(since * 6) * 0.04 * Math.min(1, since) : 0
     const breathe = reduced ? 0 : Math.sin(t * 1.7)
-    n.head?.rotation.set(s.look + s.pitch + nod, s.yaw, s.tilt)
+    // A slow drift keeps the head alive even when nothing is happening.
+    const drift = reduced ? 0 : Math.sin(t * 0.55) * 0.025
+    n.head?.rotation.set(s.look + s.pitch + nod + drift * 0.6, s.yaw + s.turn + drift, s.tilt + drift * 0.5)
     if (n.head) n.head.position.y = breathe * 0.012
     n.body?.scale.set(1 + breathe * 0.004, 1 + breathe * 0.007, 1 + breathe * 0.01)
-    if (n.body) n.body.rotation.y = s.yaw * 0.18
-    if (n.arm) { n.arm.rotation.z = s.arm + (current === 'wave' && !reduced ? Math.sin(t * 11) * 0.2 : 0); n.arm.visible = s.arm > -2.4 }
+    if (n.body) n.body.rotation.y = (s.yaw + s.turn * 0.4) * 0.18
+
+    if (n.arm) {
+      const m = tmp.current
+      s.q.slerp(armQuat(pose.arm, m.target), k)
+      s.pos.lerp(tmp.current.goal.set(...(pose.arm?.pos ?? REST)), k)
+      n.arm.position.copy(s.pos)
+      m.final.copy(s.q)
+      // The wave sways the hand about the elbow; the handshake pumps up and down.
+      if (!reduced && current === 'wave') m.final.premultiply(m.shake.setFromAxisAngle(Z, Math.sin(t * 11) * 0.2))
+      if (!reduced && current === 'handshake' && since > 0.6) m.final.premultiply(m.shake.setFromAxisAngle(X, Math.sin((since - 0.6) * 9) * 0.1))
+      n.arm.quaternion.copy(m.final)
+      n.arm.visible = s.q.angleTo(hiddenQ) > 0.14
+    }
     const phase = t % 4.3
     const blink = !reduced && phase < 0.16 ? Math.sin((phase / 0.16) * Math.PI) : 0
     n.lids.forEach((l) => l && (l.rotation.x = THREE.MathUtils.lerp(s.lid, 0.3, blink)))
     n.brows.forEach((b, i) => { if (b) { b.position.y = n.browY + s.brow; b.rotation.z = (i ? 1 : -1) * s.browTilt } })
-    n.mouth.forEach((m) => { if (m?.morphTargetInfluences) m.morphTargetInfluences[0] = s.grin })
+    n.mouth.forEach((m) => { if (m?.morphTargetInfluences) m.morphTargetInfluences[0] = Math.min(1, s.grin + mouth * 0.6) })
   })
   return <group ref={root}><primitive object={scene} /></group>
 }

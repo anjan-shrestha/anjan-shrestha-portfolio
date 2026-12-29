@@ -45,6 +45,13 @@ What this site is, how it fits together, and why it was built this way. Add a da
 - **The avatar was modeled from a photo.** The photo is not stored in this project.
 
 ## Changes
+### 2026-12-29
+- Moved from Vite to Next.js (App Router). Pages are server-rendered, so search engines read real HTML. Every route has its own metadata (`src/seo.ts`), plus JSON-LD, sitemap, robots and manifest
+- `/admin` is now a Next route. Local saving works in `npm run dev` only (`src/server/cms.ts`); the deployed editor publishes through GitHub as before
+- `api/` moved to `src/server/` and is exposed through `app/api/*/route.ts`
+- New purple/blue/cyan palette, hero with typing text, floating keywords and a handshake, thinking and talking avatar
+- New Playground with four games, a project showcase with gallery and screenshots from `public/projects/`, and a chat with typing indicator and clear button
+- Old tools that assumed Vite (`npm run measure`, the bundle card numbers) are not updated yet
 ### 2026-12-28
 - Official logos for skills, project stacks and the scrolling words (from Simple Icons). Zustand, Yup and CI/CD have none there and use plain icons
 - Avatar: beard fades into the cheeks and sideburns; nose rebuilt as one surface with a bridge, rounded tip and wings

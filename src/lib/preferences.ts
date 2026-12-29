@@ -25,7 +25,7 @@ const media = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-mo
 const read = () => {
   if (isPreview) return null // the CMS preview neither reads nor saves visitor settings
   try { return localStorage.getItem('prefs') } catch { return null } }
-const store = createStore<Prefs>(parsePrefs(read(), typeof location === 'undefined' ? '' : location.search))
+const store = createStore<Prefs>(parsePrefs(read(), typeof location === 'undefined' ? '' : location.search), parsePrefs(null, ''))
 const systemReduced = createStore(media?.matches ?? false)
 
 export const isReduced = (motion: Prefs['motion'], system: boolean) => motion === 'reduce' || (motion === 'system' && system)

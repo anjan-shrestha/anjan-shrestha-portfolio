@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { effects, pages, projects, route, site } from '../content'
-import { breakdown, copyEmail, goTo, paletteOpen } from '../lib/actions'
+import { effects, pages, projects, site } from '../content'
+import { useRoute } from '../route'
+import { breakdown, copyEmail, paletteOpen } from '../lib/actions'
 import { reducedNow, usePrefs } from '../lib/preferences'
 import { play } from '../lib/sound'
 import { LocalTime } from './Contact'
@@ -11,10 +12,10 @@ const item = 'inline-flex min-h-9 items-center gap-1.5 text-left hover:text-acce
 const Column = ({ title, children }: { title: string; children: ReactNode }) => <div><h2 className="mb-3 text-[1rem]">{title}</h2><ul className="grid justify-items-start">{children}</ul></div>
 
 export function Footer() {
+  const route = useRoute()
   const { view } = usePrefs()
-  const full = route.home && view === 'creative'
-  const jump = (id: string) => (e: { preventDefault: () => void }) => { if (!route.home) return; e.preventDefault(); play('tap'); goTo(id) }
-  const sections = ['Projects', ...(effects.lab && view === 'creative' ? ['Lab'] : []), 'Experience', 'Contact']
+  const full = (route.home || route.section === 'projects') && view === 'creative'
+  const sections = ['Projects', ...(effects.playground && view === 'creative' ? ['Playground'] : []), ...(effects.lab && view === 'creative' ? ['Lab'] : []), 'Experience', 'Contact']
   const out = (href: string, label: string) => <li><a className={item} href={href} target="_blank" rel="noreferrer">{label}<Icon name="arrow" size={15} /></a></li>
   return (
     <footer className="no-print border-t border-line bg-card">
@@ -26,11 +27,11 @@ export function Footer() {
           <a className="btn mt-6" href={site.cv} download><Icon name="file" />Download resume</a>
         </div>
         <Column title="Explore">
-          {sections.map((s) => <li key={s}><a className={item} href={`/#${s.toLowerCase()}`} onClick={jump(s.toLowerCase())}>{s}</a></li>)}
-          {pages.map((p) => <li key={p.slug}><a className={item} href={`/${p.slug}/`}>{p.title}</a></li>)}
+          {sections.map((s) => <li key={s}><a className={item} href={`/${s.toLowerCase()}`}>{s}</a></li>)}
+          {pages.map((p) => <li key={p.slug}><a className={item} href={`/${p.slug}`}>{p.title}</a></li>)}
         </Column>
         <Column title="Projects">
-          {projects.map((p) => <li key={p.id}>{full ? <button type="button" className={item} onClick={() => { play('open'); breakdown.set(p.name) }}>{p.name}</button> : <a className={item} href="/#projects" onClick={jump('projects')}>{p.name}</a>}</li>)}
+          {projects.map((p) => <li key={p.id}>{full ? <button type="button" className={item} onClick={() => { play('open'); breakdown.set(p.name) }}>{p.name}</button> : <a className={item} href="/projects">{p.name}</a>}</li>)}
         </Column>
         <Column title="Connect">
           <li><button type="button" className={item} onClick={() => void copyEmail()}>Copy email</button></li>

@@ -56,14 +56,19 @@ function Core() {
 const art = { none: None, forms: Forms, ims: Ims, broker: Broker, core: Core }
 
 const corner = { borderRadius: 'calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0' }
+const heights = { card: 'h-[210px]', tall: 'h-[280px] sm:h-[360px]', fill: 'h-full min-h-[230px]' }
+const zoom = 'transition-transform duration-700 ease-out group-hover:scale-[1.06]'
 
-export function Preview({ project }: { project: Project }) {
-  if (project.image) return <img src={project.image} alt={`Screenshot of ${project.name}`} loading="lazy" className="h-[210px] w-full border-b border-line object-cover object-top" style={corner} />
-  if (project.illustration === 'none') return null
+/** The project's own screenshot, or a clearly labelled illustration when there is none. */
+export function Preview({ project, size = 'card', image }: { project: Project; size?: keyof typeof heights; image?: string }) {
+  const src = image ?? project.image
+  const h = heights[size]
+  if (src) return <div className={`${h} overflow-hidden border-b border-line`} style={size === 'card' ? corner : undefined}><img src={src} alt={`Screenshot of ${project.name}`} loading="lazy" className={`h-full w-full object-cover object-top ${zoom}`} /></div>
+  if (project.illustration === 'none') return <div className={`${h} bg-raise`} style={size === 'card' ? corner : undefined} role="img" aria-label="No screenshot yet" />
   const Art = art[project.illustration]
   return (
-    <div className="relative h-[210px] overflow-hidden border-b border-line bg-raise" style={corner} role="img" aria-label="Illustrative interface, not a product screenshot">
-      <Art />
+    <div className={`relative ${h} overflow-hidden border-b border-line bg-raise`} style={size === 'card' ? corner : undefined} role="img" aria-label="Illustrative interface, not a product screenshot">
+      <div className={`h-full ${zoom}`}><Art /></div>
       <span className="absolute top-3 right-3 rounded-md bg-card px-2 py-0.5 text-[0.75rem]">Illustrative UI</span>
     </div>
   )

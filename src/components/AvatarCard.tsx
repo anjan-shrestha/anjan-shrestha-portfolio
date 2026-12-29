@@ -1,10 +1,13 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { effects, site } from '../content'
-import { mood } from '../lib/avatarMood'
+import { mood, wave } from '../lib/avatarMood'
 import { useReduced } from '../lib/preferences'
 import { Icon } from './Icon'
 
 const AvatarScene = lazy(() => import('./AvatarScene'))
+let greeted = false
+/** The avatar says hello once per visit, a moment after it appears. */
+const greet = () => { if (greeted) return; greeted = true; setTimeout(wave, 700) }
 
 const Flat = () => <img src="/images/avatar-cartoon.png" alt={`Cartoon portrait of ${site.name}`} className="absolute inset-0 h-full w-full object-contain object-bottom" />
 class Fallback extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -56,7 +59,7 @@ export function AvatarCard() {
           <Fallback>
             <Suspense fallback={skeleton}>
               {ready && !loaded && skeleton}
-              {ready ? <AvatarScene onLoad={() => setLoaded(true)} active={inView || docked} reduced={reduced} tracking={wide && !reduced} /> : skeleton}
+              {ready ? <AvatarScene onLoad={() => { setLoaded(true); greet() }} active={inView || docked} reduced={reduced} tracking={wide && !reduced} /> : skeleton}
             </Suspense>
           </Fallback>
         )}

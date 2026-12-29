@@ -1,6 +1,6 @@
 // Contact form endpoint. Emails each message through Resend, so the key and the inbox never reach the browser.
-import site from '../content/site.json' with { type: 'json' }
-import { checkContact, json, limiter, sameSite, type ContactFields } from './_shared.js'
+import site from '../../content/site.json' 
+import { checkContact, json, limiter, sameSite, type ContactFields } from './shared'
 
 const limited = limiter(5, 10 * 60_000)
 const oneLine = (s: string) => s.replace(/[\p{Cc}\s]+/gu, ' ').trim()

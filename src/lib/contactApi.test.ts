@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { POST } from '../../api/contact'
+import { POST } from '../server/contact'
 
 const good = { name: 'Sita Rai', email: 'sita@company.test', company: 'Company', topic: 'Job opportunity', message: 'We have a role for you.', website: '', id: 'abcdef123456' }
 const call = (body: unknown, headers: Record<string, string> = {}) => POST(new Request('https://site.test/api/contact', {

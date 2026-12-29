@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { motion } from 'motion/react'
-import { checkContact, MAX_MESSAGE, type ContactErrors, type ContactFields } from '../../api/_shared'
+import { checkContact, MAX_MESSAGE, type ContactErrors, type ContactFields } from '../server/shared'
 import { contact, headings, site } from '../content'
 import { copyEmail } from '../lib/actions'
 import { wave } from '../lib/avatarMood'
@@ -82,7 +82,8 @@ const clock = () => new Intl.DateTimeFormat('en-GB', { timeZone: contact.timeZon
 export function LocalTime() {
   const [now, setNow] = useState(clock)
   useEffect(() => { const id = setInterval(() => setNow(clock()), 15_000); return () => clearInterval(id) }, [])
-  return <time>{now}</time>
+  // The server and the browser can be a minute apart, so the clock text may differ on first load.
+  return <time suppressHydrationWarning>{now}</time>
 }
 
 export function Contact() {

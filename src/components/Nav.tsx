@@ -1,7 +1,9 @@
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { effects, pages, route, site } from '../content'
+import { effects, pages, site } from '../content'
+import { useRoute } from '../route'
 import { setPrefs, usePrefs } from '../lib/preferences'
-import { goTo, paletteOpen } from '../lib/actions'
+import { paletteOpen } from '../lib/actions'
 import { play } from '../lib/sound'
 import { Icon } from './Icon'
 import { DisplayMenu, DisplayOptions, MuteButton } from './DisplayMenu'
@@ -19,9 +21,10 @@ function ViewToggle() {
 }
 
 export function Nav() {
+  const route = useRoute()
   const { view, sound } = usePrefs()
   const [open, setOpen] = useState(false)
-  const links = ['Projects', ...(view === 'creative' && effects.lab ? ['Lab'] : []), 'Experience', 'Contact']
+  const links = ['Projects', ...(view === 'creative' && effects.playground ? ['Playground'] : []), ...(view === 'creative' && effects.lab ? ['Lab'] : []), 'Experience', 'Contact']
 
   useEffect(() => {
     if (!open) return
@@ -30,11 +33,11 @@ export function Nav() {
     return () => window.removeEventListener('keydown', close)
   }, [open])
 
-  const pageLinks = pages.filter((p) => p.inNav).map((p) => <a key={p.slug} href={`/${p.slug}/`} aria-current={route.page === p ? 'page' : undefined} className="rounded-lg px-2.5 py-2 text-[0.94rem] whitespace-nowrap hover:text-ink aria-[current]:text-accent">{p.title}</a>)
-  const linkList = links.map((l) => (
-    <a key={l} href={`/#${l.toLowerCase()}`} className="rounded-lg px-2.5 py-2 text-[0.94rem] hover:text-ink"
-      onClick={(e) => { setOpen(false); play('tap'); if (!route.home) return; e.preventDefault(); goTo(l.toLowerCase()) }}>{l}</a>
-  ))
+  const pageLinks = pages.filter((p) => p.inNav).map((p) => <a key={p.slug} href={`/${p.slug}`} aria-current={route.page === p ? 'page' : undefined} className="rounded-lg px-2.5 py-2 text-[0.94rem] whitespace-nowrap hover:text-ink aria-[current]:text-accent">{p.title}</a>)
+  const linkList = links.map((l) => {
+    const id = l.toLowerCase()
+    return <Link key={l} href={`/${id}`} aria-current={route.section === id ? 'page' : undefined} className="rounded-lg px-2.5 py-2 text-[0.94rem] hover:text-ink aria-[current]:text-accent" onClick={() => { setOpen(false); play('tap') }}>{l}</Link>
+  })
   return (
     <header className="no-print fixed inset-x-0 top-3 z-40">
       <div className="glass mx-auto w-[min(540px,100%-2rem)] rounded-2xl min-[1180px]:w-fit">

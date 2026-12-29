@@ -14,15 +14,36 @@
     "bio": "React and TypeScript for account opening, video KYC and portfolio systems. Building for the web professionally since 2023, now at Ureka Systems."
   },
   "seo": {
-    "title": "Anjan Shrestha | Frontend developer for banking and KYC",
-    "description": "Anjan Shrestha is a frontend developer in Nepal building banking, KYC and capital-market interfaces with React, Next.js and TypeScript."
+    "title": "Anjan Shrestha | Software Engineer & Creative Developer",
+    "description": "Anjan Shrestha is a software engineer and creative developer in Nepal. Explore React and TypeScript projects for banks and brokers, play games, or ask the AI.",
+    "url": "https://www.anjanshrestha1.com.np",
+    "keywords": [
+      "Anjan Shrestha",
+      "Anjan Shrestha software engineer",
+      "Anjan Shrestha developer",
+      "Anjan Shrestha Nepal",
+      "Anjan Shrestha portfolio",
+      "Anjan Shrestha Bhaktapur",
+      "software engineer Nepal",
+      "creative developer",
+      "React developer Nepal",
+      "TypeScript developer",
+      "Next.js developer",
+      "frontend developer Bhaktapur",
+      "banking software developer Nepal",
+      "KYC web application developer",
+      "AI enthusiast developer"
+    ]
   },
   "headings": {
-    "projects": "Work for banks, brokers and investors",
+    "projects": "Things I've Built",
     "lab": "Try the work yourself",
     "labIntro": "Small working versions of things I build in real projects. The data is made up, and nothing you enter is sent or stored.",
     "experience": "Experience and tools",
-    "contact": "Let's build something together"
+    "contact": "Let's build something together",
+    "projectsIntro": "Selected work for banks, brokers and investors. Open a project for the role, features and screenshots.",
+    "playground": "Think, Play & Challenge Yourself",
+    "playgroundIntro": "Eight small games built from scratch for this site. Scores stay in your browser."
   },
   "facts": [
     {
@@ -67,7 +88,7 @@
       "id": "bank-process-automation",
       "name": "Bank Process Automation",
       "client": "Kamana Sewa Bikas Bank",
-      "category": "Banking",
+      "category": "Banking Systems",
       "summary": "Paper banking forms turned into guided online workflows.",
       "role": "Built and maintained the frontend",
       "stack": [
@@ -108,13 +129,19 @@
       "live": "https://digiaccount.kamanasewabank.com/",
       "repo": "",
       "image": "",
-      "illustration": "forms"
+      "illustration": "forms",
+      "features": [
+        "Paper forms turned into guided online steps",
+        "Validation of customer details",
+        "Document handling",
+        "Hand-off to bank staff for review"
+      ]
     },
     {
       "id": "investment-management-system",
       "name": "Investment Management System",
       "client": "Asset management companies",
-      "category": "Capital markets",
+      "category": "Enterprise Applications",
       "summary": "Portfolio and transaction management with live NEPSE prices.",
       "role": "Led development",
       "stack": [
@@ -155,13 +182,19 @@
       "live": "",
       "repo": "",
       "image": "",
-      "illustration": "ims"
+      "illustration": "ims",
+      "features": [
+        "Live NEPSE price feed",
+        "Holdings and transaction management",
+        "Automated portfolio valuation",
+        "Report generation for asset managers"
+      ]
     },
     {
       "id": "broker-360",
       "name": "Broker 360",
       "client": "Brokerage services",
-      "category": "Capital markets",
+      "category": "Enterprise Applications",
       "summary": "One online path to DEMAT, TMS and Mero Share accounts.",
       "role": "Delivered form mapping and account opening",
       "stack": [
@@ -202,13 +235,18 @@
       "live": "",
       "repo": "",
       "image": "",
-      "illustration": "broker"
+      "illustration": "broker",
+      "features": [
+        "One application for DEMAT, TMS and Mero Share",
+        "Mapping of shared fields across accounts",
+        "Online account opening"
+      ]
     },
     {
       "id": "core-banking-eservice",
       "name": "Core Banking eService",
       "client": "Ureka Systems",
-      "category": "Banking",
+      "category": "Banking Systems",
       "summary": "Banking service workflows inside a micro-frontend shell.",
       "role": "Main shell, module integration and features",
       "stack": [
@@ -256,7 +294,13 @@
       "live": "",
       "repo": "",
       "image": "",
-      "illustration": "core"
+      "illustration": "core",
+      "features": [
+        "Micro-frontend shell that hosts each module",
+        "KYC form and video call (WebRTC)",
+        "Staff review screen",
+        "Multi-stage approval"
+      ]
     }
   ],
   "moreWork": [
@@ -501,38 +545,38 @@
     "defaultTheme": "dark",
     "colors": {
       "dark": {
-        "page": "#0e100f",
-        "card": "#161917",
-        "line": "#242926",
-        "ink": "#f4f6f5",
-        "body": "#9ca3af",
-        "accent": "#84cc16",
-        "edge": "#65a30d",
-        "fill": "#84cc16"
+        "page": "#07070d",
+        "card": "#0f0f1b",
+        "line": "#252540",
+        "ink": "#f2f3ff",
+        "body": "#a3a7c4",
+        "accent": "#22d3ee",
+        "edge": "#8b5cf6",
+        "fill": "#7c5cff"
       },
       "light": {
-        "page": "#f5f7f3",
+        "page": "#f6f6fc",
         "card": "#ffffff",
-        "line": "#d9ded5",
-        "ink": "#161917",
-        "body": "#4e574f",
-        "accent": "#456f0d",
-        "edge": "#65a30d",
-        "fill": "#84cc16"
+        "line": "#dcdcee",
+        "ink": "#14142a",
+        "body": "#4a4c6a",
+        "accent": "#0e7490",
+        "edge": "#7c3aed",
+        "fill": "#6d4cff"
       },
       "ultra": {
         "page": "#000000",
-        "card": "#090b09",
-        "line": "#2f3a2b",
+        "card": "#08081a",
+        "line": "#2d2d5c",
         "ink": "#ffffff",
-        "body": "#c3cac5",
-        "accent": "#a3e635",
-        "edge": "#84cc16",
-        "fill": "#a3e635"
+        "body": "#c6c9e6",
+        "accent": "#67e8f9",
+        "edge": "#a78bfa",
+        "fill": "#8b6dff"
       }
     },
     "fonts": {
-      "heading": "Geist",
+      "heading": "Space Grotesk",
       "body": "Geist",
       "mono": "Geist Mono"
     },
@@ -541,7 +585,7 @@
   },
   "effects": {
     "background": "dots",
-    "glow": 18,
+    "glow": 24,
     "speed": 1,
     "headline": true,
     "spotlight": true,
@@ -556,7 +600,8 @@
     "soundStyle": "soft",
     "volume": 1,
     "navPalette": false,
-    "navRecruiter": false
+    "navRecruiter": false,
+    "playground": true
   },
   "chat": {
     "enabled": true,
@@ -568,5 +613,28 @@
       "How do I get in touch?"
     ],
     "notes": ""
+  },
+  "hero": {
+    "greeting": "Hello, I'm Anjan Shrestha.",
+    "subtitle": "Software Engineer | Creative Developer | AI Enthusiast",
+    "phrases": [
+      "Building Digital Experiences.",
+      "Engineering Scalable Applications.",
+      "Exploring Artificial Intelligence.",
+      "Creating Interactive Experiences.",
+      "Turning Ideas Into Reality."
+    ],
+    "keywords": [
+      "React",
+      "TypeScript",
+      "Three.js",
+      "Node.js",
+      "WebRTC",
+      "AI",
+      "Micro-frontends",
+      "Clean Code"
+    ],
+    "primary": "Explore My Work",
+    "secondary": "Ask AI About Me"
   }
 }

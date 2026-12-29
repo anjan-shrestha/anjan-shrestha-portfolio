@@ -20,6 +20,9 @@ const paths = {
   clock: <><circle cx="12" cy="12" r="8.500" /><path d="M12 7.500V12l3 2" /></>,
   pin: <><path d="M12 21s6.500-6 6.500-11a6.500 6.500 0 1 0-13 0c0 5 6.500 11 6.500 11Z" /><circle cx="12" cy="10" r="2.300" /></>,
   file: <><path d="M6 3.500h8l4.500 4.500v12.500H6v-17Z" /><path d="M13.500 3.500V8.500h5M9 13h6M9 16.500h6" /></>,
+  left: <path d="m14.500 6-6 6 6 6" />,
+  right: <path d="m9.500 6 6 6-6 6" />,
+  expand: <path d="M4 9.500V4h5.500M20 9.500V4h-5.500M4 14.500V20h5.500M20 14.500V20h-5.500" />,
   up: <path d="M12 19V5M6 11l6-6 6 6" />,
   recruiter: <><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 9h8M8 12.500h8M8 16h4.500" /></>,
 }

@@ -1,4 +1,5 @@
 import { site } from '../content'
+import { sections } from '../schema'
 import { createStore } from './store'
 import { wave } from './avatarMood'
 import { reducedNow, setPrefs } from './preferences'
@@ -34,7 +35,9 @@ export function limeFlash() {
   flash.set(flash.get() + 1)
 }
 
+/** Main sections have their own page; anything else is an element on the current page. */
 export function goTo(id: string) {
+  if ((sections as readonly string[]).includes(id) && location.pathname.replace(/\/$/, '') !== `/${id}`) return location.assign(`/${id}`)
   const el = document.getElementById(id)
   el?.scrollIntoView({ behavior: reducedNow() ? 'auto' : 'smooth' })
   el?.focus({ preventScroll: true })
@@ -45,3 +48,6 @@ export function printResume() {
   setPrefs({ view: 'recruiter' })
   setTimeout(() => window.print(), 250)
 }
+
+/** Whether the chat window is open. The hero button and the avatar read this too. */
+export const chatOpen = createStore(false)

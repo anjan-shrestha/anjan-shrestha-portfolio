@@ -1,6 +1,10 @@
 import { useEffect } from 'react'
+import dynamic from 'next/dynamic'
 import { MotionConfig } from 'motion/react'
-import { data, effects, isPreview, route } from './content'
+import { data, effects, isPreview, site } from './content'
+import type { Section } from './schema'
+import { sectionInfo } from './seo'
+import { useRoute } from './route'
 import { setPrefs, usePrefs, useReduced } from './lib/preferences'
 import { applyDesign } from './lib/design'
 import { flash, goTo, limeFlash } from './lib/actions'
@@ -8,20 +12,39 @@ import { Nav } from './components/Nav'
 import { Hero } from './components/Hero'
 import { Marquee } from './components/Marquee'
 import { Story } from './components/Story'
+import { Explore } from './components/Explore'
 import { Projects } from './components/Projects'
-import { Lab } from './components/lab/Lab'
 import { Bento } from './components/Bento'
 import { Contact } from './components/Contact'
 import { Footer } from './components/Footer'
 import { RecruiterView } from './components/RecruiterView'
 import { NotFound, PageView } from './components/PageView'
-import { CommandPalette } from './components/CommandPalette'
-import { Chat } from './components/Chat'
-import { Toast } from './components/Toast'
+
+// These need the browser (storage, canvas, dialogs), and nothing in them is needed by search engines.
+const Lab = dynamic(() => import('./components/lab/Lab').then((m) => m.Lab), { ssr: false })
+const Playground = dynamic(() => import('./components/playground/Playground').then((m) => m.Playground), { ssr: false })
+const CommandPalette = dynamic(() => import('./components/CommandPalette').then((m) => m.CommandPalette), { ssr: false })
+const Chat = dynamic(() => import('./components/Chat').then((m) => m.Chat), { ssr: false })
+const Toast = dynamic(() => import('./components/Toast').then((m) => m.Toast), { ssr: false })
+
+/** One main page: the same sections as before, each now on its own address. The hidden heading gives the page a proper H1. */
+function SectionView({ section }: { section: Section }) {
+  return (
+    <>
+      <h1 className="sr-only">{sectionInfo[section].title} | {site.name}</h1>
+      {section === 'projects' && <Projects />}
+      {section === 'playground' && <Playground />}
+      {section === 'lab' && <Lab />}
+      {section === 'experience' && <Bento />}
+      {section === 'contact' && <Contact />}
+    </>
+  )
+}
 
 const KONAMI = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a'
 
 export default function App() {
+  const route = useRoute()
   const { view, theme } = usePrefs()
   const reduced = useReduced()
   const flashes = flash.use()
@@ -36,7 +59,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  useEffect(() => { if (route.home && location.hash.length > 1) goTo(location.hash.slice(1)) }, [])
+  useEffect(() => { if (location.hash.length > 1) goTo(location.hash.slice(1)) }, [route.home, route.section])
 
   // The CMS sends design changes here so they show without a reload.
   useEffect(() => {
@@ -73,20 +96,19 @@ export default function App() {
   return (
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
       <a href="#main" className="btn btn-fill no-print fixed top-3 left-3 z-50 -translate-y-24 focus:translate-y-0">Skip to content</a>
+      <div className="aurora no-print" aria-hidden />
       <div className="ultra-field" aria-hidden />
       <Nav />
       <main id="main" tabIndex={-1} className="overflow-x-clip outline-none">
-        {route.page ? <PageView page={route.page} /> : !route.home ? <NotFound /> : view === 'recruiter' ? <RecruiterView /> : (
+        {route.page ? <PageView page={route.page} /> : route.section ? <SectionView section={route.section} /> : !route.home ? <NotFound /> : view === 'recruiter' ? <RecruiterView /> : (
           <>
             <Hero />
             {effects.marquee && <Marquee />}
             {effects.story && <Story />}
-            <Projects />
-            {effects.lab && <Lab />}
-            <Bento />
+            <Explore />
           </>
         )}
-        {(view === 'creative' || !route.home) && <Contact />}
+        {(route.page || (!route.home && !route.section)) && <Contact />}
       </main>
       <Footer />
       <CommandPalette />

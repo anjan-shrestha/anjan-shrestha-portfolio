@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { fallbackFor, POST, readMessages } from '../../api/chat'
+import { fallbackFor, POST, readMessages } from '../server/chat'
 
 const user = (content: string) => ({ role: 'user', content })
 const call = (body: unknown, headers: Record<string, string> = {}) => POST(new Request('https://site.test/api/chat', {

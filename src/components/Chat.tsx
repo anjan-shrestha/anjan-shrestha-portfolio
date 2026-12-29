@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { data } from '../content'
+import { chatOpen } from '../lib/actions'
+import { setMoodSource, talkFor, talking } from '../lib/avatarMood'
 import { localAnswer } from '../lib/localAnswers'
 import { play } from '../lib/sound'
 import { Icon } from './Icon'
@@ -13,7 +15,8 @@ const linked = (text: string) => text.split(/(https:\/\/[^\s<>"]+[^\s<>".,;:!?)]
   ? <a key={i} className="link" href={part.startsWith('https://') ? part : `mailto:${part}`} target={part.startsWith('https://') ? '_blank' : undefined} rel="noreferrer">{part}</a> : part)
 
 export function Chat() {
-  const [open, setOpen] = useState(false)
+  const open = chatOpen.use()
+  const setOpen = chatOpen.set
   const [messages, setMessages] = useState<Message[]>([])
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -26,6 +29,9 @@ export function Chat() {
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }) }, [messages, open])
   useEffect(() => { if (open) input.current?.focus({ preventScroll: true }) }, [open])
   useEffect(() => () => request.current?.abort(), [])
+  // The avatar puts a hand to its chin while the chat is open.
+  useEffect(() => { setMoodSource({ chat: open }); if (!open) talking(false) }, [open])
+  useEffect(() => () => setMoodSource({ chat: false, talking: false }), [])
   // On phones the button steps aside while someone reads down the page.
   const [tucked, setTucked] = useState(false)
   useEffect(() => {
@@ -57,18 +63,20 @@ export function Chat() {
       else if (!res.ok || !res.body || !res.headers.get('content-type')?.startsWith('text/plain')) throw new Error('unavailable')
       else {
         const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
-        for (;;) { const { done, value } = await reader.read(); if (done) break; answer += value; reply(answer) }
+        for (;;) { const { done, value } = await reader.read(); if (done) break; answer += value; reply(answer); talking(true) }
+        talkFor('')
         if (!answer) throw new Error('empty')
         setBasic(false)
       }
     } catch {
       if (abort.signal.aborted) return
       if (answer) reply(`${answer}\n\nThe connection dropped here. Ask again to get the rest.`)
-      else { setBasic(true); reply(localAnswer(data, q)) }
+      else { const local = localAnswer(data, q); setBasic(true); reply(local); talkFor(local) }
     }
     play('receive')
     setBusy(false)
   }
+  const clear = () => { request.current?.abort(); talking(false); setMessages([]); setBusy(false); setText(''); play('close'); input.current?.focus() }
   const submit = (e: FormEvent) => { e.preventDefault(); void ask(text) }
 
   return (
@@ -77,14 +85,14 @@ export function Chat() {
         {open && (
           <motion.section role="dialog" aria-label={chat.title} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.18 }}
             onKeyDown={(e) => e.key === 'Escape' && close()}
-            className="card fixed right-4 bottom-20 z-40 flex h-[min(540px,calc(100dvh-7rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden shadow-2xl">
-            <div className="flex items-center justify-between border-b border-line py-2 pr-2 pl-5"><h2 className="text-[1.05rem]">{chat.title}</h2><button type="button" className="icon-btn" aria-label="Close chat" onClick={close}><Icon name="close" /></button></div>
+            className="card glow-border glass fixed right-4 bottom-20 z-40 flex h-[min(560px,calc(100dvh-7rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden shadow-2xl">
+            <div className="flex items-center justify-between border-b border-line py-2 pr-2 pl-5"><h2 className="flex items-center gap-2 text-[1.05rem]"><span className="live-dot" />{chat.title}</h2><span className="flex">{messages.length > 0 && <button type="button" className="icon-btn !w-auto px-2.5 text-[0.85rem]" onClick={clear}>Clear</button>}<button type="button" className="icon-btn" aria-label="Close chat" onClick={close}><Icon name="close" /></button></span></div>
             <div ref={log} role="log" aria-live="polite" aria-busy={busy} tabIndex={0} className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
               <p className="mr-8 rounded-xl bg-raise px-4 py-2.5 text-ink">{chat.greeting}</p>
               {messages.map((m, i) => (
-                <p key={i} className={`rounded-xl px-4 py-2.5 break-words whitespace-pre-wrap ${m.role === 'user' ? 'ml-8 self-end bg-badge text-on-badge' : 'mr-8 self-start bg-raise text-ink'}`}><span className="sr-only">{m.role === 'user' ? 'You: ' : 'Assistant: '}</span>{m.role === 'user' ? m.content : linked(m.content)}</p>
+                <motion.p key={i} initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.22 }} className={`rounded-xl px-4 py-2.5 break-words whitespace-pre-wrap ${m.role === 'user' ? 'ml-8 self-end bg-badge text-on-badge' : 'mr-8 self-start bg-raise text-ink'}`}><span className="sr-only">{m.role === 'user' ? 'You: ' : 'Assistant: '}</span>{m.role === 'user' ? m.content : linked(m.content)}</motion.p>
               ))}
-              {busy && messages.at(-1)?.role === 'user' && <p className="mr-8 self-start rounded-xl bg-raise px-4 py-2.5">Thinking</p>}
+              {busy && messages.at(-1)?.role === 'user' && <p className="typing mr-8 self-start rounded-xl bg-raise px-4 py-3.5" role="status"><span className="sr-only">Thinking</span><i /><i /><i /></p>}
               {!messages.length && <div className="mt-auto grid justify-items-start gap-2">{chat.suggestions.map((s) => <button key={s} type="button" className="rounded-xl border border-line px-4 py-2 text-left text-ink hover:border-edge" onClick={() => void ask(s)}>{s}</button>)}</div>}
             </div>
             <form onSubmit={submit} className="border-t border-line p-3">

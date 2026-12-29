@@ -44,7 +44,7 @@ export function Admin() {
   useEffect(() => {
     void (async () => {
       try {
-        const res = await fetch('/content.json', { cache: 'no-store' })
+        const res = await fetch('/api/cms/content', { cache: 'no-store' })
         const site = (await res.json()) as Site
         setLocal(res.headers.get('x-cms-local') === '1')
         const saved = readSession()
@@ -147,7 +147,7 @@ export function Admin() {
   const reload = async () => {
     setBusy(true)
     try {
-      const next = conn ? await loadFromGitHub(conn) : { site: (await (await fetch('/content.json', { cache: 'no-store' })).json()) as Site, sha: '' }
+      const next = conn ? await loadFromGitHub(conn) : { site: (await (await fetch('/api/cms/content', { cache: 'no-store' })).json()) as Site, sha: '' }
       setBase(next); setStale(false); setNote({ kind: 'ok', text: 'Live version loaded. Your draft is still here, and publishing it replaces the live content.' })
     } catch (e) { setNote({ kind: 'bad', text: (e as Error).message }) }
     setBusy(false)

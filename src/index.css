@@ -150,3 +150,44 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
   .keep { break-inside: avoid; }
   a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.85em; }
 }
+
+/* ---- Futuristic layer: gradients, glow borders, hero effects ---- */
+.aurora { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.9;
+  background: radial-gradient(48rem 30rem at 85% -5%, color-mix(in srgb, var(--edge) 26%, transparent), transparent 70%),
+    radial-gradient(40rem 28rem at -5% 30%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    radial-gradient(44rem 30rem at 60% 105%, color-mix(in srgb, var(--fill) 18%, transparent), transparent 70%); }
+[data-theme='light'] .aurora { opacity: 0.55; }
+.grad-text { background: linear-gradient(100deg, var(--edge), var(--accent) 55%, var(--edge)) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-motion='full'] .grad-text { animation: sheen calc(7s / var(--speed)) linear infinite; }
+@keyframes sheen { to { background-position: 200% 0; } }
+.grad-letter { color: color-mix(in srgb, var(--edge), var(--accent) calc(var(--t) * 1%)); }
+[data-theme='dark'] .grad-letter, [data-theme='ultra'] .grad-letter { text-shadow: 0 0 38px color-mix(in srgb, var(--edge) 55%, transparent); }
+.caret { display: inline-block; width: 3px; height: 1.05em; margin-left: 4px; vertical-align: -0.14em; border-radius: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent), 0 0 24px var(--accent); }
+[data-motion='full'] .caret { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.btn-glow { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 8px 30px -8px var(--edge); background: linear-gradient(100deg, var(--fill), color-mix(in srgb, var(--fill), var(--accent) 55%)); }
+.btn-glow:hover { background: linear-gradient(100deg, var(--fill-hover), color-mix(in srgb, var(--fill-hover), var(--accent) 55%)); box-shadow: 0 0 0 1px var(--accent), 0 10px 36px -6px var(--edge); }
+.btn-ghost { background: color-mix(in srgb, var(--card) 70%, transparent); backdrop-filter: blur(10px); }
+.btn-ghost:hover { border-color: var(--accent); box-shadow: 0 0 22px -6px var(--accent); }
+
+.float-words { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.float-word { position: absolute; translate: calc(var(--hx, 0) * var(--d) * 2px) calc(var(--hy, 0) * var(--d) * 2px); transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.float-word > span { display: block; padding: 0.15rem 0.7rem; font: 0.78rem/1.7 var(--font-code); color: var(--body); border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 65%, transparent); opacity: 0.8; }
+[data-motion='full'] .float-word > span { animation: float calc((5s + var(--n) * 0.7s) / var(--speed)) ease-in-out infinite alternate; }
+@keyframes float { from { transform: translateY(-7px) rotate(-1deg); } to { transform: translateY(8px) rotate(1deg); } }
+
+/* A gradient border that reads as light: purple into cyan. */
+.glow-border::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, var(--edge), transparent 40%, transparent 60%, var(--accent));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: 0.75; transition: opacity 0.25s; }
+.glow-border:hover::before { opacity: 1; }
+.glow-border { box-shadow: 0 18px 60px -34px var(--edge); }
+.eyebrow { font: 600 0.8rem/1 var(--font-code); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+@layer components { .card { box-shadow: 0 1px 0 0 color-mix(in srgb, var(--ink) 4%, transparent) inset; } }
+.lime-flash::before { background: repeating-linear-gradient(transparent 0 3px, color-mix(in srgb, var(--accent) 28%, transparent) 3px 5px), linear-gradient(transparent, color-mix(in srgb, var(--edge) 35%, transparent)); }
+.typing { display: inline-flex; gap: 5px; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: 0.5; }
+[data-motion='full'] .typing i { animation: bounce 1s ease-in-out infinite; }
+.typing i:nth-child(2) { animation-delay: 0.15s; } .typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes bounce { 40% { transform: translateY(-5px); opacity: 1; } }
+

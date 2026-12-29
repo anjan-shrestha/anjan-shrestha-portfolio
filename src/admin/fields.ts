@@ -17,7 +17,7 @@ const bool = (key: string, label: string, hint?: string): Field => ({ key, label
 const opts = (a: string[]): [string, string][] => a.map((x) => [x, x])
 
 export const newProject = (): Project => ({
-  id: `project-${Math.random().toString(36).slice(2, 9)}`, name: '', client: '', category: '', summary: '', role: '', stack: [], live: '', repo: '', image: '', illustration: 'none',
+  id: `project-${Math.random().toString(36).slice(2, 9)}`, name: '', client: '', category: '', summary: '', role: '', stack: [], live: '', repo: '', image: '', features: [], illustration: 'none',
   breakdown: { problem: '', architecture: '', challenge: '', impact: '' }, flow: [], tradeoff: { title: '', before: '', after: '', why: '' },
 })
 const newPage = (): Page => ({ slug: '', title: '', intro: '', published: false, inNav: true, blocks: [{ type: 'text', text: '', url: '' }] })
@@ -31,16 +31,17 @@ export const sections: Section[] = [
       t('name', 'Name'), t('role', 'Role'), area('headline', 'Headline', 'Follows your name at the top of the page, in the same size'), area('tagline', 'What you do, in one sentence', 'The line under the headline'), area('bio', 'Longer bio', 'Used by the chat assistant'), t('status', 'Availability line', 'Shown in the footer and Recruiter view'), t('location', 'Location'),
       t('email', 'Email'), t('github', 'GitHub link'), t('linkedin', 'LinkedIn link', 'Leave empty to hide it everywhere'), { key: 'cv', label: 'Resume PDF', kind: 'pdf', hint: 'Everything in this file becomes public' },
     ] },
+    { key: 'hero', label: 'Top of the page', kind: 'group', fold: true, fields: [t('greeting', 'Greeting'), t('subtitle', 'Roles line', 'Separate roles with |'), lines('phrases', 'Typed phrases', 'One per line. They type, pause, delete and rotate'), lines('keywords', 'Floating keywords'), t('primary', 'Main button'), t('secondary', 'Chat button')] },
     { key: 'focus', label: 'Current focus', kind: 'group', fields: [t('title', 'Title'), area('text', 'Text')] },
     { key: 'facts', label: 'Key facts in Recruiter view', kind: 'items', one: 'fact', title: 'label', make: () => ({ value: '', label: '' }), fields: [t('value', 'Value'), t('label', 'Label')] },
     { key: 'story', label: 'Scroll story', kind: 'group', fold: true, fields: [t('title', 'Title'), area('intro', 'What this is about', 'Say which real project the visitor is about to follow, and your part in it'), t('project', 'Linked project', 'Exact name of a featured project. Adds a button to its breakdown'), { key: 'steps', label: 'Steps', kind: 'items', one: 'step', title: 'title', make: () => ({ title: '', text: '', tech: [] }), fields: [t('title', 'Title'), area('text', 'Text', 'One sentence: what happens at this stage'), lines('tech', 'Built with', 'One per line. Logos appear by themselves')] }] },
-    { key: 'headings', label: 'Section titles', kind: 'group', fold: true, fields: [t('projects', 'Projects'), t('lab', 'Lab'), area('labIntro', 'Lab introduction'), t('experience', 'Experience'), t('contact', 'Contact')] },
-    { key: 'seo', label: 'Search and sharing', kind: 'group', fold: true, fields: [t('title', 'Browser title'), area('description', 'Description in search results')] },
+    { key: 'headings', label: 'Section titles', kind: 'group', fold: true, fields: [t('projects', 'Projects title'), area('projectsIntro', 'Projects introduction'), t('playground', 'Playground title'), area('playgroundIntro', 'Playground introduction'), t('lab', 'Lab'), area('labIntro', 'Lab introduction'), t('experience', 'Experience'), t('contact', 'Contact')] },
+    { key: 'seo', label: 'Search and sharing', kind: 'group', fold: true, fields: [t('title', 'Browser title', 'About 55 characters. Start with your name'), area('description', 'Description in search results', 'About 155 characters'), lines('keywords', 'Search keywords', 'Names and phrases people search for, one per line'), t('url', 'Website address', 'The main address, such as https://www.anjanshrestha1.com.np')] },
   ] },
   { id: 'projects', label: 'Projects', intro: 'The first projects get large cards. More work is the short list below them.', fields: [
     { key: 'projects', label: 'Featured projects', kind: 'items', one: 'project', title: 'name', make: newProject, copy: (p: Project) => ({ ...p, id: newProject().id, name: `${p.name} copy` }), fields: [
-      t('name', 'Name'), t('client', 'Client'), t('category', 'Category', 'Categories become the filter buttons'), area('summary', 'One-sentence summary'), t('role', 'Your part'), lines('stack', 'Tech stack'),
-      { key: 'image', label: 'Screenshot', kind: 'image', hint: 'Replaces the illustration' },
+      t('name', 'Name'), t('id', 'Project id', 'Lowercase letters, numbers and dashes. Screenshots go in the folder public/projects/<this id>/'), t('client', 'Client'), t('category', 'Category', 'Becomes a filter button. Suggested: Web Applications, Enterprise Applications, Banking Systems, AI Projects, Personal Projects'), lines('features', 'Key features'), area('summary', 'One-sentence summary'), t('role', 'Your part'), lines('stack', 'Tech stack'),
+      { key: 'image', label: 'Screenshot', kind: 'image', hint: 'Replaces the illustration. For several screenshots, put files in public/projects/<project id>/ instead (see public/projects/README.md)' },
       { key: 'illustration', label: 'Illustration', kind: 'select', when: (p) => !p.image, options: [['none', 'None'], ['forms', 'Paper to form'], ['ims', 'Rising chart'], ['broker', 'One to many'], ['core', 'Record review']] },
       t('live', 'Live link'), t('repo', 'Code link', 'Empty shows "Private client code"'),
       { key: 'breakdown', label: 'Engineering breakdown', kind: 'group', fold: true, fields: [area('problem', 'The problem'), area('architecture', 'Architecture and stack'), area('challenge', 'Key technical challenge'), area('impact', 'Impact')] },
@@ -94,7 +95,7 @@ export const sections: Section[] = [
     ] },
     { key: 'effects', label: 'Visual effects', kind: 'group', fields: [
       { key: 'background', label: 'Background texture', kind: 'select', options: [['dots', 'Dots'], ['grid', 'Grid lines'], ['none', 'Plain']] }, { key: 'glow', label: 'Glow strength', kind: 'range', min: 0, max: 60, step: 2, unit: '%' },
-      bool('navPalette', 'Ctrl K button in the menu bar', 'The shortcut itself always works'), bool('navRecruiter', 'Recruiter view button in the menu bar', 'You can always share it with /?view=recruiter'), bool('spotlight', 'Card borders light up under the cursor'), bool('glass', 'Glass effect on menu and messages'), bool('story', 'Scroll story'), bool('lab', 'Lab section'),
+      bool('navPalette', 'Ctrl K button in the menu bar', 'The shortcut itself always works'), bool('navRecruiter', 'Recruiter view button in the menu bar', 'You can always share it with /?view=recruiter'), bool('spotlight', 'Card borders light up under the cursor'), bool('glass', 'Glass effect on menu and messages'), bool('story', 'Scroll story'), bool('lab', 'Lab section'), bool('playground', 'Playground games section'),
     ] },
     { key: 'effects', label: 'Sound', kind: 'group', fields: [
       { key: 'soundStyle', label: 'Sound style', kind: 'select', hint: 'Visitors turn sound on themselves, with the speaker button', options: [['soft', 'Soft'], ['glass', 'Glass bells'], ['arcade', 'Arcade']] },

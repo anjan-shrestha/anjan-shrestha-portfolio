@@ -1,4 +1,4 @@
-import { effects, pages, route, site } from '../content'
+import { effects, pages, site } from '../content'
 import { copyEmail, goTo, limeFlash, printResume, showToast } from './actions'
 import { getPrefs, reducedNow, setPrefs, themes, type Theme } from './preferences'
 
@@ -15,13 +15,14 @@ let roast = 0
 export function getCommands(): Command[] {
   const { view, sound, theme } = getPrefs()
   const recruiter = view === 'recruiter'
-  const jump = (id: string, label: string): Command => ({ id: `go-${id}`, label, group: 'Go to', run: () => (route.home ? goTo(id) : location.assign(`/#${id}`)) })
+  const jump = (id: string, label: string): Command => ({ id: `go-${id}`, label, group: 'Go to', run: () => goTo(id) })
   return [
     jump('projects', 'Projects'),
+    ...(recruiter || !effects.playground ? [] : [jump('playground', 'Playground')]),
     ...(recruiter || !effects.lab ? [] : [jump('lab', 'Lab')]),
     jump('experience', 'Experience'),
     jump('contact', 'Contact'),
-    ...pages.map((p): Command => ({ id: `page-${p.slug}`, label: p.title, group: 'Pages', run: () => location.assign(`/${p.slug}/`) })),
+    ...pages.map((p): Command => ({ id: `page-${p.slug}`, label: p.title, group: 'Pages', run: () => location.assign(`/${p.slug}`) })),
     { id: 'copy', label: 'Copy email', group: 'Actions', keywords: 'contact mail', run: () => void copyEmail() },
     { id: 'github', label: 'Open GitHub', group: 'Actions', keywords: 'code', run: () => open(site.github) },
     ...(site.linkedin ? [{ id: 'linkedin', label: 'Open LinkedIn', group: 'Actions', run: () => open(site.linkedin) }] : []),

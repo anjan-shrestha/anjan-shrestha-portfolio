@@ -21,6 +21,14 @@ const sounds = {
   dark: { notes: [{ f: 392, len: 0.12 }, { f: 294, at: 0.09, len: 0.26 }] },
   light: { notes: [{ f: 659, len: 0.12 }, { f: 988, at: 0.09, len: 0.26 }] },
   ultra: { notes: [{ f: 220, to: 880, len: 0.26 }, { f: 1319, at: 0.2, len: 0.24, vol: 0.6 }] },
+  hit: { notes: [{ f: 880, to: 1320, len: 0.07, vol: 0.8 }] },
+  miss: { notes: [{ f: 196, to: 130, len: 0.18, vol: 0.9 }] },
+  flip: { notes: [{ f: 700, to: 520, len: 0.05, vol: 0.5 }] },
+  match: { notes: [{ f: 659, len: 0.08 }, { f: 988, at: 0.07, len: 0.16 }] },
+  coin: { notes: [{ f: 1175, len: 0.05 }, { f: 1568, at: 0.05, len: 0.12 }] },
+  tick: { notes: [{ f: 1000, len: 0.025, vol: 0.4 }] },
+  hint: { notes: [{ f: 523, len: 0.1, vol: 0.6 }, { f: 415, at: 0.09, len: 0.18, vol: 0.6 }] },
+  lose: { notes: [{ f: 392, len: 0.16 }, { f: 330, at: 0.14, len: 0.16 }, { f: 262, at: 0.28, len: 0.4 }] },
   lime: { notes: [{ f: 160, to: 1500, len: 0.6, vol: 0.5 }], air: { from: 300, to: 7000, len: 0.7 } },
 } satisfies Record<string, Sound>
 export type SoundName = keyof typeof sounds

@@ -3,7 +3,7 @@ export type Palette = { page: string; card: string; line: string; ink: string; b
 export type FlowStep = { title: string; detail: string }
 export type Project = {
   id: string; name: string; client: string; category: string; summary: string; role: string; stack: string[]
-  live: string; repo: string; image: string; illustration: 'forms' | 'ims' | 'broker' | 'core' | 'none'
+  live: string; repo: string; image: string; features: string[]; illustration: 'forms' | 'ims' | 'broker' | 'core' | 'none'
   breakdown: { problem: string; architecture: string; challenge: string; impact: string }
   flow: FlowStep[]
   tradeoff: { title: string; before: string; after: string; why: string }
@@ -13,16 +13,18 @@ export type Page = { slug: string; title: string; intro: string; published: bool
 export type Design = { defaultTheme: ThemeName; colors: Record<ThemeName, Palette>; fonts: { heading: string; body: string; mono: string }; headingWeight: number; radius: number }
 export type Effects = {
   background: 'dots' | 'grid' | 'none'; glow: number; speed: number; headline: boolean; spotlight: boolean; marquee: boolean
-  marqueeSeconds: number; avatar3d: boolean; avatarDock: boolean; story: boolean; lab: boolean; glass: boolean
+  marqueeSeconds: number; playground: boolean; avatar3d: boolean; avatarDock: boolean; story: boolean; lab: boolean; glass: boolean
   reveal: boolean; soundStyle: 'soft' | 'glass' | 'arcade'; volume: number
   navPalette: boolean; navRecruiter: boolean
 }
 export const demoNames = { kyc: 'Account opening flow', mapping: 'One form, several accounts', valuation: 'Live portfolio', builder: 'Form built from a list', cache: 'Shared cache' } as const
 export type LabDemo = { demo: keyof typeof demoNames; project: string; title: string; text: string; points: string[] }
+export type Hero = { greeting: string; subtitle: string; phrases: string[]; keywords: string[]; primary: string; secondary: string }
 export type Site = {
   profile: { name: string; role: string; location: string; email: string; github: string; linkedin: string; repo: string; cv: string; status: string; headline: string; tagline: string; bio: string }
-  seo: { title: string; description: string }
-  headings: { projects: string; lab: string; labIntro: string; experience: string; contact: string }
+  seo: { title: string; description: string; keywords: string[]; url: string }
+  hero: Hero
+  headings: { projects: string; projectsIntro: string; playground: string; playgroundIntro: string; lab: string; labIntro: string; experience: string; contact: string }
   facts: { value: string; label: string }[]
   ticker: string[]
   projects: Project[]
@@ -43,7 +45,10 @@ export type Site = {
 export const themeNames: ThemeName[] = ['dark', 'light', 'ultra']
 export const sans = ['Geist', 'Bricolage Grotesque', 'Instrument Sans', 'Manrope', 'Onest', 'Sora', 'Space Grotesk', 'Unbounded']
 export const mono = ['Geist Mono', 'JetBrains Mono']
-const reserved = ['admin', 'assets', 'images', 'models', 'uploads', '404', 'index']
+/** The main pages of the site. Each one has its own address, e.g. /projects. */
+export const sections = ['projects', 'playground', 'lab', 'experience', 'contact'] as const
+export type Section = (typeof sections)[number]
+const reserved = [...sections, 'admin', 'assets', 'images', 'models', 'uploads', '404', 'index']
 
 export const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 /** Only link types that cannot run code. */
@@ -52,7 +57,7 @@ export const isUpload = (u: string) => /^data:(image\/(webp|png|jpeg)|applicatio
 
 /** Fills in settings added after a draft or backup was made. */
 export const withDefaults = (s: Site, base: Site): Site => ({
-  ...base, ...s, profile: { ...base.profile, ...s.profile }, effects: { ...base.effects, ...s.effects }, headings: { ...base.headings, ...s.headings }, story: { ...base.story, ...s.story }, contact: { ...base.contact, ...s.contact },
+  ...base, ...s, profile: { ...base.profile, ...s.profile }, effects: { ...base.effects, ...s.effects }, hero: { ...base.hero, ...s.hero }, seo: { ...base.seo, ...s.seo }, projects: (s.projects ?? base.projects).map((p) => ({ ...p, features: p.features ?? [] })), headings: { ...base.headings, ...s.headings }, story: { ...base.story, ...s.story }, contact: { ...base.contact, ...s.contact },
 })
 const zoneOk = (z: string) => { try { new Intl.DateTimeFormat('en', { timeZone: z }); return !!z } catch { return false } }
 
@@ -60,8 +65,8 @@ const zoneOk = (z: string) => { try { new Intl.DateTimeFormat('en', { timeZone: 
 export function clean(site: Site): Site {
   const lines = (a: string[]) => a.map((x) => x.trim()).filter(Boolean)
   return {
-    ...site, ticker: lines(site.ticker), chat: { ...site.chat, suggestions: lines(site.chat.suggestions) },
-    projects: site.projects.map((p) => ({ ...p, stack: lines(p.stack) })),
+    ...site, ticker: lines(site.ticker), seo: { ...site.seo, keywords: lines(site.seo.keywords ?? []) }, hero: { ...site.hero, phrases: lines(site.hero.phrases), keywords: lines(site.hero.keywords) }, chat: { ...site.chat, suggestions: lines(site.chat.suggestions) },
+    projects: site.projects.map((p) => ({ ...p, stack: lines(p.stack), features: lines(p.features ?? []) })),
     experience: site.experience.map((e) => ({ ...e, points: lines(e.points) })),
     stack: site.stack.map((g) => ({ ...g, items: lines(g.items) })),
     story: { ...site.story, steps: site.story.steps.map((s) => ({ ...s, tech: lines(s.tech ?? []) })) },
@@ -75,13 +80,20 @@ export function validate(s: Site): string[] {
   const need = (v: unknown, label: string) => { if (typeof v !== 'string' || !v.trim()) out.push(`${label} is empty`) }
   const link = (v: string, label: string) => { if (v && !safeUrl(v)) out.push(`${label} must start with https://, mailto: or /`) }
   const file = (v: string, label: string) => { if (v && !isUpload(v) && !safeUrl(v)) out.push(`${label} is not a valid file or link`) }
-  need(s.profile.name, 'Your name'); need(s.profile.headline, 'Headline'); need(s.seo.title, 'Browser title')
+  need(s.profile.name, 'Your name'); if (s.seo.url && !/^https:\/\/[^\s/]+\.[^\s/]+\/?$/.test(s.seo.url)) out.push('Site address must look like https://www.example.com'); need(s.profile.headline, 'Headline'); need(s.seo.title, 'Browser title')
   if (!/^\S+@\S+\.\S+$/.test(s.profile.email)) out.push('Email address is not valid')
   link(s.profile.github, 'GitHub link'); link(s.profile.linkedin, 'LinkedIn link'); file(s.profile.cv, 'Resume')
   if (s.profile.repo && !/^[\w.-]+\/[\w.-]+$/.test(s.profile.repo)) out.push('Repository must look like owner/name')
   s.projects.forEach((p, i) => {
     const n = p.name || `Project ${i + 1}`
     need(p.name, `Project ${i + 1} name`); link(p.live, `${n}: live link`); link(p.repo, `${n}: code link`); file(p.image, `${n}: image`)
+  })
+  const ids = new Set<string>()
+  s.projects.forEach((p, i) => {
+    const n = p.name || `Project ${i + 1}`
+    if (!p.id || slugify(p.id) !== p.id) out.push(`${n}: the project id can use only lowercase letters, numbers and dashes`)
+    else if (ids.has(p.id)) out.push(`${n}: another project already uses the id "${p.id}"`)
+    ids.add(p.id)
   })
   s.moreWork.forEach((m, i) => { need(m.name, `More work ${i + 1} name`); link(m.live, `${m.name}: live link`); file(m.image, `${m.name}: image`) })
   s.experience.forEach((e, i) => need(e.role, `Experience ${i + 1} role`))
