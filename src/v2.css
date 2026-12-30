@@ -1,25 +1,30 @@
-/* Portfolio v2: a light, blue look. Scoped to pages that contain .v2, so the main site is untouched. */
+/* Portfolio v2: clean, airy and mostly monochrome. Scoped to pages that contain .v2, so the main site is untouched. */
 html:has(.v2) {
   color-scheme: light;
-  --page: #f8f6ff; --card: #ffffff; --line: #e1daf6; --ink: #17122e; --body: #5b5675;
-  --accent: #5b3df5; --edge: #8b5cf6; --fill: #5b3df5; --on-fill: #ffffff; --fill-hover: #4b2fd6;
-  --raise: #f0ecff; --badge: #ede9fe; --on-badge: #4527c9; --glass: rgb(255 255 255 / 0.8); --glow: transparent; --dot: rgb(15 23 42 / 0.05); --bad: #b4321f;
+  --page: #f5f4f5; --card: #ffffff; --line: #e4e2e5; --ink: #0b0b0b; --body: #5a5658;
+  --accent: #0b0b0b; --edge: #b5c7cf; --fill: #0b0b0b; --on-fill: #ffffff; --fill-hover: #2b2b2d;
+  --raise: #ecebed; --badge: #efe6d6; --on-badge: #6b4a2c; --glass: rgb(255 255 255 / 0.75); --glow: transparent; --dot: transparent; --bad: #b4321f;
 }
-.v2 { position: relative; isolation: isolate; min-height: 100vh; background: linear-gradient(180deg, #ffffff 0%, #f5f1ff 40%, #ece6ff 100%); }
-.v2 h1, .v2 h2, .v2 h3 { letter-spacing: -0.035em; }
-.v2-float { animation: v2-float calc(7s / var(--speed, 1)) ease-in-out infinite alternate; }
-@keyframes v2-float { from { transform: translateY(-6px) rotate(var(--r, 0deg)); } to { transform: translateY(8px) rotate(calc(var(--r, 0deg) + 1.5deg)); } }
-html[data-motion='reduce'] .v2-float { animation: none; transform: rotate(var(--r, 0deg)); }
+.v2 { position: relative; isolation: isolate; min-height: 100vh; background: var(--page); }
+.v2 h1, .v2 h2, .v2 h3 { letter-spacing: -0.035em; font-weight: 550; }
+.v2 .btn { border-radius: 999px; }
+.v2 .btn-fill { box-shadow: 0 12px 24px -12px rgb(11 11 11 / 0.6); }
+.v2 .eyebrow { color: var(--body); }
 
-.v2-intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 90% at 70% 30%, #d6cbff 0%, #efeaff 45%, #ffffff 100%); animation: v2-intro-out 0.5s ease 4.4s forwards; }
-@keyframes v2-intro-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
-.v2-bar { transform-origin: left; transform: scaleX(0); animation: v2-fill 3.4s linear forwards; }
-@keyframes v2-fill { to { transform: scaleX(1); } }
-.v2-field { transform-origin: left; transform: scaleX(0); animation: v2-fill 0.7s cubic-bezier(0.2, 0.75, 0.2, 1) forwards; }
-.v2-pop { transform: scale(0); animation: v2-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 2.3s forwards; }
-@keyframes v2-pop { to { transform: scale(1); } }
-html[data-motion='reduce'] .v2-bar, html[data-motion='reduce'] .v2-field, html[data-motion='reduce'] .v2-pop { animation-duration: 0.01s; animation-delay: 0s; }
+/* Soft clouds behind the hero. */
+.v2-cloud { position: absolute; border-radius: 999px; filter: blur(70px); pointer-events: none; z-index: -1; }
+html[data-motion='full'] .v2-cloud { animation: v2-drift calc(22s / var(--speed, 1)) ease-in-out infinite alternate; }
+@keyframes v2-drift { from { transform: translateX(-3%) translateY(0); } to { transform: translateX(4%) translateY(18px); } }
 
-.v2-note { touch-action: none; cursor: grab; user-select: none; box-shadow: 0 14px 30px -14px rgb(15 23 42 / 0.35), 0 2px 0 rgb(255 255 255 / 0.6) inset; }
-.v2-note:active { cursor: grabbing; }
-.v2-note:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.v2-window { border-radius: 1.6rem; border: 1px solid var(--line); background: var(--card); box-shadow: 0 50px 90px -50px rgb(11 11 11 / 0.35); overflow: hidden; }
+.v2-slide { animation: v2-slide-in 0.5s cubic-bezier(0.2, 0.75, 0.2, 1); }
+@keyframes v2-slide-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+html[data-motion='reduce'] .v2-slide { animation: none; }
+
+.v2-tile { background: var(--raise); border-radius: 1.8rem; transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.2, 1), box-shadow 0.35s; }
+.v2-tile:hover { transform: translateY(-4px); box-shadow: 0 30px 50px -35px rgb(11 11 11 / 0.4); }
+.v2-orb { background: radial-gradient(circle at 32% 28%, #ffffff 0%, #d9e4e9 28%, #b5c7cf 52%, #5d6f77 82%, #1c2326 100%); box-shadow: 0 40px 80px -30px rgb(181 199 207 / 0.55); }
+html[data-motion='full'] .v2-orb { animation: v2-bob calc(7s / var(--speed, 1)) ease-in-out infinite alternate; }
+@keyframes v2-bob { to { transform: translateY(-12px); } }
+.v2 summary { list-style: none; cursor: pointer; }
+.v2 summary::-webkit-details-marker { display: none; }
