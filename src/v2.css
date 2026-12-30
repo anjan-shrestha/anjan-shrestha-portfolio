@@ -1,0 +1,25 @@
+/* Portfolio v2: a light, blue look. Scoped to pages that contain .v2, so the main site is untouched. */
+html:has(.v2) {
+  color-scheme: light;
+  --page: #f4f8ff; --card: #ffffff; --line: #d9e3f3; --ink: #0f172a; --body: #526077;
+  --accent: #0b63ce; --edge: #3b82f6; --fill: #0b63ce; --on-fill: #ffffff; --fill-hover: #0a56b3;
+  --raise: #eaf1fc; --badge: #dbeafe; --on-badge: #0b4aa2; --glass: rgb(255 255 255 / 0.8); --glow: transparent; --dot: rgb(15 23 42 / 0.05); --bad: #b4321f;
+}
+.v2 { position: relative; isolation: isolate; min-height: 100vh; background: linear-gradient(180deg, #ffffff 0%, #eef4ff 38%, #e3eeff 100%); }
+.v2 h1, .v2 h2, .v2 h3 { letter-spacing: -0.035em; }
+.v2-float { animation: v2-float calc(7s / var(--speed, 1)) ease-in-out infinite alternate; }
+@keyframes v2-float { from { transform: translateY(-6px) rotate(var(--r, 0deg)); } to { transform: translateY(8px) rotate(calc(var(--r, 0deg) + 1.5deg)); } }
+html[data-motion='reduce'] .v2-float { animation: none; transform: rotate(var(--r, 0deg)); }
+
+.v2-intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 90% at 70% 30%, #bcd7ff 0%, #e8f1ff 45%, #ffffff 100%); animation: v2-intro-out 0.5s ease 4.4s forwards; }
+@keyframes v2-intro-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+.v2-bar { transform-origin: left; transform: scaleX(0); animation: v2-fill 3.4s linear forwards; }
+@keyframes v2-fill { to { transform: scaleX(1); } }
+.v2-field { transform-origin: left; transform: scaleX(0); animation: v2-fill 0.7s cubic-bezier(0.2, 0.75, 0.2, 1) forwards; }
+.v2-pop { transform: scale(0); animation: v2-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 2.3s forwards; }
+@keyframes v2-pop { to { transform: scale(1); } }
+html[data-motion='reduce'] .v2-bar, html[data-motion='reduce'] .v2-field, html[data-motion='reduce'] .v2-pop { animation-duration: 0.01s; animation-delay: 0s; }
+
+.v2-note { touch-action: none; cursor: grab; user-select: none; box-shadow: 0 14px 30px -14px rgb(15 23 42 / 0.35), 0 2px 0 rgb(255 255 255 / 0.6) inset; }
+.v2-note:active { cursor: grabbing; }
+.v2-note:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
