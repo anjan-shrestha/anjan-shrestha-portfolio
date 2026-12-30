@@ -3,7 +3,7 @@ import bundle from '../bundle.json'
 import { PulseCard } from './PulseCard'
 import { Logo } from './Logo'
 import { Reveal } from './Reveal'
-import { duration, isCurrent, startYear } from '../lib/timeline'
+import { duration, isCurrent, yearRows } from '../lib/timeline'
 import { SpotlightCard } from './SpotlightCard'
 
 function BundleCard() {
@@ -26,22 +26,25 @@ function BundleCard() {
 
 const yearsOf = (dates: string) => [...dates.matchAll(/\b(?:19|20)\d{2}\b/g)].map((m) => Number(m[0]))
 
-/** One row per start year: the year, then each job that began in it, newest first. */
+/** One row per calendar year. A job's full details sit in its most recent year; earlier years show a short line. */
 function Jobs() {
   const now = new Date()
-  const groups: { year: number | null; jobs: typeof experience }[] = []
-  for (const e of experience) {
-    const year = startYear(e.dates, now)
-    const g = groups.find((x) => x.year === year)
-    if (g) g.jobs.push(e); else groups.push({ year, jobs: [e] })
-  }
+  const rows = yearRows(experience, now)
   return (
     <ol suppressHydrationWarning>
-      {groups.map((g, gi) => (
-        <li key={g.year ?? `n${gi}`} className="border-t border-line py-10 first:border-t-0 md:grid md:grid-cols-[8.5rem_1fr] md:gap-10">
-          <p suppressHydrationWarning className={`font-mono text-[2.4rem] leading-none tracking-tight md:sticky md:top-28 md:self-start md:text-[3.4rem] ${gi === 0 ? 'text-accent' : 'text-ink'}`}>{g.year ?? ''}</p>
-          <ul className="mt-5 grid gap-12 md:mt-0">
-            {g.jobs.map((e) => {
+      {rows.map((row, ri) => (
+        <li key={row.year} className="border-t border-line py-9 first:border-t-0 md:grid md:grid-cols-[8.5rem_1fr] md:gap-10">
+          <p className={`font-mono text-[2.4rem] leading-none tracking-tight md:sticky md:top-28 md:self-start md:text-[3.4rem] ${ri === 0 ? 'text-accent' : 'text-ink'}`}>{row.year}</p>
+          <ul className="mt-5 grid gap-10 md:mt-0">
+            {row.entries.length === 0 && <li className="text-[0.95rem]">No role recorded</li>}
+            {row.entries.map((en) => {
+              const e = experience[en.job]
+              if (!en.last) return (
+                <li key={e.role + e.company} className="flex flex-wrap items-baseline justify-between gap-x-6 rounded-xl border border-line px-5 py-3">
+                  <p><span className="font-semibold text-ink">{e.company}</span>, {e.role}</p>
+                  <p className="font-mono text-[0.84rem]">{en.months}{en.started ? ' · started' : ' · continued'}</p>
+                </li>
+              )
               const len = duration(e.dates, now)
               return (
                 <li key={e.role + e.company} className="lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10">
@@ -49,8 +52,8 @@ function Jobs() {
                     <h3 className="text-[1.4rem] leading-tight font-semibold tracking-tight">{e.company}</h3>
                     <p className="mt-1 text-ink">{e.role}</p>
                     {e.location && <p className="text-[0.95rem]">{e.location}</p>}
-                    <p suppressHydrationWarning className="mt-1 font-mono text-[0.84rem]">{e.dates}</p>
-                    <p suppressHydrationWarning className="mt-2 flex flex-wrap gap-2 text-[0.8rem]">
+                    <p className="mt-1 font-mono text-[0.84rem]">{e.dates}</p>
+                    <p className="mt-2 flex flex-wrap gap-2 text-[0.8rem]">
                       {len && <span className="rounded-full border border-line px-2.5 py-0.5 font-mono">{len}</span>}
                       {isCurrent(e.dates, now) && <span className="rounded-full bg-badge px-2.5 py-0.5 font-mono text-on-badge">Now</span>}
                     </p>

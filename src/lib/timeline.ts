@@ -37,3 +37,24 @@ export function totalSpan(jobs: Job[], now: Date) {
 /** The year each job started. */
 export const startYear = (dates: string, now: Date) => parseDates(dates, now)?.start.y ?? null
 export const isCurrent = (dates: string, now: Date) => !!parseDates(dates, now)?.current
+
+export type YearEntry = { job: number; months: string; started: boolean; last: boolean }
+const NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const span = (a: number, b: number) => (a === 1 && b === 12 ? 'All year' : a === b ? NAMES[a - 1] : `${NAMES[a - 1]} to ${NAMES[b - 1]}`)
+
+/** Every calendar year from the current one back to the first job, with the jobs held in it. `last` marks the job's most recent year. */
+export function yearRows(jobs: Job[], now: Date): { year: number; entries: YearEntry[] }[] {
+  const parsed = jobs.map((j, job) => ({ job, r: parseDates(j.dates, now) })).filter((x): x is { job: number; r: Range } => !!x.r)
+  if (!parsed.length) return []
+  const top = Math.max(now.getFullYear(), ...parsed.map((x) => x.r.end.y))
+  const bottom = Math.min(...parsed.map((x) => x.r.start.y))
+  const rows: { year: number; entries: YearEntry[] }[] = []
+  for (let year = top; year >= bottom; year--) {
+    const entries = parsed
+      .filter(({ r }) => r.start.y <= year && year <= r.end.y)
+      .sort((a, b) => idx(b.r.start) - idx(a.r.start))
+      .map(({ job, r }) => ({ job, months: span(r.start.y === year ? r.start.m : 1, r.end.y === year ? r.end.m : 12), started: r.start.y === year, last: r.end.y === year }))
+    rows.push({ year, entries })
+  }
+  return rows
+}

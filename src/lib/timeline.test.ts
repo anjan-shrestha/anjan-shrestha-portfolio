@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { duration, isCurrent, parseDates, startYear, totalSpan } from './timeline'
+import { duration, isCurrent, parseDates, startYear, totalSpan, yearRows } from './timeline'
 
 const now = new Date(2026, 11, 30)
 const jobs = [
@@ -32,4 +32,14 @@ it('gives the start year and whether the job is current', () => {
   expect(startYear('Aug 2023 to Apr 2025', now)).toBe(2023)
   expect(isCurrent('Apr 2025 to present', now)).toBe(true)
   expect(isCurrent('Aug 2023 to Apr 2025', now)).toBe(false)
+})
+
+it('lists every year from now back to the first job, with full details in the latest year of each job', () => {
+  const rows = yearRows(jobs, now)
+  expect(rows.map((r) => r.year)).toEqual([2026, 2025, 2024, 2023])
+  expect(rows[0].entries).toEqual([{ job: 0, months: 'All year', started: false, last: true }])
+  expect(rows[1].entries.map((e) => [e.job, e.months, e.started, e.last])).toEqual([[0, 'Apr to Dec', true, false], [1, 'Jan to Apr', false, true]])
+  expect(rows[2].entries).toEqual([{ job: 1, months: 'All year', started: false, last: false }])
+  expect(rows[3].entries.map((e) => [e.job, e.months])).toEqual([[1, 'Aug to Dec'], [2, 'May to Jul']])
+  expect(yearRows([{ role: 'a', company: 'x', dates: '' }], now)).toEqual([])
 })
