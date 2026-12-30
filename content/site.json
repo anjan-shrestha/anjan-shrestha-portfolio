@@ -301,21 +301,117 @@
         "Staff review screen",
         "Multi-stage approval"
       ]
+    },
+    {
+      "id": "autodiv",
+      "name": "Autodiv",
+      "client": "Identity verification",
+      "category": "AI and KYC",
+      "summary": "AI-powered identity checks that replace manual KYC review.",
+      "role": "Frontend development",
+      "stack": [
+        "React",
+        "OCR",
+        "Facial recognition",
+        "Photo and video capture"
+      ],
+      "breakdown": {
+        "problem": "Manual KYC means staff read each document and compare faces by eye, which is slow and takes a lot of effort.",
+        "architecture": "A platform that scans documents with OCR, validates them with AI, and verifies the customer with real-time photo or video capture.",
+        "challenge": "The face in the submitted documents has to be compared with a live capture, so scanning, validation and live verification must work together in one flow.",
+        "impact": "Improves verification efficiency and reduces manual effort."
+      },
+      "flow": [
+        {
+          "title": "Scan document",
+          "detail": "OCR reads the submitted document"
+        },
+        {
+          "title": "Validate",
+          "detail": "AI checks the document"
+        },
+        {
+          "title": "Live capture",
+          "detail": "Real-time photo or video of the customer"
+        },
+        {
+          "title": "Face match",
+          "detail": "Facial features compared with the document"
+        }
+      ],
+      "tradeoff": {
+        "title": "",
+        "before": "",
+        "after": "",
+        "why": ""
+      },
+      "live": "",
+      "repo": "",
+      "image": "",
+      "illustration": "forms",
+      "features": [
+        "OCR-based document scanning",
+        "AI document validation",
+        "Facial recognition",
+        "Real-time photo and video verification"
+      ]
+    },
+    {
+      "id": "kamana-vkyc",
+      "name": "Kamana vKYC",
+      "client": "Banking",
+      "category": "Banking Systems",
+      "summary": "Open an account and get verified remotely, over a video call.",
+      "role": "Frontend development",
+      "stack": [
+        "React",
+        "Video calls",
+        "Document review",
+        "Approval workflows"
+      ],
+      "breakdown": {
+        "problem": "Customers should be able to open an account and prove who they are without visiting a branch.",
+        "architecture": "A digital account-opening platform with remote customer verification over video calls, document review and approval workflows.",
+        "challenge": "Application, video call, document review and approval have to feel like one continuous process for both the customer and the bank staff.",
+        "impact": "Customers can open accounts and be verified remotely."
+      },
+      "flow": [
+        {
+          "title": "Apply online",
+          "detail": "Digital account opening"
+        },
+        {
+          "title": "Video call",
+          "detail": "Remote customer verification"
+        },
+        {
+          "title": "Document review",
+          "detail": "Staff check the submitted documents"
+        },
+        {
+          "title": "Approval",
+          "detail": "The workflow completes the request"
+        }
+      ],
+      "tradeoff": {
+        "title": "",
+        "before": "",
+        "after": "",
+        "why": ""
+      },
+      "live": "",
+      "repo": "",
+      "image": "",
+      "illustration": "core",
+      "features": [
+        "Digital account opening",
+        "Remote verification over video calls",
+        "Document review",
+        "Approval workflows"
+      ]
     }
   ],
   "moreWork": [
-    {
-      "name": "Autodiv",
-      "text": "AI-powered identity verification: OCR document scanning, AI document validation, facial recognition and live photo or video checks that compare a face with the submitted documents.",
-      "live": "",
-      "image": ""
-    },
-    {
-      "name": "Kamana vKYC",
-      "text": "Digital account opening and remote customer verification with video calls, document review and approval workflows.",
-      "live": "",
-      "image": ""
-    },
     {
       "name": "High Altitude Dreams",
       "text": "CMS-driven site for a trekking company, built with React, Node, Express and SQL.",
