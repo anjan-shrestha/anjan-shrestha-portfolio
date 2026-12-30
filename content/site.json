@@ -55,7 +55,7 @@
       "label": "software companies"
     },
     {
-      "value": "7",
+      "value": "9",
       "label": "named projects"
     },
     {
@@ -304,6 +304,18 @@
     }
   ],
   "moreWork": [
+    {
+      "name": "Autodiv",
+      "text": "AI-powered identity verification: OCR document scanning, AI document validation, facial recognition and live photo or video checks that compare a face with the submitted documents.",
+      "live": "",
+      "image": ""
+    },
+    {
+      "name": "Kamana vKYC",
+      "text": "Digital account opening and remote customer verification with video calls, document review and approval workflows.",
+      "live": "",
+      "image": ""
+    },
     {
       "name": "High Altitude Dreams",
       "text": "CMS-driven site for a trekking company, built with React, Node, Express and SQL.",
