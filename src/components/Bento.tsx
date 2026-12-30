@@ -3,6 +3,7 @@ import bundle from '../bundle.json'
 import { PulseCard } from './PulseCard'
 import { Logo } from './Logo'
 import { Reveal } from './Reveal'
+import { buildTimeline } from '../lib/timeline'
 import { SpotlightCard } from './SpotlightCard'
 
 function BundleCard() {
@@ -23,16 +24,56 @@ function BundleCard() {
   )
 }
 
+function Timeline() {
+  const { rows, span, since } = buildTimeline(experience, new Date())
+  if (!rows.length) return null
+  return (
+    <SpotlightCard className="p-6 sm:p-10" aria-labelledby="timeline-title">
+      <div suppressHydrationWarning className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+        <div>
+          <p className="eyebrow">Career timeline</p>
+          <h3 id="timeline-title" className="mt-3 text-[clamp(1.7rem,3.6vw,2.6rem)] leading-[1.1] font-semibold tracking-[-0.03em]">{span} building software for banks and brokers</h3>
+        </div>
+        {since && <p className="font-mono text-[0.95rem]">Since <span className="text-[1.6rem] text-ink">{since}</span></p>}
+      </div>
+      <ol suppressHydrationWarning className="mt-10 grid">
+        {rows.map((row, n) => (
+          <li key={row.year} className="grid grid-cols-[4.6rem_1.5rem_1fr] sm:grid-cols-[8rem_2rem_1fr]">
+            <p className={`pt-1 text-right font-mono text-[1.5rem] leading-none sm:text-[2.6rem] ${n === 0 ? 'text-accent' : 'text-ink'}`}>{row.year}</p>
+            <div className="relative" aria-hidden="true">
+              <span className="absolute top-1 bottom-0 left-1/2 w-px -translate-x-1/2 bg-line" style={n === rows.length - 1 ? { bottom: 'auto', height: '0.5rem' } : undefined} />
+              <span className={`absolute top-1.5 left-1/2 size-3 -translate-x-1/2 rounded-full border-2 ${n === 0 ? 'border-accent bg-accent' : 'border-edge bg-card'}`} />
+            </div>
+            <ul className={`grid content-start gap-3 ${n === rows.length - 1 ? '' : 'pb-9'}`}>
+              {row.items.map((i) => (
+                <li key={i.role + i.company} className={`rounded-xl border px-4 py-3 ${i.current ? 'border-accent bg-raise' : 'border-line bg-raise/60'}`}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                    <p className="text-[1.08rem] font-semibold text-ink">{i.role}</p>
+                    <p className="font-mono text-[0.84rem]">{i.months}{i.current && <span className="ml-2 rounded-full bg-badge px-2 py-0.5 text-on-badge">Now</span>}</p>
+                  </div>
+                  <p className="mt-0.5">{i.company}</p>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </SpotlightCard>
+  )
+}
+
 export function Bento() {
   return (
     <section id="experience" tabIndex={-1} className="wrap pt-24 pb-16 lg:py-28">
       <Reveal side="left"><h2 className="title mb-10">{headings.experience}</h2></Reveal>
       <div className="grid gap-5 lg:grid-cols-5">
+        <Reveal side="grow" className="lg:col-span-5"><Timeline /></Reveal>
         <Reveal side="left" className="lg:col-span-3 lg:row-span-3"><SpotlightCard className="h-full p-6 sm:p-8">
+          <h3 className="mb-7 text-[1.35rem] font-semibold tracking-tight">What I did in each role</h3>
           <ol className="grid gap-9">
             {experience.map((e) => (
               <li key={e.role} className="border-l border-line pl-6">
-                <h3 className="text-[1.25rem] leading-snug font-semibold tracking-tight">{e.role}, {e.company}</h3>
+                <h4 className="text-[1.25rem] leading-snug font-semibold tracking-tight">{e.role}, {e.company}</h4>
                 <p className="mt-1 font-mono text-[0.84rem]">{e.dates}</p>
                 <ul className="mt-3 grid list-disc gap-2 pl-4 marker:text-edge">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
               </li>
