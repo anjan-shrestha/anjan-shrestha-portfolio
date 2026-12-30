@@ -27,7 +27,11 @@ function Items({ f, path, ctx }: { f: Extract<Field, { kind: 'items' }>; path: P
   const list = (get(ctx.data, path) as Rec[]) ?? []
   const [open, setOpenState] = useState<number | null>(null)
   const setOpen = (i: number | null) => { setOpenState(i); ctx.onOpen?.(path, i) }
-  const move = (i: number, by: number) => { const next = [...list]; const [x] = next.splice(i, 1); next.splice(i + by, 0, x); ctx.change(path, next); if (open === i) setOpen(i + by); else setOpen(null) }
+  const [drag, setDrag] = useState<number | null>(null)
+  const [over, setOver] = useState<number | null>(null)
+  const moveTo = (from: number, to: number) => { if (from === to) return; const next = [...list]; const [x] = next.splice(from, 1); next.splice(to, 0, x); ctx.change(path, next); if (open === from) setOpen(to); else setOpen(null) }
+  const move = (i: number, by: number) => moveTo(i, i + by)
+  const endDrag = () => { setDrag(null); setOver(null) }
   const add = (item: unknown, at = list.length) => { ctx.change(path, [...list.slice(0, at), item, ...list.slice(at)]); setOpen(at) }
   return (
     <fieldset>
@@ -36,8 +40,13 @@ function Items({ f, path, ctx }: { f: Extract<Field, { kind: 'items' }>; path: P
         {list.map((item, i) => {
           const name = String(item[f.title] || '').split('\n')[0].slice(0, 60) || (item.type === 'image' ? 'Image' : `Untitled ${f.one}`)
           return (
-            <li key={i} className="rounded-xl border border-line bg-card">
+            <li key={i} className={`rounded-xl border bg-card ${drag === i ? 'opacity-40' : ''} ${over === i && drag !== null && drag !== i ? 'border-accent ring-2 ring-accent' : 'border-line'}`}
+              onDragOver={(e) => { if (drag === null) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (over !== i) setOver(i) }}
+              onDrop={(e) => { e.preventDefault(); if (drag !== null) moveTo(drag, i); endDrag() }}>
               <div className="flex items-center gap-0.5 pr-1.5">
+                <span draggable title="Drag to reorder" aria-hidden="true" className="grid size-9 shrink-0 cursor-grab touch-none select-none place-items-center text-body hover:text-ink active:cursor-grabbing"
+                  onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); const row = e.currentTarget.closest('li'); if (row) e.dataTransfer.setDragImage(row, 20, 20); setDrag(i) }}
+                  onDragEnd={endDrag}>⠿</span>
                 <button type="button" aria-expanded={open === i} className="min-h-12 min-w-0 flex-1 truncate px-4 text-left text-ink" onClick={() => setOpen(open === i ? null : i)}>{name}{item.published === false && <span className="ml-2 text-[0.88rem] text-body">Not published</span>}</button>
                 <button type="button" className={small} disabled={!i} aria-label={`Move ${name} up`} onClick={() => move(i, -1)}>↑</button>
                 <button type="button" className={small} disabled={i === list.length - 1} aria-label={`Move ${name} down`} onClick={() => move(i, 1)}>↓</button>
