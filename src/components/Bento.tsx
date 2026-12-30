@@ -3,7 +3,7 @@ import bundle from '../bundle.json'
 import { PulseCard } from './PulseCard'
 import { Logo } from './Logo'
 import { Reveal } from './Reveal'
-import { duration, isCurrent, startYear, totalSpan } from '../lib/timeline'
+import { duration, isCurrent, startYear } from '../lib/timeline'
 import { SpotlightCard } from './SpotlightCard'
 
 function BundleCard() {
@@ -87,21 +87,12 @@ function Education() {
 }
 
 export function Bento() {
-  const now = new Date()
-  const span = totalSpan(experience, now)
-  const first = Math.min(...experience.map((e) => startYear(e.dates, now) ?? Infinity))
-  const companies = new Set(experience.map((e) => e.company)).size
   return (
     <section id="experience" tabIndex={-1} className="wrap pt-24 pb-16 lg:py-28">
       <Reveal side="left">
         <p className="eyebrow">Where I have worked, newest first</p>
         <h2 className="title mt-4 mb-8">{headings.experience}</h2>
       </Reveal>
-      {span && <Reveal><dl suppressHydrationWarning className="mb-12 grid max-w-3xl grid-cols-3 gap-3">
-        {[[span, 'building software'], [String(companies), companies === 1 ? 'company' : 'companies'], [Number.isFinite(first) ? String(first) : '', 'first role']].map(([v, l]) => v && (
-          <div key={l} className="card p-4 sm:p-5"><dd className="text-[1.15rem] leading-tight font-semibold text-ink sm:text-[1.6rem]">{v}</dd><dt className="mt-1 text-[0.88rem]">{l}</dt></div>
-        ))}
-      </dl></Reveal>}
       <Reveal><Jobs /></Reveal>
       <Reveal><h3 className="mt-16 mb-2 text-[1.6rem] font-semibold tracking-tight">Education and training</h3><Education /></Reveal>
       <div className="mt-16 grid gap-5 lg:grid-cols-3">
