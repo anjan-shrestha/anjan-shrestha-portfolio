@@ -29,7 +29,7 @@ export type Site = {
   ticker: string[]
   projects: Project[]
   moreWork: { name: string; text: string; live: string; image: string }[]
-  experience: { role: string; company: string; dates: string; points: string[] }[]
+  experience: { role: string; company: string; dates: string; location?: string; summary?: string; tech?: string[]; points: string[] }[]
   stack: { group: string; items: string[] }[]
   focus: { title: string; text: string }
   education: { name: string; place: string; dates: string }[]
@@ -67,7 +67,7 @@ export function clean(site: Site): Site {
   return {
     ...site, ticker: lines(site.ticker), seo: { ...site.seo, keywords: lines(site.seo.keywords ?? []) }, hero: { ...site.hero, phrases: lines(site.hero.phrases), keywords: lines(site.hero.keywords) }, chat: { ...site.chat, suggestions: lines(site.chat.suggestions) },
     projects: site.projects.map((p) => ({ ...p, stack: lines(p.stack), features: lines(p.features ?? []) })),
-    experience: site.experience.map((e) => ({ ...e, points: lines(e.points) })),
+    experience: site.experience.map((e) => ({ ...e, tech: lines(e.tech ?? []), points: lines(e.points) })),
     stack: site.stack.map((g) => ({ ...g, items: lines(g.items) })),
     story: { ...site.story, steps: site.story.steps.map((s) => ({ ...s, tech: lines(s.tech ?? []) })) },
     lab: site.lab.map((d) => ({ ...d, points: lines(d.points) })), contact: { ...site.contact, topics: lines(site.contact.topics) },

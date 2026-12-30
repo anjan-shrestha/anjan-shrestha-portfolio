@@ -55,7 +55,7 @@ export const sections: Section[] = [
     lines('ticker', 'Scrolling logos', 'One technology per line. A name without a known logo shows as text'),
   ] },
   { id: 'experience', label: 'Experience', intro: 'Jobs, education and training.', fields: [
-    { key: 'experience', label: 'Jobs', kind: 'items', one: 'job', title: 'role', make: () => ({ role: '', company: '', dates: '', points: [] }), fields: [t('role', 'Role'), t('company', 'Company'), t('dates', 'Dates'), lines('points', 'What you did')] },
+    { key: 'experience', label: 'Jobs', kind: 'items', one: 'job', title: 'role', make: () => ({ role: '', company: '', dates: '', location: '', summary: '', tech: [], points: [] }), fields: [t('role', 'Role'), t('company', 'Company'), t('location', 'Place', 'For example Kathmandu, Nepal'), t('dates', 'Dates', 'Write it like Apr 2025 to present. The year, length of time and the total on the site come from this'), area('summary', 'One-line summary', 'Shown above the list of what you did'), lines('points', 'What you did'), lines('tech', 'Technologies used', 'One per line. Logos appear by themselves')] },
     { key: 'education', label: 'Education and training', kind: 'items', one: 'entry', title: 'name', make: () => ({ name: '', place: '', dates: '' }), fields: [t('name', 'Name'), t('place', 'Place'), t('dates', 'Dates')] },
   ] },
   { id: 'lab', label: 'Lab', intro: 'Small working demos of your real projects. Choose a demo, link it to a project, and say what it proves about your work.', fields: [

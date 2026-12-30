@@ -3,7 +3,7 @@ import bundle from '../bundle.json'
 import { PulseCard } from './PulseCard'
 import { Logo } from './Logo'
 import { Reveal } from './Reveal'
-import { buildTimeline } from '../lib/timeline'
+import { duration, isCurrent, startYear, totalSpan } from '../lib/timeline'
 import { SpotlightCard } from './SpotlightCard'
 
 function BundleCard() {
@@ -24,77 +24,98 @@ function BundleCard() {
   )
 }
 
-function Timeline() {
-  const { rows, span, since } = buildTimeline(experience, new Date())
-  if (!rows.length) return null
+const yearsOf = (dates: string) => [...dates.matchAll(/\b(?:19|20)\d{2}\b/g)].map((m) => Number(m[0]))
+
+/** One row per start year: the year, then each job that began in it, newest first. */
+function Jobs() {
+  const now = new Date()
+  const groups: { year: number | null; jobs: typeof experience }[] = []
+  for (const e of experience) {
+    const year = startYear(e.dates, now)
+    const g = groups.find((x) => x.year === year)
+    if (g) g.jobs.push(e); else groups.push({ year, jobs: [e] })
+  }
   return (
-    <SpotlightCard className="p-6 sm:p-10" aria-labelledby="timeline-title">
-      <div suppressHydrationWarning className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-        <div>
-          <p className="eyebrow">Career timeline</p>
-          <h3 id="timeline-title" className="mt-3 text-[clamp(1.7rem,3.6vw,2.6rem)] leading-[1.1] font-semibold tracking-[-0.03em]">{span} building software for banks and brokers</h3>
-        </div>
-        {since && <p className="font-mono text-[0.95rem]">Since <span className="text-[1.6rem] text-ink">{since}</span></p>}
-      </div>
-      <ol suppressHydrationWarning className="mt-10 grid">
-        {rows.map((row, n) => (
-          <li key={row.year} className="grid grid-cols-[4.6rem_1.5rem_1fr] sm:grid-cols-[8rem_2rem_1fr]">
-            <p className={`pt-1 text-right font-mono text-[1.5rem] leading-none sm:text-[2.6rem] ${n === 0 ? 'text-accent' : 'text-ink'}`}>{row.year}</p>
-            <div className="relative" aria-hidden="true">
-              <span className="absolute top-1 bottom-0 left-1/2 w-px -translate-x-1/2 bg-line" style={n === rows.length - 1 ? { bottom: 'auto', height: '0.5rem' } : undefined} />
-              <span className={`absolute top-1.5 left-1/2 size-3 -translate-x-1/2 rounded-full border-2 ${n === 0 ? 'border-accent bg-accent' : 'border-edge bg-card'}`} />
-            </div>
-            <ul className={`grid content-start gap-3 ${n === rows.length - 1 ? '' : 'pb-9'}`}>
-              {row.items.map((i) => (
-                <li key={i.role + i.company} className={`rounded-xl border px-4 py-3 ${i.current ? 'border-accent bg-raise' : 'border-line bg-raise/60'}`}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                    <p className="text-[1.08rem] font-semibold text-ink">{i.role}</p>
-                    <p className="font-mono text-[0.84rem]">{i.months}{i.current && <span className="ml-2 rounded-full bg-badge px-2 py-0.5 text-on-badge">Now</span>}</p>
+    <ol suppressHydrationWarning>
+      {groups.map((g, gi) => (
+        <li key={g.year ?? `n${gi}`} className="border-t border-line py-10 first:border-t-0 md:grid md:grid-cols-[8.5rem_1fr] md:gap-10">
+          <p suppressHydrationWarning className={`font-mono text-[2.4rem] leading-none tracking-tight md:sticky md:top-28 md:self-start md:text-[3.4rem] ${gi === 0 ? 'text-accent' : 'text-ink'}`}>{g.year ?? ''}</p>
+          <ul className="mt-5 grid gap-12 md:mt-0">
+            {g.jobs.map((e) => {
+              const len = duration(e.dates, now)
+              return (
+                <li key={e.role + e.company} className="lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10">
+                  <div>
+                    <h3 className="text-[1.4rem] leading-tight font-semibold tracking-tight">{e.company}</h3>
+                    <p className="mt-1 text-ink">{e.role}</p>
+                    {e.location && <p className="text-[0.95rem]">{e.location}</p>}
+                    <p suppressHydrationWarning className="mt-1 font-mono text-[0.84rem]">{e.dates}</p>
+                    <p suppressHydrationWarning className="mt-2 flex flex-wrap gap-2 text-[0.8rem]">
+                      {len && <span className="rounded-full border border-line px-2.5 py-0.5 font-mono">{len}</span>}
+                      {isCurrent(e.dates, now) && <span className="rounded-full bg-badge px-2.5 py-0.5 font-mono text-on-badge">Now</span>}
+                    </p>
                   </div>
-                  <p className="mt-0.5">{i.company}</p>
+                  <div className="mt-5 lg:mt-0">
+                    {e.summary && <p className="text-[1.08rem] text-ink">{e.summary}</p>}
+                    <ul className={`grid list-disc gap-2 pl-5 marker:text-edge ${e.summary ? 'mt-4' : ''}`}>{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
+                    {!!e.tech?.length && <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies used">{e.tech.map((t) => <li key={t} className="skill !w-auto !px-3 !py-1.5"><Logo name={t} size={18} generic /><span>{t}</span></li>)}</ul>}
+                  </div>
                 </li>
-              ))}
-            </ul>
+              )
+            })}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function Education() {
+  return (
+    <ol>
+      {education.map((e) => {
+        const y = yearsOf(e.dates)
+        return (
+          <li key={e.name} className="grid grid-cols-[5.5rem_1fr] gap-x-6 border-t border-line py-6 first:border-t-0 md:grid-cols-[8.5rem_1fr] md:gap-x-10">
+            <p className="font-mono text-[1.5rem] leading-none text-ink md:text-[2rem]">{y.at(-1) ?? ''}</p>
+            <div><h3 className="text-[1.15rem] font-semibold tracking-tight">{e.name}</h3><p>{e.place}</p><p className="font-mono text-[0.84rem]">{e.dates}</p></div>
           </li>
-        ))}
-      </ol>
-    </SpotlightCard>
+        )
+      })}
+    </ol>
   )
 }
 
 export function Bento() {
+  const now = new Date()
+  const span = totalSpan(experience, now)
+  const first = Math.min(...experience.map((e) => startYear(e.dates, now) ?? Infinity))
+  const companies = new Set(experience.map((e) => e.company)).size
   return (
     <section id="experience" tabIndex={-1} className="wrap pt-24 pb-16 lg:py-28">
-      <Reveal side="left"><h2 className="title mb-10">{headings.experience}</h2></Reveal>
-      <div className="grid gap-5 lg:grid-cols-5">
-        <Reveal side="grow" className="lg:col-span-5"><Timeline /></Reveal>
-        <Reveal side="left" className="lg:col-span-3 lg:row-span-3"><SpotlightCard className="h-full p-6 sm:p-8">
-          <h3 className="mb-7 text-[1.35rem] font-semibold tracking-tight">What I did in each role</h3>
-          <ol className="grid gap-9">
-            {experience.map((e) => (
-              <li key={e.role} className="border-l border-line pl-6">
-                <h4 className="text-[1.25rem] leading-snug font-semibold tracking-tight">{e.role}, {e.company}</h4>
-                <p className="mt-1 font-mono text-[0.84rem]">{e.dates}</p>
-                <ul className="mt-3 grid list-disc gap-2 pl-4 marker:text-edge">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
-              </li>
-            ))}
-          </ol>
-        </SpotlightCard></Reveal>
-        <Reveal side="right" className="lg:col-span-2"><SpotlightCard className="h-full p-6">
+      <Reveal side="left">
+        <p className="eyebrow">Where I have worked, newest first</p>
+        <h2 className="title mt-4 mb-8">{headings.experience}</h2>
+      </Reveal>
+      {span && <Reveal><dl suppressHydrationWarning className="mb-12 grid max-w-3xl grid-cols-3 gap-3">
+        {[[span, 'building software'], [String(companies), companies === 1 ? 'company' : 'companies'], [Number.isFinite(first) ? String(first) : '', 'first role']].map(([v, l]) => v && (
+          <div key={l} className="card p-4 sm:p-5"><dd className="text-[1.15rem] leading-tight font-semibold text-ink sm:text-[1.6rem]">{v}</dd><dt className="mt-1 text-[0.88rem]">{l}</dt></div>
+        ))}
+      </dl></Reveal>}
+      <Reveal><Jobs /></Reveal>
+      <Reveal><h3 className="mt-16 mb-2 text-[1.6rem] font-semibold tracking-tight">Education and training</h3><Education /></Reveal>
+      <div className="mt-16 grid gap-5 lg:grid-cols-3">
+        <Reveal side="left"><SpotlightCard className="h-full p-6">
           <h3 className="text-[1.35rem] leading-snug font-semibold tracking-tight">{focus.title}</h3>
           <p className="mt-3">{focus.text}</p>
         </SpotlightCard></Reveal>
-        <Reveal side="right" delay={0.08} className="lg:col-span-2"><PulseCard className="h-full" /></Reveal>
-        <Reveal side="right" delay={0.16} className="lg:col-span-2"><BundleCard /></Reveal>
-        <Reveal side="grow" className="lg:col-span-5"><SpotlightCard className="p-6 sm:p-8">
+        <Reveal delay={0.08}><PulseCard className="h-full" /></Reveal>
+        <Reveal side="right" delay={0.16}><BundleCard /></Reveal>
+        <Reveal side="grow" className="lg:col-span-3"><SpotlightCard className="p-6 sm:p-8">
           <h3 className="mb-7 text-[1.35rem] font-semibold tracking-tight">Core stack</h3>
           <dl className="grid gap-x-8 gap-y-9 md:grid-cols-2">
             {stack.map((g) => <div key={g.group}><dt className="mb-3 text-ink">{g.group}</dt><dd><ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">{g.items.map((i) => <li key={i} className="skill"><Logo name={i} size={24} generic /><span className="min-w-0">{i}</span></li>)}</ul></dd></div>)}
           </dl>
-        </SpotlightCard></Reveal>
-        <Reveal className="lg:col-span-5"><SpotlightCard className="p-6 sm:p-8">
-          <h3 className="mb-5 text-[1.35rem] font-semibold tracking-tight">Education and training</h3>
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{education.map((e) => <li key={e.name}><span className="block text-ink">{e.name}</span>{e.place}<span className="block font-mono text-[0.84rem]">{e.dates}</span></li>)}</ul>
         </SpotlightCard></Reveal>
       </div>
     </section>

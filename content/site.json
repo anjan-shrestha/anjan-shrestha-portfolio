@@ -436,6 +436,19 @@
       "role": "Mid-Level React Developer",
       "company": "Ureka Systems",
       "dates": "Apr 2025 to present",
+      "location": "Kathmandu, Nepal",
+      "summary": "Micro-frontend main shell and banking modules, plus account opening and video KYC for Core Banking eService.",
+      "tech": [
+        "React",
+        "TypeScript",
+        "Next.js",
+        "Micro-frontends",
+        "TanStack Query",
+        "Formik",
+        "WebRTC",
+        "Socket.io",
+        "Firebase"
+      ],
       "points": [
         "Develop the micro-frontend main shell and integrate banking modules, alongside Core Banking eService features.",
         "Build account opening and video KYC with dynamic forms, WebRTC calls, staff review and multi-stage approvals.",
@@ -447,6 +460,14 @@
       "role": "React Developer",
       "company": "Mango Software Solution",
       "dates": "Aug 2023 to Apr 2025",
+      "location": "Kathmandu, Nepal",
+      "summary": "Led the Investment Management System and delivered frontends for banks and brokers.",
+      "tech": [
+        "React",
+        "Node.js",
+        "Express",
+        "MySQL"
+      ],
       "points": [
         "Led development of the Investment Management System with real-time NEPSE data.",
         "Built the Bank Process Automation frontend for Kamana Sewa Bikas Bank.",
@@ -458,6 +479,11 @@
       "role": "Frontend Intern",
       "company": "Mango Software Solution",
       "dates": "May 2023 to Jul 2023",
+      "location": "Kathmandu, Nepal",
+      "summary": "First professional role, learning React in a team.",
+      "tech": [
+        "React"
+      ],
       "points": [
         "Worked with React fundamentals and component-based architecture in a team."
       ]

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { buildTimeline, parseDates } from './timeline'
+import { duration, isCurrent, parseDates, startYear, totalSpan } from './timeline'
 
 const now = new Date(2026, 11, 30)
 const jobs = [
@@ -15,21 +15,21 @@ it('reads open and closed date ranges', () => {
   expect(parseDates('soon', now)).toBeNull()
 })
 
-it('builds one row per year, newest first, with months worked', () => {
-  const t = buildTimeline(jobs, now)
-  expect(t.rows.map((r) => r.year)).toEqual([2026, 2025, 2024, 2023])
-  expect(t.rows[0].items).toEqual([{ role: 'Mid-Level React Developer', company: 'Ureka Systems', months: 'All year', current: true }])
-  expect(t.rows[1].items.map((i) => [i.company, i.months])).toEqual([['Mango Software Solution', 'Jan to Apr'], ['Ureka Systems', 'Apr to Dec']])
-  expect(t.rows[2].items[0].months).toBe('All year')
-  expect(t.rows[3].items.map((i) => i.months)).toEqual(['May to Jul', 'Aug to Dec'])
-  expect(t.since).toBe(2023)
+it('works out how long each job lasted', () => {
+  expect(duration('Apr 2025 to present', now)).toBe('1 year 9 months')
+  expect(duration('Aug 2023 to Apr 2025', now)).toBe('1 year 9 months')
+  expect(duration('May 2023 to Jul 2023', now)).toBe('3 months')
+  expect(duration('', now)).toBe('')
 })
 
 it('counts each month once even when jobs overlap', () => {
-  expect(buildTimeline(jobs, now).span).toBe('3 years 8 months')
-  expect(buildTimeline([{ role: 'a', company: 'x', dates: 'Jan 2024 to Dec 2024' }, { role: 'b', company: 'y', dates: 'Jun 2024 to Dec 2024' }], now).span).toBe('1 year')
+  expect(totalSpan(jobs, now)).toBe('3 years 8 months')
+  expect(totalSpan([{ role: 'a', company: 'x', dates: 'Jan 2024 to Dec 2024' }, { role: 'b', company: 'y', dates: 'Jun 2024 to Dec 2024' }], now)).toBe('1 year')
+  expect(totalSpan([{ role: 'a', company: 'x', dates: '' }], now)).toBe('')
 })
 
-it('copes with no readable dates', () => {
-  expect(buildTimeline([{ role: 'a', company: 'x', dates: '' }], now)).toEqual({ rows: [], span: '', since: null })
+it('gives the start year and whether the job is current', () => {
+  expect(startYear('Aug 2023 to Apr 2025', now)).toBe(2023)
+  expect(isCurrent('Apr 2025 to present', now)).toBe(true)
+  expect(isCurrent('Aug 2023 to Apr 2025', now)).toBe(false)
 })
