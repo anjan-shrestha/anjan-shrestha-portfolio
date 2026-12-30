@@ -7,7 +7,7 @@ export type Command = { id: string; label: string; group: string; keywords?: str
 const open = (url: string) => window.open(url, '_blank', 'noopener')
 const roasts = [
   'This site ships a 3D head to say "hire me". A PDF was right there.',
-  'Three themes, and you will still pick dark.',
+  'Two themes, and you will still pick dark.',
   'A command palette on a one-page site. Scrolling was too easy.',
 ]
 let roast = 0

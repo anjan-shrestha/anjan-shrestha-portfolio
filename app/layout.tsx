@@ -11,7 +11,7 @@ export const metadata: Metadata = baseMetadata
 export const viewport = viewportSettings
 
 // Applies the saved theme and motion setting before the first paint, so there is no flash.
-const prepaint = `(function(){var p={},d=document.documentElement;try{p=JSON.parse(localStorage.getItem('prefs')||'{}')||{}}catch(e){}if(/^(dark|light|ultra)$/.test(p.theme))d.dataset.theme=p.theme;var s=matchMedia('(prefers-reduced-motion: reduce)').matches;d.dataset.motion=p.motion==='reduce'||(p.motion!=='full'&&s)?'reduce':'full'})()`
+const prepaint = `(function(){var p={},d=document.documentElement;try{p=JSON.parse(localStorage.getItem('prefs')||'{}')||{}}catch(e){}if(p.theme==='ultra')p.theme='dark';if(/^(dark|light)$/.test(p.theme))d.dataset.theme=p.theme;var s=matchMedia('(prefers-reduced-motion: reduce)').matches;d.dataset.motion=p.motion==='reduce'||(p.motion!=='full'&&s)?'reduce':'full'})()`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

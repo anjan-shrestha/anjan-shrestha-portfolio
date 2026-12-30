@@ -11,7 +11,7 @@ export function Colors({ site, theme, setTheme, change }: { site: Site; theme: T
   return (
     <fieldset>
       <legend className="mb-3 text-[1.08rem] font-semibold text-ink">Colors</legend>
-      <p id="presets" className="text-ink">Accent for all three themes</p>
+      <p id="presets" className="text-ink">Accent for both themes</p>
       <div className="mt-2 mb-6 flex flex-wrap gap-2" role="group" aria-labelledby="presets">
         {presets.map((x) => <button key={x.name} type="button" className="btn !min-h-10 !px-3" aria-pressed={themeNames.every((t) => site.design.colors[t].accent === x.colors[t].accent)} onClick={() => change(['design', 'colors'], applyPreset(site.design.colors, x))}><span className="size-4 rounded-full" style={{ background: x.colors.dark.fill }} />{x.name}</button>)}
       </div>

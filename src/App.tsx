@@ -84,7 +84,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (theme !== 'ultra' || reduced) return
+    if (theme !== 'dark' || reduced) return
     const move = (e: PointerEvent) => {
       document.documentElement.style.setProperty('--px', `${e.clientX}px`)
       document.documentElement.style.setProperty('--py', `${e.clientY}px`)

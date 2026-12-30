@@ -82,10 +82,10 @@
 .glass { background: var(--card); border: 1px solid var(--line); }
 [data-glass='on'] .glass { background: var(--glass); backdrop-filter: blur(16px) saturate(1.3); }
 
-/* Ultra: a denser dot field lit around the pointer. */
+/* Dark: a denser dot field lit around the pointer. */
 .ultra-field { display: none; }
 @media (min-width: 900px) and (hover: hover) {
-  [data-theme='ultra'][data-motion='full'] .ultra-field { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  [data-theme='dark'][data-motion='full'] .ultra-field { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background: radial-gradient(var(--edge) 1.1px, transparent 1.5px) 0 0 / 12px 12px;
     mask: radial-gradient(340px circle at var(--px, 70%) var(--py, 30%), rgb(0 0 0 / 0.75), transparent); }
 }
@@ -161,7 +161,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 [data-motion='full'] .grad-text { animation: sheen calc(7s / var(--speed)) linear infinite; }
 @keyframes sheen { to { background-position: 200% 0; } }
 .grad-letter { color: color-mix(in srgb, var(--edge), var(--accent) calc(var(--t) * 1%)); }
-[data-theme='dark'] .grad-letter, [data-theme='ultra'] .grad-letter { text-shadow: 0 0 38px color-mix(in srgb, var(--edge) 55%, transparent); }
+[data-theme='dark'] .grad-letter { text-shadow: 0 0 38px color-mix(in srgb, var(--edge) 55%, transparent); }
 .caret { display: inline-block; width: 3px; height: 1.05em; margin-left: 4px; vertical-align: -0.14em; border-radius: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent), 0 0 24px var(--accent); }
 [data-motion='full'] .caret { animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }

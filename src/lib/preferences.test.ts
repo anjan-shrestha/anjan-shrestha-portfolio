@@ -20,8 +20,13 @@ it('follows the system for motion unless overridden', () => {
   expect(isReduced('reduce', false)).toBe(true)
 })
 it('saves a change and applies the theme', () => {
-  setPrefs({ theme: 'ultra' })
-  expect(getPrefs().theme).toBe('ultra')
-  expect(document.documentElement.dataset.theme).toBe('ultra')
-  expect(JSON.parse(localStorage.getItem('prefs')!).theme).toBe('ultra')
+  setPrefs({ theme: 'light' })
+  expect(getPrefs().theme).toBe('light')
+  expect(document.documentElement.dataset.theme).toBe('light')
+  expect(JSON.parse(localStorage.getItem('prefs')!).theme).toBe('light')
+})
+
+it('treats a saved Ultra theme as the dark theme', () => {
+  expect(parsePrefs('{"theme":"ultra"}').theme).toBe('dark')
+  expect(parsePrefs('{"theme":"light"}').theme).toBe('light')
 })

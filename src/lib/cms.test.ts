@@ -33,7 +33,7 @@ it('turns pasted files into upload paths once', () => {
 it('keeps button text readable and writes theme colors', () => {
   expect(onColor('#84cc16')).toBe('#0e100f'); expect(onColor('#1d3a8a')).toBe('#ffffff')
   expect(contrast('#000000', '#ffffff')).toBeCloseTo(21)
-  expect(designCss(site.design, site.effects)).toContain("[data-theme='ultra']{--page:#000000")
+  expect(designCss(site.design, site.effects)).toContain("[data-theme='dark']{--page:#000000")
 })
 it('commits everything at once, and refuses when the live file moved', async () => {
   const calls: [string, string, { force?: boolean }?][] = []
@@ -61,4 +61,12 @@ it('opens drafts and backups made before newer settings existed', () => {
 })
 it('flags a demo linked to a project that does not exist', () => {
   expect(validate(set(site, ['lab', 0, 'project'], 'Nope')).join()).toContain('no featured project')
+})
+
+it('turns an old three-theme draft into two themes, keeping the Ultra colors as dark', () => {
+  const ultra = { ...site.design.colors.dark, page: '#010101' }
+  const old = { ...site, design: { ...site.design, colors: { ...site.design.colors, dark: { ...site.design.colors.dark, page: '#222222' }, ultra } } }
+  const next = withDefaults(old as unknown as Site, site)
+  expect(Object.keys(next.design.colors).sort()).toEqual(['dark', 'light'])
+  expect(next.design.colors.dark.page).toBe('#010101')
 })

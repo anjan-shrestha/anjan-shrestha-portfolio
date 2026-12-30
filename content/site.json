@@ -679,14 +679,14 @@
     "defaultTheme": "dark",
     "colors": {
       "dark": {
-        "page": "#07070d",
-        "card": "#0f0f1b",
-        "line": "#252540",
-        "ink": "#f2f3ff",
-        "body": "#a3a7c4",
-        "accent": "#22d3ee",
-        "edge": "#8b5cf6",
-        "fill": "#7c5cff"
+        "page": "#000000",
+        "card": "#08081a",
+        "line": "#2d2d5c",
+        "ink": "#ffffff",
+        "body": "#c6c9e6",
+        "accent": "#67e8f9",
+        "edge": "#a78bfa",
+        "fill": "#8b6dff"
       },
       "light": {
         "page": "#f6f6fc",
@@ -697,16 +697,6 @@
         "accent": "#0e7490",
         "edge": "#7c3aed",
         "fill": "#6d4cff"
-      },
-      "ultra": {
-        "page": "#000000",
-        "card": "#08081a",
-        "line": "#2d2d5c",
-        "ink": "#ffffff",
-        "body": "#c6c9e6",
-        "accent": "#67e8f9",
-        "edge": "#a78bfa",
-        "fill": "#8b6dff"
       }
     },
     "fonts": {

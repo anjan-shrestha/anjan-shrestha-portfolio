@@ -1,16 +1,17 @@
 import { design, isPreview } from '../content'
 import { createStore } from './store'
 
-export type Theme = 'dark' | 'light' | 'ultra'
+export type Theme = 'dark' | 'light'
 export type View = 'creative' | 'recruiter'
 export type Prefs = { theme: Theme; view: View; motion: 'system' | 'reduce' | 'full'; sound: boolean }
 
-export const themes: Theme[] = ['dark', 'light', 'ultra']
+export const themes: Theme[] = ['dark', 'light']
 const defaults: Prefs = { theme: design.defaultTheme, view: 'creative', motion: 'system', sound: false }
 
 export function parsePrefs(raw: string | null, search = ''): Prefs {
   let saved: Partial<Prefs> = {}
   try { saved = (raw && JSON.parse(raw)) || {} } catch { /* ignore damaged storage */ }
+  if ((saved.theme as string) === 'ultra') saved.theme = 'dark' // the old Ultra theme is now the dark theme
   const url = new URLSearchParams(search).get('view')
   const view = url ?? saved.view
   return {

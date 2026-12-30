@@ -78,7 +78,7 @@ export const sections: Section[] = [
       ] },
     ] },
   ] },
-  { id: 'design', label: 'Design', intro: 'Fonts, colors and corners. Visitors can still switch between the three themes.', fields: [
+  { id: 'design', label: 'Design', intro: 'Fonts, colors and corners. Visitors can still switch between the two themes.', fields: [
     { key: 'design', label: 'Fonts and shape', kind: 'group', fields: [
       { key: 'fonts', label: '', kind: 'group', fields: [
         { key: 'heading', label: 'Heading font', kind: 'select', options: opts(sans) }, { key: 'body', label: 'Text font', kind: 'select', options: opts(sans) }, { key: 'mono', label: 'Code font', kind: 'select', options: opts(mono) },

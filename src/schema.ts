@@ -1,4 +1,4 @@
-export type ThemeName = 'dark' | 'light' | 'ultra'
+export type ThemeName = 'dark' | 'light'
 export type Palette = { page: string; card: string; line: string; ink: string; body: string; accent: string; edge: string; fill: string }
 export type FlowStep = { title: string; detail: string }
 export type Project = {
@@ -42,7 +42,7 @@ export type Site = {
   effects: Effects
 }
 
-export const themeNames: ThemeName[] = ['dark', 'light', 'ultra']
+export const themeNames: ThemeName[] = ['dark', 'light']
 export const sans = ['Geist', 'Bricolage Grotesque', 'Instrument Sans', 'Manrope', 'Onest', 'Sora', 'Space Grotesk', 'Unbounded']
 export const mono = ['Geist Mono', 'JetBrains Mono']
 /** The main pages of the site. Each one has its own address, e.g. /projects. */
@@ -55,9 +55,15 @@ export const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(
 export const safeUrl = (u: string) => /^(https?:\/\/|mailto:|tel:|#|\/(?!\/))/i.test(u.trim())
 export const isUpload = (u: string) => /^data:(image\/(webp|png|jpeg)|application\/pdf);base64,/.test(u)
 
+/** Older drafts and backups had a third, Ultra theme. Its colors are now the dark theme. */
+const legacyDesign = (d: Site['design']): Site['design'] => {
+  const { ultra, ...colors } = d.colors as Site['design']['colors'] & { ultra?: Palette }
+  return { ...d, colors: ultra ? { ...colors, dark: ultra } : colors }
+}
+
 /** Fills in settings added after a draft or backup was made. */
 export const withDefaults = (s: Site, base: Site): Site => ({
-  ...base, ...s, profile: { ...base.profile, ...s.profile }, effects: { ...base.effects, ...s.effects }, hero: { ...base.hero, ...s.hero }, seo: { ...base.seo, ...s.seo }, projects: (s.projects ?? base.projects).map((p) => ({ ...p, features: p.features ?? [] })), headings: { ...base.headings, ...s.headings }, story: { ...base.story, ...s.story }, contact: { ...base.contact, ...s.contact },
+  ...base, ...s, design: legacyDesign(s.design ?? base.design), profile: { ...base.profile, ...s.profile }, effects: { ...base.effects, ...s.effects }, hero: { ...base.hero, ...s.hero }, seo: { ...base.seo, ...s.seo }, projects: (s.projects ?? base.projects).map((p) => ({ ...p, features: p.features ?? [] })), headings: { ...base.headings, ...s.headings }, story: { ...base.story, ...s.story }, contact: { ...base.contact, ...s.contact },
 })
 const zoneOk = (z: string) => { try { new Intl.DateTimeFormat('en', { timeZone: z }); return !!z } catch { return false } }
 

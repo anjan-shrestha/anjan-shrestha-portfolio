@@ -115,7 +115,7 @@ function Avatar({ reduced, tracking, onLoad }: { reduced: boolean; tracking: boo
 function Lights() {
   const { theme } = usePrefs()
   const invalidate = useThree((s) => s.invalidate)
-  const rim = useMemo(() => ({ dark: 3.2, light: 1.8, ultra: 5.5 })[theme], [theme])
+  const rim = useMemo(() => ({ dark: 5.5, light: 1.8 })[theme], [theme])
   useEffect(() => invalidate(), [theme, invalidate])
   return (
     <>

@@ -205,7 +205,7 @@ function showSection(frame: HTMLIFrameElement | null, tab: string) {
   if (id) frame?.contentDocument?.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
   else frame?.contentWindow?.scrollTo({ top: 0, behavior: 'instant' })
 }
-const validateShape = (d: Site) => { try { return !!d.design.colors.ultra && !!d.effects && !!d.chat && !!d.story && Array.isArray(d.pages) && Array.isArray(d.projects) } catch { return false } }
+const validateShape = (d: Site) => { try { return !!d.design.colors.dark && !!d.effects && !!d.chat && !!d.story && Array.isArray(d.pages) && Array.isArray(d.projects) } catch { return false } }
 
 function Publishing({ local, conn, busy, problems, repo, connect, disconnect, data, setRepo, restore }: { restore: (f: File | undefined) => Promise<void>; local: boolean; conn: Connection | null; busy: boolean; problems: string[]; repo: string; connect: (c: Connection) => Promise<void>; disconnect: () => void; data: Site; setRepo: (v: string) => void }) {
   const field = 'mt-1.5 block w-full rounded-lg border border-line bg-page px-3 py-2.5 text-ink'
