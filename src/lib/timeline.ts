@@ -58,3 +58,24 @@ export function yearRows(jobs: Job[], now: Date): { year: number; entries: YearE
   }
   return rows
 }
+
+export type Group<T extends Job> = { company: string; items: T[]; dates: string }
+const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const at = (p: { y: number; m: number }) => `${SHORT[p.m - 1]} ${p.y}`
+
+/** Puts jobs at the same company into one group, spanning from the first start to the last end. */
+export function groupByCompany<T extends Job>(jobs: T[], now: Date): Group<T>[] {
+  const out: Group<T>[] = []
+  for (const j of jobs) {
+    const g = out.find((x) => x.company.trim().toLowerCase() === j.company.trim().toLowerCase())
+    if (g) g.items.push(j); else out.push({ company: j.company, items: [j], dates: '' })
+  }
+  for (const g of out) {
+    const rs = g.items.map((j) => parseDates(j.dates, now)).filter((r): r is Range => !!r)
+    if (g.items.length === 1 || !rs.length) { g.dates = g.items[0].dates; continue }
+    const start = rs.reduce((a, r) => (idx(r.start) < idx(a) ? r.start : a), rs[0].start)
+    const end = rs.reduce((a, r) => (idx(r.end) > idx(a) ? r.end : a), rs[0].end)
+    g.dates = `${at(start)} to ${rs.some((r) => r.current) ? 'present' : at(end)}`
+  }
+  return out
+}

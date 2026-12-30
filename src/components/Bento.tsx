@@ -3,7 +3,7 @@ import bundle from '../bundle.json'
 import { PulseCard } from './PulseCard'
 import { Logo } from './Logo'
 import { Reveal } from './Reveal'
-import { duration, isCurrent, yearRows } from '../lib/timeline'
+import { duration, groupByCompany, isCurrent, yearRows } from '../lib/timeline'
 import { SpotlightCard } from './SpotlightCard'
 
 function BundleCard() {
@@ -26,10 +26,11 @@ function BundleCard() {
 
 const yearsOf = (dates: string) => [...dates.matchAll(/\b(?:19|20)\d{2}\b/g)].map((m) => Number(m[0]))
 
-/** One row per calendar year. A job's full details sit in its most recent year; earlier years show a short line. */
+/** One row per calendar year. A company's full details sit in its most recent year; earlier years show a short line. */
 function Jobs() {
   const now = new Date()
-  const rows = yearRows(experience, now)
+  const groups = groupByCompany(experience, now)
+  const rows = yearRows(groups.map((g) => ({ role: '', company: g.company, dates: g.dates })), now)
   return (
     <ol suppressHydrationWarning>
       {rows.map((row, ri) => (
@@ -38,30 +39,37 @@ function Jobs() {
           <ul className="mt-5 grid gap-10 md:mt-0">
             {row.entries.length === 0 && <li className="text-[0.95rem]">No role recorded</li>}
             {row.entries.map((en) => {
-              const e = experience[en.job]
+              const g = groups[en.job]
+              const first = g.items[0]
+              const many = g.items.length > 1
               if (!en.last) return (
-                <li key={e.role + e.company} className="flex flex-wrap items-baseline justify-between gap-x-6 rounded-xl border border-line px-5 py-3">
-                  <p><span className="font-semibold text-ink">{e.company}</span>, {e.role}</p>
+                <li key={g.company} className="flex flex-wrap items-baseline justify-between gap-x-6 rounded-xl border border-line px-5 py-3">
+                  <p><span className="font-semibold text-ink">{g.company}</span>, {g.items.map((i) => i.role).join(' and ')}</p>
                   <p className="font-mono text-[0.84rem]">{en.months}{en.started ? ' · started' : ' · continued'}</p>
                 </li>
               )
-              const len = duration(e.dates, now)
+              const len = duration(g.dates, now)
               return (
-                <li key={e.role + e.company} className="lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10">
+                <li key={g.company} className="lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10">
                   <div>
-                    <h3 className="text-[1.4rem] leading-tight font-semibold tracking-tight">{e.company}</h3>
-                    <p className="mt-1 text-ink">{e.role}</p>
-                    {e.location && <p className="text-[0.95rem]">{e.location}</p>}
-                    <p className="mt-1 font-mono text-[0.84rem]">{e.dates}</p>
+                    <h3 className="text-[1.4rem] leading-tight font-semibold tracking-tight">{g.company}</h3>
+                    {!many && <p className="mt-1 text-ink">{first.role}</p>}
+                    {first.location && <p className="text-[0.95rem]">{first.location}</p>}
+                    <p className="mt-1 font-mono text-[0.84rem]">{g.dates}</p>
                     <p className="mt-2 flex flex-wrap gap-2 text-[0.8rem]">
                       {len && <span className="rounded-full border border-line px-2.5 py-0.5 font-mono">{len}</span>}
-                      {isCurrent(e.dates, now) && <span className="rounded-full bg-badge px-2.5 py-0.5 font-mono text-on-badge">Now</span>}
+                      {isCurrent(g.dates, now) && <span className="rounded-full bg-badge px-2.5 py-0.5 font-mono text-on-badge">Now</span>}
                     </p>
                   </div>
-                  <div className="mt-5 lg:mt-0">
-                    {e.summary && <p className="text-[1.08rem] text-ink">{e.summary}</p>}
-                    <ul className={`grid list-disc gap-2 pl-5 marker:text-edge ${e.summary ? 'mt-4' : ''}`}>{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
-                    {!!e.tech?.length && <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies used">{e.tech.map((t) => <li key={t} className="skill !w-auto !px-3 !py-1.5"><Logo name={t} size={18} generic /><span>{t}</span></li>)}</ul>}
+                  <div className="mt-5 grid gap-9 lg:mt-0">
+                    {g.items.map((e) => (
+                      <div key={e.role}>
+                        {many && <h4 className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 text-[1.1rem] font-semibold tracking-tight text-ink">{e.role}<span className="font-mono text-[0.84rem] font-normal text-body">{e.dates}</span></h4>}
+                        {e.summary && <p className="text-[1.08rem] text-ink">{e.summary}</p>}
+                        <ul className={`grid list-disc gap-2 pl-5 marker:text-edge ${e.summary ? 'mt-4' : ''}`}>{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
+                        {!!e.tech?.length && <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies used">{e.tech.map((t) => <li key={t} className="skill !w-auto !px-3 !py-1.5"><Logo name={t} size={18} generic /><span>{t}</span></li>)}</ul>}
+                      </div>
+                    ))}
                   </div>
                 </li>
               )

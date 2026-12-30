@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { duration, isCurrent, parseDates, startYear, totalSpan, yearRows } from './timeline'
+import { duration, isCurrent, parseDates, startYear, totalSpan, yearRows, groupByCompany } from './timeline'
 
 const now = new Date(2026, 11, 30)
 const jobs = [
@@ -42,4 +42,10 @@ it('lists every year from now back to the first job, with full details in the la
   expect(rows[2].entries).toEqual([{ job: 1, months: 'All year', started: false, last: false }])
   expect(rows[3].entries.map((e) => [e.job, e.months])).toEqual([[1, 'Aug to Dec'], [2, 'May to Jul']])
   expect(yearRows([{ role: 'a', company: 'x', dates: '' }], now)).toEqual([])
+})
+
+it('merges roles at the same company into one span', () => {
+  const g = groupByCompany(jobs, now)
+  expect(g.map((x) => [x.company, x.items.length, x.dates])).toEqual([['Ureka Systems', 1, 'Apr 2025 to present'], ['Mango Software Solution', 2, 'May 2023 to Apr 2025']])
+  expect(duration(g[1].dates, now)).toBe('2 years')
 })
