@@ -23,7 +23,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
           <span className="block">Behind the forms.</span>
           <span className="block text-accent">Built for banks.</span>
         </h1>
-        <div className="mx-auto w-full max-w-sm rounded-3xl border border-line bg-card p-6 shadow-[0_30px_60px_-30px_rgb(11_99_206/0.5)]" aria-hidden>
+        <div className="mx-auto w-full max-w-sm rounded-3xl border border-line bg-card p-6 shadow-[0_30px_60px_-30px_rgb(91_61_245/0.45)]" aria-hidden>
           <div className="flex items-center gap-3">
             <img src="/images/avatar-cartoon.png" alt="" className="size-11 rounded-full bg-raise object-cover object-top" />
             <div><p className="text-[0.95rem] font-semibold text-ink">{site.name}</p><p className="text-[0.8rem]">Account application</p></div>
