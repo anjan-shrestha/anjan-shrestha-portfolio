@@ -97,6 +97,16 @@ export function useTouch() {
   return touch
 }
 
+/** Yeseva One and Figtree, used by Last One Standing and Pagoda. Fetched once, the first time either game opens. */
+export function useGameFonts() {
+  useEffect(() => {
+    if (document.getElementById('game-fonts')) return
+    const l = document.createElement('link'); l.id = 'game-fonts'; l.rel = 'stylesheet'
+    l.href = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Yeseva+One&display=swap'
+    document.head.appendChild(l)
+  }, [])
+}
+
 export type Pad = { x: number; y: number; fire: boolean; special: boolean }
 export const newPad = (): Pad => ({ x: 0, y: 0, fire: false, special: false })
 /** Reads the one-press special button and clears it, so one press does one thing. */

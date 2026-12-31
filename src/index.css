@@ -82,12 +82,21 @@
 .glass { background: var(--card); border: 1px solid var(--line); }
 [data-glass='on'] .glass { background: var(--glass); backdrop-filter: blur(16px) saturate(1.3); }
 
-/* Dark: a denser dot field lit around the pointer. */
+/* A field that follows the mouse in both themes: a soft glow with a lit dot grid. It trails the pointer smoothly,
+   brightens while the mouse moves and settles a moment after it stops. */
+@property --px { syntax: '<length>'; inherits: true; initial-value: 70vw; }
+@property --py { syntax: '<length>'; inherits: true; initial-value: 30vh; }
+html[data-motion='full'] { transition: --px 0.45s cubic-bezier(0.2, 0.8, 0.3, 1), --py 0.45s cubic-bezier(0.2, 0.8, 0.3, 1); }
 .ultra-field { display: none; }
 @media (min-width: 900px) and (hover: hover) {
-  [data-theme='dark'][data-motion='full'] .ultra-field { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(var(--edge) 1.1px, transparent 1.5px) 0 0 / 12px 12px;
-    mask: radial-gradient(340px circle at var(--px, 70%) var(--py, 30%), rgb(0 0 0 / 0.75), transparent); }
+  [data-motion='full'] .ultra-field { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.45; transition: opacity 0.8s ease; }
+  [data-motion='full'][data-hover='on'] .ultra-field { opacity: 1; transition-duration: 0.25s; }
+  [data-theme='dark'][data-motion='full'] .ultra-field {
+    background: radial-gradient(300px circle at var(--px) var(--py), color-mix(in srgb, var(--edge) 15%, transparent), transparent 70%), radial-gradient(var(--edge) 1.1px, transparent 1.5px) 0 0 / 12px 12px;
+    mask: radial-gradient(360px circle at var(--px) var(--py), rgb(0 0 0 / 0.8), transparent); }
+  [data-theme='light'][data-motion='full'] .ultra-field {
+    background: radial-gradient(320px circle at var(--px) var(--py), color-mix(in srgb, var(--edge) 12%, transparent), transparent 70%), radial-gradient(color-mix(in srgb, var(--edge) 60%, transparent) 1.1px, transparent 1.5px) 0 0 / 14px 14px;
+    mask: radial-gradient(380px circle at var(--px) var(--py), rgb(0 0 0 / 0.7), transparent); }
 }
 
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
@@ -157,6 +166,19 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
     radial-gradient(40rem 28rem at -5% 30%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
     radial-gradient(44rem 30rem at 60% 105%, color-mix(in srgb, var(--fill) 18%, transparent), transparent 70%); }
 [data-theme='light'] .aurora { opacity: 0.55; }
+/* Slow ambient drift in both themes, and a small shift against the pointer for depth. Only transforms move, so it stays cheap. */
+.aurora::before, .aurora::after { content: ''; position: absolute; inset: -25%; opacity: 0; }
+[data-motion='full'] .aurora { inset: -3vmax; overflow: hidden; translate: calc((var(--px) - 50vw) * -0.014) calc((var(--py) - 50vh) * -0.014); }
+[data-motion='full'] .aurora::before, [data-motion='full'] .aurora::after { opacity: 1; will-change: transform; }
+[data-motion='full'] .aurora::before { animation: drift-a calc(44s / var(--speed)) ease-in-out infinite alternate;
+  background: radial-gradient(34rem 26rem at 22% 28%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%), radial-gradient(30rem 24rem at 78% 72%, color-mix(in srgb, var(--edge) 22%, transparent), transparent 70%); }
+[data-motion='full'] .aurora::after { animation: drift-b calc(60s / var(--speed)) ease-in-out infinite alternate;
+  background: radial-gradient(28rem 22rem at 72% 22%, color-mix(in srgb, var(--fill) 18%, transparent), transparent 70%), radial-gradient(36rem 26rem at 30% 82%, color-mix(in srgb, var(--edge) 15%, transparent), transparent 70%); }
+@keyframes drift-a { from { transform: translate3d(-4%, -3%, 0) rotate(0deg) scale(1); } to { transform: translate3d(5%, 4%, 0) rotate(8deg) scale(1.12); } }
+@keyframes drift-b { from { transform: translate3d(4%, 3%, 0) rotate(0deg) scale(1.1); } to { transform: translate3d(-5%, -4%, 0) rotate(-10deg) scale(1); } }
+/* The dot grid breathes a little. */
+[data-motion='full'] body::before { animation: dots-breathe calc(9s / var(--speed)) ease-in-out infinite; }
+@keyframes dots-breathe { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
 .grad-text { background: linear-gradient(100deg, var(--edge), var(--accent) 55%, var(--edge)) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
 [data-motion='full'] .grad-text { animation: sheen calc(7s / var(--speed)) linear infinite; }
 @keyframes sheen { to { background-position: 200% 0; } }
@@ -191,3 +213,79 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 .typing i:nth-child(2) { animation-delay: 0.15s; } .typing i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes bounce { 40% { transform: translateY(-5px); opacity: 1; } }
 
+/* Navbar name: hovering or focusing it shows your photo in a small card just below. It floats, so nothing in the bar moves. */
+.nav-face { position: relative; display: block; flex: none; width: 2.25rem; height: 2.25rem; }
+.nav-peek { position: absolute; left: 0; top: calc(100% + 22px); z-index: 50; width: 7rem; height: 7rem; overflow: hidden; border-radius: 1.25rem; border: 1px solid var(--line); background: var(--raise);
+  box-shadow: 0 14px 40px -12px rgb(0 0 0 / 0.5), 0 0 0 3px color-mix(in srgb, var(--edge) 18%, transparent); opacity: 0; transform-origin: 20% 0; transform: translateY(-6px) scale(0.92); visibility: hidden; pointer-events: none; }
+.nav-peek img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.nav-face:hover .nav-peek, .nav-name:focus-visible .nav-peek { opacity: 1; transform: none; visibility: visible; }
+[data-motion='full'] .nav-peek { transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.3, 1), visibility 0s linear 0.25s; }
+[data-motion='full'] .nav-face:hover .nav-peek, [data-motion='full'] .nav-name:focus-visible .nav-peek { transition-delay: 0s; }
+.nav-dot { transition: none; }
+[data-motion='full'] .nav-dot { transition: box-shadow 0.3s ease, border-color 0.3s ease; }
+.nav-face:hover .nav-dot, .nav-name:focus-visible .nav-dot { border-color: var(--edge); box-shadow: 0 0 0 3px color-mix(in srgb, var(--edge) 22%, transparent); }
+
+/* While a game is open, the page's own background effects rest, so the game runs smoothly. */
+html[data-playing] .aurora, html[data-playing] .aurora::before, html[data-playing] .aurora::after, html[data-playing] body::before { animation: none !important; }
+html[data-playing] .ultra-field { display: none !important; }
+
+/* Experience timeline: a line down the left that draws itself while scrolling. Each year's dot lights up as the line reaches it. */
+.tl-rail, .tl-fill { position: absolute; left: 0.75rem; top: 3.45rem; bottom: 2.5rem; width: 2px; margin-left: -1px; border-radius: 2px; pointer-events: none; }
+.tl-rail { background: var(--line); }
+.tl-fill { background: linear-gradient(var(--accent), var(--edge)); transform-origin: top; box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent); }
+.tl-dot { position: absolute; z-index: 1; left: -1.75rem; top: 1.2rem; width: 20px; height: 20px; margin: -10px 0 0 -10px; display: grid; place-items: center; border-radius: 50%; background: var(--page); border: 2px solid var(--line); transition: border-color 0.45s, box-shadow 0.45s; }
+.tl-dot-core { width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: background 0.45s; }
+.tl-dot[data-on] { border-color: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent); }
+.tl-dot[data-on] .tl-dot-core { background: var(--accent); }
+[data-motion='full'] .tl-dot[data-now][data-on]::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--accent); animation: presence calc(2.4s / var(--speed)) ease-out infinite; }
+[data-motion='full'] .tl-num { transition: opacity 0.6s ease; }
+[data-motion='full'] .tl-num:not([data-on]) { opacity: 0.3; }
+/* The dot is placed from its year: the row's left padding minus the line's offset, and half the year's height down. */
+@media (min-width: 640px) { .tl-rail, .tl-fill { left: 1.25rem; } .tl-dot { left: -2.25rem; } }
+@media (min-width: 768px) { .tl-rail, .tl-fill { top: 3.95rem; } .tl-dot { top: 1.7rem; } }
+
+/* "Online" dot on a profile photo, as in a messaging app. */
+.presence { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: #22c55e; border: 2px solid var(--card); }
+.presence[data-away] { background: #f59e0b; }
+[data-motion='full'] .presence:not([data-away])::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #22c55e; animation: presence 2.4s ease-out infinite; }
+@keyframes presence { from { transform: scale(1); opacity: 0.8; } to { transform: scale(2.3); opacity: 0; } }
+
+/* Resume button: hovering it, or tabbing to it, opens a large preview of the resume that grows out of the button.
+   A small delay before closing lets the pointer move across into the preview, which scrolls through the pages. */
+.cv-wrap { position: relative; }
+.cv-peek { position: absolute; right: 0; top: calc(100% + 14px); z-index: 60; display: flex; flex-direction: column; width: min(760px, calc(100vw - 2rem)); overflow: hidden;
+  border-radius: 1.1rem; border: 1px solid var(--line); background: var(--card); box-shadow: 0 30px 80px -24px rgb(0 0 0 / 0.55), 0 0 0 4px color-mix(in srgb, var(--edge) 14%, transparent);
+  opacity: 0; visibility: hidden; pointer-events: none; transform-origin: calc(100% - 40px) 0; transform: translateY(-10px) scale(0.96); }
+.cv-peek::before { content: ''; position: absolute; left: 0; right: 0; top: -16px; height: 16px; }
+/* Pages keep their full height and the box scrolls, rather than squeezing pages to fit. */
+.cv-pages { max-height: calc(100dvh - 9.5rem); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 14px; background: var(--raise); }
+.cv-page { flex: none; overflow: hidden; border-radius: 6px; background: #fff; box-shadow: 0 6px 22px -10px rgb(0 0 0 / 0.45); }
+.cv-page img { display: block; width: 100%; height: auto; }
+@media (hover: hover) and (min-width: 700px) {
+  .cv-wrap:hover .cv-peek, .cv-wrap:focus-within .cv-peek { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+}
+@media (max-width: 699px) { .cv-peek { display: none; } }
+[data-motion='full'] .cv-peek { transition: opacity 0.22s ease 0.12s, transform 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) 0.12s, visibility 0s linear 0.52s; }
+[data-motion='full'] .cv-wrap:hover .cv-peek, [data-motion='full'] .cv-wrap:focus-within .cv-peek { transition: opacity 0.22s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.3, 1), visibility 0s; }
+[data-motion='full'] .cv-wrap:hover .cv-page, [data-motion='full'] .cv-wrap:focus-within .cv-page { animation: cv-page-in 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both; animation-delay: calc(0.06s + var(--i) * 0.09s); }
+@keyframes cv-page-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+/* Reveal: content slides and fades in as it enters the screen. A scroll-driven animation, so no JavaScript is involved
+   and nothing waits for scripts. The later a delay, the further into the screen it starts. */
+@supports (animation-timeline: view()) {
+  html[data-motion='full'][data-reveal='on'] [data-rv] {
+    animation: rv-up linear both; animation-timeline: view();
+    animation-range: entry calc(4% + var(--rv-delay, 0) * 40%) entry calc(70% + var(--rv-delay, 0) * 40%);
+  }
+  html[data-motion='full'][data-reveal='on'] [data-rv='left'] { animation-name: rv-left; }
+  html[data-motion='full'][data-reveal='on'] [data-rv='right'] { animation-name: rv-right; }
+  html[data-motion='full'][data-reveal='on'] [data-rv='grow'] { animation-name: rv-grow; }
+}
+@keyframes rv-up { from { opacity: 0; translate: 0 48px; } }
+@keyframes rv-left { from { opacity: 0; translate: -72px 0; } }
+@keyframes rv-right { from { opacity: 0; translate: 72px 0; } }
+@keyframes rv-grow { from { opacity: 0; translate: 0 24px; scale: 0.92; } }
+
+/* A short pop for confirmations, such as a sent message. */
+[data-motion='full'] .pop-in { animation: pop-in 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes pop-in { from { opacity: 0; scale: 0.96; } }

@@ -1,4 +1,4 @@
-export type GameId = 'logic' | 'rush' | 'memory' | 'dash' | 'strike' | 'code' | 'canyon' | 'arena'
+export type GameId = 'logic' | 'rush' | 'memory' | 'dash' | 'strike' | 'code' | 'canyon' | 'arena' | 'run' | 'royale' | 'pagoda'
 export type Score = { name: string; score: number; at: number }
 const MAX = 10
 const key = (g: GameId) => `scores:${g}`

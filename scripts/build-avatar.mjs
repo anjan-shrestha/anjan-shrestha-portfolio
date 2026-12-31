@@ -228,7 +228,8 @@ head.add(morph(
   patch((t) => my + 0.055 * t * t + 0.004 + 0.002 * bow(t), (t) => my + 0.055 * t * t - 0.004 - 0.004 * bow(t), 0.2, 0.022),
   patch((t) => my + 0.03 + 0.05 * t * t, (t) => my + 0.08 - 0.17 * bow(t), 0.245, 0.022), dark, 'Mouth'))
 head.add(morph(
-  patch((t) => my + 0.055 * t * t, (t) => my + 0.055 * t * t - 0.001, 0.12, -0.02),
+  // Closed: a point with no size, in front of the dark mouth, so the teeth grow out of the lips instead of popping in from behind.
+  patch((t) => my + 0.055 * t * t, (t) => my + 0.055 * t * t - 0.0004, 0.0005, 0.03),
   patch((t) => my + 0.02 + 0.045 * t * t, (t) => my + 0.055 - 0.085 * bow(t), 0.205, 0.032), M.white, 'Teeth'))
 
 if (c.beard) {

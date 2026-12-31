@@ -1,16 +1,15 @@
+import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { headings, moreWork, projects, type Project } from '../content'
 import { play } from '../lib/sound'
-import { breakdown } from '../lib/actions'
 import { imagesFor } from '../lib/projectImages'
-import { BreakdownDrawer } from './BreakdownDrawer'
 import { Icon } from './Icon'
 import { Logo } from './Logo'
 import { Preview } from './Preview'
-import { ProjectModal } from './ProjectModal'
 import { Reveal } from './Reveal'
 import { SpotlightCard } from './SpotlightCard'
+import { MotionPrefs } from './MotionPrefs'
 
 // Known categories come first, in this order. Any other category follows.
 const order = ['Web Applications', 'Enterprise Applications', 'Banking Systems', 'AI Projects', 'Personal Projects']
@@ -22,11 +21,11 @@ export function spans(count: number) {
 }
 const col = { 2: 'lg:col-span-2', 3: 'lg:col-span-3', 4: 'lg:col-span-4', 6: 'lg:col-span-6' } as Record<number, string>
 
-function Card({ project: p, span, onOpen }: { project: Project; span: number; onOpen: () => void }) {
+function Card({ project: p, span }: { project: Project; span: number }) {
   const thumb = imagesFor(p.id, p.image)[0]?.src
   return (
     <SpotlightCard className={`glow-border group flex h-full flex-col overflow-hidden ${span >= 4 ? 'lg:min-h-[420px]' : ''}`}>
-      <button type="button" className="flex h-full flex-1 flex-col text-left" aria-label={`Open ${p.name}`} onClick={onOpen}>
+      <Link href={`/projects/${p.id}`} className="flex h-full flex-1 flex-col text-left" aria-label={`Open ${p.name}`} onClick={() => play('open')}>
         <div className={`min-h-0 ${span >= 4 ? 'flex-1' : ''}`}><Preview project={p} image={thumb} size={span >= 4 ? 'fill' : 'card'} /></div>
         <div className="p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3"><p className="eyebrow">{p.category}</p><span className="icon-btn !size-8 text-accent transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden><Icon name="arrow" size={17} /></span></div>
@@ -37,16 +36,13 @@ function Card({ project: p, span, onOpen }: { project: Project; span: number; on
             {p.stack.length > 4 && <li className="pill">+{p.stack.length - 4}</li>}
           </ul>
         </div>
-      </button>
+      </Link>
     </SpotlightCard>
   )
 }
 
-export function Projects() {
+function ProjectsInner() {
   const [filter, setFilter] = useState('All')
-  const [selected, setSelected] = useState<Project | null>(null)
-  const openName = breakdown.use()
-  const open = projects.find((p) => p.name === openName) ?? null
   const categories = useMemo(() => {
     const present = [...new Set(projects.map((p) => p.category).filter(Boolean))]
     return ['All', ...present.sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99))]
@@ -67,7 +63,7 @@ export function Projects() {
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((p, i) => (
             <motion.div key={p.id} layout initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.28 }} className={`grid ${col[sizes[i]]}`}>
-              <Reveal side={i % 2 ? 'right' : 'left'} className="grid"><Card project={p} span={sizes[i]} onOpen={() => { play('open'); setSelected(p) }} /></Reveal>
+              <Reveal side={i % 2 ? 'right' : 'left'} className="grid"><Card project={p} span={sizes[i]} /></Reveal>
             </motion.div>
           ))}
         </AnimatePresence>
@@ -82,8 +78,11 @@ export function Projects() {
           </Reveal></li>
         ))}
       </ul></>}
-      <ProjectModal project={selected} onClose={() => { if (selected) play('close'); setSelected(null) }} />
-      <BreakdownDrawer project={open} onClose={() => { if (breakdown.get()) play('close'); breakdown.set('') }} />
     </section>
   )
+}
+
+/** Wrapped so its animations respect visitors who reduce motion. */
+export function Projects() {
+  return <MotionPrefs><ProjectsInner /></MotionPrefs>
 }

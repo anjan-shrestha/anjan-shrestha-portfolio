@@ -9,7 +9,9 @@ let greeted = false
 /** The avatar says hello once per visit, a moment after it appears. */
 const greet = () => { if (greeted) return; greeted = true; setTimeout(wave, 700) }
 
-const Flat = () => <img src="/images/avatar-cartoon.png" alt={`Cartoon portrait of ${site.name}`} className="absolute inset-0 h-full w-full object-contain object-bottom" />
+/** The still portrait. It is also what the server sends, so it shows at once, before any script runs. */
+export const AVATAR = { src: '/images/avatar-cartoon.webp', width: 717, height: 777 }
+const Flat = () => <img {...AVATAR} alt={`Cartoon portrait of ${site.name}`} fetchPriority="high" className="absolute inset-0 h-full w-full object-contain object-bottom" />
 class Fallback extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
@@ -33,13 +35,16 @@ export function AvatarCard() {
   const [loaded, setLoaded] = useState(false)
   const reading = mood.use() === 'focused'
 
-  // Text first: the 3D code is requested only once the browser is idle.
+  // The 3D code is large, so the page loads without it. It is fetched on the visitor's first move, scroll, tap or key,
+  // when the page is already showing. Until then the still portrait stands in, so nothing on screen changes.
   useEffect(() => {
-    const start = () => setReady(true)
-    if ('requestIdleCallback' in window) { const id = requestIdleCallback(start, { timeout: 1500 }); return () => cancelIdleCallback(id) }
-    const id = setTimeout(start, 300)
-    return () => clearTimeout(id)
-  }, [])
+    if (!webgl) return
+    const kinds = ['pointermove', 'pointerdown', 'wheel', 'scroll', 'keydown', 'touchstart'] as const
+    const start = () => { stop(); setReady(true) }
+    const stop = () => kinds.forEach((k) => window.removeEventListener(k, start))
+    kinds.forEach((k) => window.addEventListener(k, start, { passive: true, once: true }))
+    return stop
+  }, [webgl])
   useEffect(() => {
     const mq = matchMedia('(min-width: 900px)')
     const on = () => { setWide(mq.matches); setGutter(innerWidth >= 1380) }
@@ -51,7 +56,7 @@ export function AvatarCard() {
 
   // Docks only where the page margin has room, or while a breakdown covers the page.
   const docked = !inView && wide && !dismissed && effects.avatarDock && effects.avatar3d && (gutter || reading)
-  const skeleton = <div className="skeleton absolute inset-0 rounded-[inherit]" role="img" aria-label="Loading avatar"><img src="/images/avatar-cartoon.png" alt="" className="h-full w-full object-contain object-bottom opacity-60" /></div>
+  const skeleton = <div className="skeleton absolute inset-0 rounded-[inherit]" role="img" aria-label="Loading avatar"><img {...AVATAR} alt="" fetchPriority="high" className="h-full w-full object-contain object-bottom" /></div>
   return (
     <div ref={slot} className="card relative mx-auto aspect-[1/1.08] w-full max-w-[480px]" style={{ backgroundImage: 'radial-gradient(circle at 50% 55%, var(--glow), transparent 68%)' }}>
       <div className="stage no-print" data-docked={docked} data-large={reading}>
@@ -59,7 +64,7 @@ export function AvatarCard() {
           <Fallback>
             <Suspense fallback={skeleton}>
               {ready && !loaded && skeleton}
-              {ready ? <AvatarScene onLoad={() => { setLoaded(true); greet() }} active={inView || docked} reduced={reduced} tracking={wide && !reduced} /> : skeleton}
+              {ready ? <AvatarScene onLoad={() => { setLoaded(true); greet() }} active={inView || docked} reduced={reduced} tracking={wide && !reduced} /> : <Flat />}
             </Suspense>
           </Fallback>
         )}

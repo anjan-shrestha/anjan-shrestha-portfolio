@@ -1,31 +1,31 @@
 import { useEffect } from 'react'
 import dynamic from 'next/dynamic'
-import { MotionConfig } from 'motion/react'
-import { data, effects, isPreview, site } from './content'
+import { effects, site } from './content'
 import type { Section } from './schema'
 import { sectionInfo } from './seo'
 import { useRoute } from './route'
-import { setPrefs, usePrefs, useReduced } from './lib/preferences'
-import { applyDesign } from './lib/design'
+import { usePrefs, useReduced } from './lib/preferences'
 import { flash, goTo, limeFlash } from './lib/actions'
 import { Nav } from './components/Nav'
-import { Hero } from './components/Hero'
-import { Marquee } from './components/Marquee'
-import { Story } from './components/Story'
-import { Explore } from './components/Explore'
-import { Projects } from './components/Projects'
-import { Bento } from './components/Bento'
-import { Contact } from './components/Contact'
 import { Footer } from './components/Footer'
-import { RecruiterView } from './components/RecruiterView'
-import { NotFound, PageView } from './components/PageView'
+import { LateExtras } from './components/LateExtras'
 
 // These need the browser (storage, canvas, dialogs), and nothing in them is needed by search engines.
 const Lab = dynamic(() => import('./components/lab/Lab').then((m) => m.Lab), { ssr: false })
 const Playground = dynamic(() => import('./components/playground/Playground').then((m) => m.Playground), { ssr: false })
-const CommandPalette = dynamic(() => import('./components/CommandPalette').then((m) => m.CommandPalette), { ssr: false })
-const Chat = dynamic(() => import('./components/Chat').then((m) => m.Chat), { ssr: false })
-const Toast = dynamic(() => import('./components/Toast').then((m) => m.Toast), { ssr: false })
+// Each page loads only the sections it shows. These are still drawn on the server, so search engines and the first
+// paint get the full page; the split only keeps one page's code out of another's download.
+const Hero = dynamic(() => import('./components/Hero').then((m) => m.Hero))
+const Marquee = dynamic(() => import('./components/Marquee').then((m) => m.Marquee))
+const Story = dynamic(() => import('./components/Story').then((m) => m.Story))
+const Explore = dynamic(() => import('./components/Explore').then((m) => m.Explore))
+const Projects = dynamic(() => import('./components/Projects').then((m) => m.Projects))
+const Bento = dynamic(() => import('./components/Bento').then((m) => m.Bento))
+const Contact = dynamic(() => import('./components/Contact').then((m) => m.Contact))
+const RecruiterView = dynamic(() => import('./components/RecruiterView').then((m) => m.RecruiterView))
+const PageView = dynamic(() => import('./components/PageView').then((m) => m.PageView))
+const NotFound = dynamic(() => import('./components/PageView').then((m) => m.NotFound))
+const ProjectDetail = dynamic(() => import('./components/ProjectDetail').then((m) => m.ProjectDetail))
 
 /** One main page: the same sections as before, each now on its own address. The hidden heading gives the page a proper H1. */
 function SectionView({ section }: { section: Section }) {
@@ -45,7 +45,7 @@ const KONAMI = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLe
 
 export default function App() {
   const route = useRoute()
-  const { view, theme } = usePrefs()
+  const { view } = usePrefs()
   const reduced = useReduced()
   const flashes = flash.use()
 
@@ -60,47 +60,33 @@ export default function App() {
   }, [])
 
   useEffect(() => { if (location.hash.length > 1) goTo(location.hash.slice(1)) }, [route.home, route.section])
-
-  // The CMS sends design changes here so they show without a reload.
-  useEffect(() => {
-    if (!isPreview || window.parent === window) return
-    const onMessage = (e: MessageEvent) => {
-      if (e.origin !== location.origin || e.data?.type !== 'cms-design') return
-      applyDesign(e.data.design, e.data.effects)
-      setPrefs({ theme: e.data.theme })
-    }
-    window.addEventListener('message', onMessage)
-    // Keep links inside the preview, so drafts of other pages open too.
-    const onClick = (e: MouseEvent) => {
-      const href = (e.target as Element).closest?.('a')?.getAttribute('href')
-      if (e.defaultPrevented || !href?.startsWith('/') || href.includes('.')) return
-      e.preventDefault()
-      const slug = href.split('#')[0].replace(/\//g, '')
-      location.assign(`/?preview=1${slug ? `&page=${slug}` : ''}${href.includes('#') ? `#${href.split('#')[1]}` : ''}`)
-    }
-    document.addEventListener('click', onClick)
-    window.parent.postMessage({ type: 'cms-ready' }, location.origin)
-    return () => { window.removeEventListener('message', onMessage); document.removeEventListener('click', onClick) }
-  }, [])
+  useEffect(() => { if (route.project) window.scrollTo({ top: 0 }) }, [route.project])
 
   useEffect(() => {
-    if (theme !== 'dark' || reduced) return
+    if (reduced) return
+    const root = document.documentElement
+    let calm = 0
+    // The background glow trails the pointer, wakes up while it moves and settles a moment after it stops.
     const move = (e: PointerEvent) => {
-      document.documentElement.style.setProperty('--px', `${e.clientX}px`)
-      document.documentElement.style.setProperty('--py', `${e.clientY}px`)
+      if (e.pointerType === 'touch') return
+      root.style.setProperty('--px', `${e.clientX}px`)
+      root.style.setProperty('--py', `${e.clientY}px`)
+      root.dataset.hover = 'on'
+      clearTimeout(calm); calm = window.setTimeout(() => { delete root.dataset.hover }, 1100)
     }
-    window.addEventListener('pointermove', move, { passive: true })
-    return () => window.removeEventListener('pointermove', move)
-  }, [theme, reduced])
+    const leave = (e: MouseEvent) => { if (!e.relatedTarget) { clearTimeout(calm); delete root.dataset.hover } }
+    window.addEventListener('pointermove', move, { passive: true }); document.addEventListener('mouseout', leave)
+    return () => { clearTimeout(calm); delete root.dataset.hover; window.removeEventListener('pointermove', move); document.removeEventListener('mouseout', leave) }
+  }, [reduced])
 
   return (
-    <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
+    <>
       <a href="#main" className="btn btn-fill no-print fixed top-3 left-3 z-50 -translate-y-24 focus:translate-y-0">Skip to content</a>
       <div className="aurora no-print" aria-hidden />
       <div className="ultra-field" aria-hidden />
       <Nav />
       <main id="main" tabIndex={-1} className="overflow-x-clip outline-none">
-        {route.page ? <PageView page={route.page} /> : route.section ? <SectionView section={route.section} /> : !route.home ? <NotFound /> : view === 'recruiter' ? <RecruiterView /> : (
+        {route.page ? <PageView page={route.page} /> : route.project ? <ProjectDetail project={route.project} /> : route.section ? <SectionView section={route.section} /> : !route.home ? <NotFound /> : view === 'recruiter' ? <RecruiterView /> : (
           <>
             <Hero />
             {effects.marquee && <Marquee />}
@@ -108,13 +94,11 @@ export default function App() {
             <Explore />
           </>
         )}
-        {(route.page || (!route.home && !route.section)) && <Contact />}
+        {(route.page || (!route.home && !route.section && !route.project)) && <Contact />}
       </main>
       <Footer />
-      <CommandPalette />
-      {data.chat.enabled && <Chat />}
-      <Toast />
+      <LateExtras />
       {flashes > 0 && !reduced && <div key={flashes} className="lime-flash" aria-hidden />}
-    </MotionConfig>
+    </>
   )
 }

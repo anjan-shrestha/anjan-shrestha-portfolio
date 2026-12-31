@@ -50,7 +50,7 @@ export function Hero() {
       <i className="v2-cloud top-10 -left-24 h-72 w-96 bg-[#b5c7cf]/50" aria-hidden />
       <i className="v2-cloud top-48 -right-28 h-64 w-96 bg-[#d7c3a5]/50" aria-hidden />
       <p className="mx-auto flex w-fit items-center gap-2 rounded-full border border-line bg-card py-1 pr-4 pl-1 text-[0.9rem] text-ink">
-        <img src="/images/avatar-cartoon.png" alt="" className="size-8 rounded-full bg-raise object-cover object-top" />{site.status}
+        <img src="/images/avatar-cartoon-64.webp" width={32} height={32} alt="" className="size-8 rounded-full bg-raise object-cover object-top" />{site.status}
       </p>
       <h1 id="v2-title" className="mx-auto mt-7 max-w-4xl text-[clamp(2.4rem,6.2vw,4.8rem)] leading-[1.02] text-ink">
         Interfaces that make banking simple, <span className="text-body/60">built by a developer who ships.</span>

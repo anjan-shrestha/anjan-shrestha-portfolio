@@ -5,7 +5,8 @@
     "location": "Bhaktapur, Nepal",
     "email": "anjanstha25@gmail.com",
     "github": "https://github.com/anjan-shrestha",
-    "linkedin": "",
+    "linkedin": "https://www.linkedin.com/in/anjan-shrestha-582496310/",
+    "instagram": "",
     "repo": "",
     "cv": "/Anjan_Shrestha_CV.pdf",
     "status": "Available for Full-Stack roles",
@@ -43,7 +44,7 @@
     "contact": "Let's build something together",
     "projectsIntro": "Selected work for banks, brokers and investors. Open a project for the role, features and screenshots.",
     "playground": "Think, Play & Challenge Yourself",
-    "playgroundIntro": "Eight small games built from scratch for this site. Scores stay in your browser."
+    "playgroundIntro": "Seven small games built from scratch for this site. Scores stay in your browser."
   },
   "facts": [
     {
@@ -135,6 +136,12 @@
         "Validation of customer details",
         "Document handling",
         "Hand-off to bank staff for review"
+      ],
+      "dates": "",
+      "company": "Mango Software Solution",
+      "overview": "",
+      "contributions": [
+        "Built the Bank Process Automation frontend for Kamana Sewa Bikas Bank"
       ]
     },
     {
@@ -188,6 +195,13 @@
         "Holdings and transaction management",
         "Automated portfolio valuation",
         "Report generation for asset managers"
+      ],
+      "dates": "",
+      "company": "Mango Software Solution",
+      "overview": "",
+      "contributions": [
+        "Led development of the Investment Management System",
+        "Connected portfolio screens to real-time NEPSE market data"
       ]
     },
     {
@@ -240,6 +254,12 @@
         "One application for DEMAT, TMS and Mero Share",
         "Mapping of shared fields across accounts",
         "Online account opening"
+      ],
+      "dates": "",
+      "company": "Mango Software Solution",
+      "overview": "",
+      "contributions": [
+        "Delivered form mapping and account opening for Broker 360"
       ]
     },
     {
@@ -300,6 +320,15 @@
         "KYC form and video call (WebRTC)",
         "Staff review screen",
         "Multi-stage approval"
+      ],
+      "dates": "2025 to present",
+      "company": "Ureka Systems",
+      "overview": "",
+      "contributions": [
+        "Developed the micro-frontend main shell and integrated the banking modules into it",
+        "Built account opening and video KYC with dynamic forms, WebRTC calls, staff review and multi-stage approvals",
+        "Implemented shared actions and keyboard shortcuts for banking setup screens",
+        "Agreed API contracts with backend and QA, and helped other developers resolve frontend issues"
       ]
     },
     {
@@ -307,36 +336,42 @@
       "name": "Autodiv",
       "client": "Identity verification",
       "category": "AI and KYC",
-      "summary": "AI-powered identity checks that replace manual KYC review.",
+      "summary": "Real-time document and identity verification, from ID scan to liveness check, with staff on call when needed.",
       "role": "Frontend development",
       "stack": [
         "React",
+        "Vite",
         "OCR",
         "Facial recognition",
+        "Liveness detection",
         "Photo and video capture"
       ],
       "breakdown": {
         "problem": "Manual KYC means staff read each document and compare faces by eye, which is slow and takes a lot of effort.",
-        "architecture": "A platform that scans documents with OCR, validates them with AI, and verifies the customer with real-time photo or video capture.",
-        "challenge": "The face in the submitted documents has to be compared with a live capture, so scanning, validation and live verification must work together in one flow.",
+        "architecture": "A React app (built with Vite) that guides the customer through document scanning, AI validation and live biometric capture, with a separate staff-assisted queue that opens a video call.",
+        "challenge": "Scanning, validation, liveness and face matching have to work as one flow, and each capture must be good enough the first time, so every step guides the customer before the camera turns on.",
         "impact": "Improves verification efficiency and reduces manual effort."
       },
       "flow": [
         {
           "title": "Scan document",
-          "detail": "OCR reads the submitted document"
+          "detail": "Citizenship, Passport or Driving License, read with OCR"
         },
         {
           "title": "Validate",
-          "detail": "AI checks the document"
+          "detail": "AI checks the document is genuine and readable"
         },
         {
-          "title": "Live capture",
-          "detail": "Real-time photo or video of the customer"
+          "title": "Liveness check",
+          "detail": "A 3D biometric check that a real person is present"
         },
         {
           "title": "Face match",
-          "detail": "Facial features compared with the document"
+          "detail": "The live face is compared with the photo on the document"
+        },
+        {
+          "title": "Complete",
+          "detail": "Verified, or handed to staff over a video call"
         }
       ],
       "tradeoff": {
@@ -350,10 +385,22 @@
       "image": "",
       "illustration": "forms",
       "features": [
-        "OCR-based document scanning",
-        "AI document validation",
-        "Facial recognition",
-        "Real-time photo and video verification"
+        "Guided flow: document scan, liveness, then completion",
+        "Accepts Citizenship, Passport and Driving License",
+        "OCR document scanning and AI document validation",
+        "3D biometric liveness detection",
+        "Face match between the document and the live capture",
+        "Capture guidance for lighting, glare, framing and a single face",
+        "Staff-assisted mode with a live request queue and video call"
+      ],
+      "dates": "",
+      "company": "Ureka Systems",
+      "overview": "Autodiv is Ureka Systems' AI platform for automated document and identity verification. It replaces manual KYC review, where staff read each document and compare faces by eye, with one guided flow a customer can finish on their own.\n\nThe customer scans a government ID (Citizenship, Passport or Driving License), then passes a 3D biometric liveness check, and the system compares the face on the document with the live capture. Each step tells the customer how to get a usable capture: good lighting, no glare, all four corners in view, a plain background and only one person in frame.\n\nWhen a customer needs help, a staff-assisted mode takes over. New requests appear in a live queue for verification staff, who open one to start a video call with the customer.",
+      "contributions": [
+        "Built the frontend of the verification flow: document scan, 3D biometric liveness and completion, with a step tracker that shows where the customer is",
+        "Built the capture guidance screens that prepare customers for each step, so fewer scans fail on lighting, glare or framing",
+        "Built the staff-assisted request queue, where new customer requests appear automatically and staff open one to start a video call",
+        "Gave each check its own entry point, so liveness or the document check can also run on its own"
       ]
     },
     {
@@ -408,7 +455,11 @@
         "Remote verification over video calls",
         "Document review",
         "Approval workflows"
-      ]
+      ],
+      "dates": "",
+      "company": "",
+      "overview": "",
+      "contributions": []
     }
   ],
   "moreWork": [
@@ -676,6 +727,7 @@
     "timeZone": "Asia/Kathmandu"
   },
   "design": {
+    "layout": "classic",
     "defaultTheme": "dark",
     "colors": {
       "dark": {

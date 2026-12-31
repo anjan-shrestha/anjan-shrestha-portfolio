@@ -98,12 +98,12 @@ export function ridge(x: number, z: number, period: number) {
 }
 
 /** A short-lived burst of glowing sparks. */
-export function createBursts(THREE_: typeof THREE, scene: THREE.Scene, max = 400) {
+export function createBursts(THREE_: typeof THREE, scene: THREE.Scene, max = 400, size = 0.5) {
   const pos = new Float32Array(max * 3), col = new Float32Array(max * 3)
   const vel = new Float32Array(max * 3), life = new Float32Array(max)
   const geo = new THREE_.BufferGeometry()
   geo.setAttribute('position', new THREE_.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE_.BufferAttribute(col, 3))
-  const pts = new THREE_.Points(geo, new THREE_.PointsMaterial({ size: 0.5, vertexColors: true, transparent: true, depthWrite: false, blending: THREE_.AdditiveBlending, fog: false }))
+  const pts = new THREE_.Points(geo, new THREE_.PointsMaterial({ size, vertexColors: true, transparent: true, depthWrite: false, blending: THREE_.AdditiveBlending, fog: false }))
   pts.frustumCulled = false
   scene.add(pts)
   let next = 0

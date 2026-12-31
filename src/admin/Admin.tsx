@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { DRAFT_KEY } from '../content-keys'
 import { clean, validate, withDefaults, type Site, type ThemeName } from '../schema'
 import { Colors } from './Colors'
+import { LayoutPicker } from './LayoutPicker'
 import { Fields } from './Form'
 import { sections, set } from './fields'
 import { Conflict, extractUploads, hash, loadFromGitHub, publishToGitHub, saveLocally, type Connection } from './publish'
@@ -87,7 +88,8 @@ export function Admin() {
     window.addEventListener('message', ready)
     return () => window.removeEventListener('message', ready)
   }, [send])
-  const content = useMemo(() => { if (!data) return ''; const { design, ...rest } = data; void design; return JSON.stringify(rest) }, [data])
+  // The layout changes which page is drawn, so it reloads the preview like content does.
+  const content = useMemo(() => { if (!data) return ''; const { design, ...rest } = data; return JSON.stringify({ ...rest, layout: design.layout }) }, [data])
   const first = useRef(true)
   useEffect(() => {
     if (!content) return
@@ -186,6 +188,7 @@ export function Admin() {
               <div className="grid gap-9">
                 <Fields fields={section.fields} path={[]} ctx={{ data, change, onError: (text) => setNote({ kind: 'bad', text }), onInfo: (text) => setNote({ kind: 'ok', text }), onOpen: (path, i) => { if (path.join() === 'pages') setPage(i === null ? '' : data.pages[i]?.slug ?? '') } }} />
                 {tab === 'design' && <Colors site={data} theme={theme} setTheme={setTheme} change={change} />}
+                {tab === 'layout' && <LayoutPicker site={data} change={change} />}
               </div>
             </div>
           ) : <Publishing local={local} conn={conn} busy={busy} problems={problems} repo={data.profile.repo} connect={connect} disconnect={() => { sessionStorage.removeItem('cms-connection'); setConn(null) }} data={data} setRepo={(v) => change(['profile', 'repo'], v)} restore={restore} />}

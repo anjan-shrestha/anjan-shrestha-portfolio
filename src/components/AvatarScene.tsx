@@ -39,7 +39,7 @@ function Avatar({ reduced, tracking, onLoad }: { reduced: boolean; tracking: boo
   useEffect(() => loaded.current(), [])
   const root = useRef<THREE.Group>(null)
   const pointer = useRef({ x: 0, y: 0 })
-  const v = useRef({ ...base, yaw: 0, look: 0, since: 0, mood: 'idle' as Mood, q: hiddenQ.clone(), pos: new THREE.Vector3(...REST) })
+  const v = useRef({ ...base, yaw: 0, look: 0, open: 0, since: 0, mood: 'idle' as Mood, q: hiddenQ.clone(), pos: new THREE.Vector3(...REST) })
   const tmp = useRef({ target: new THREE.Quaternion(), shake: new THREE.Quaternion(), goal: new THREE.Vector3(), final: new THREE.Quaternion() })
   // A replacement model may lack some of these nodes; each is optional.
   const n = useMemo(() => {
@@ -79,8 +79,10 @@ function Avatar({ reduced, tracking, onLoad }: { reduced: boolean; tracking: boo
     s.yaw = ease(s.yaw, pointer.current.x * (current === 'think' ? 0.2 : 0.55)); s.look = ease(s.look, pointer.current.y * 0.3)
 
     const talk = current === 'talk' && !reduced
-    // Syllables: two sine waves beat against each other, so the mouth opens and closes unevenly.
-    const mouth = talk ? Math.max(0, Math.sin(t * 13) * Math.sin(t * 5.1 + 1) + 0.25) : 0
+    // Syllables come about six times a second, grouped into short words with a breath between them.
+    const word = Math.max(0, Math.sin(t * 1.9) + 0.4)
+    const syllable = Math.abs(Math.sin(t * 6.4 + Math.sin(t * 1.3) * 1.2)) ** 0.8
+    const mouth = talk ? Math.min(1, word * syllable * 1.05) : 0
     const nod = current === 'wave' && !reduced ? Math.sin(since * 7) * 0.07 * Math.max(0, 1 - since / 1.4)
       : talk ? Math.sin(t * 3.1) * 0.035 : current === 'handshake' && !reduced ? Math.sin(since * 6) * 0.04 * Math.min(1, since) : 0
     const breathe = reduced ? 0 : Math.sin(t * 1.7)
@@ -107,7 +109,12 @@ function Avatar({ reduced, tracking, onLoad }: { reduced: boolean; tracking: boo
     const blink = !reduced && phase < 0.16 ? Math.sin((phase / 0.16) * Math.PI) : 0
     n.lids.forEach((l) => l && (l.rotation.x = THREE.MathUtils.lerp(s.lid, 0.3, blink)))
     n.brows.forEach((b, i) => { if (b) { b.position.y = n.browY + s.brow; b.rotation.z = (i ? 1 : -1) * s.browTilt } })
-    n.mouth.forEach((m) => { if (m?.morphTargetInfluences) m.morphTargetInfluences[0] = Math.min(1, s.grin + mouth * 0.6) })
+    // The mouth follows its target smoothly instead of snapping. The teeth only show once the lips are properly apart,
+    // and grow in with them, so they never flash on and off.
+    const want = Math.min(1, s.grin + mouth * 0.6)
+    s.open += (want - s.open) * (reduced ? 1 : 1 - Math.exp(-(talk ? 26 : 10) * Math.min(delta, 0.1)))
+    const teeth = THREE.MathUtils.smoothstep(s.open, 0.18, 0.8)
+    n.mouth.forEach((m, i) => { if (m?.morphTargetInfluences) m.morphTargetInfluences[0] = i === 2 ? teeth : s.open })
   })
   return <group ref={root}><primitive object={scene} /></group>
 }

@@ -6,6 +6,7 @@ import { setMoodSource, talkFor, talking } from '../lib/avatarMood'
 import { localAnswer } from '../lib/localAnswers'
 import { play } from '../lib/sound'
 import { Icon } from './Icon'
+import { MotionPrefs } from './MotionPrefs'
 
 type Message = { role: 'user' | 'assistant'; content: string }
 const { chat } = data
@@ -14,7 +15,7 @@ const { chat } = data
 const linked = (text: string) => text.split(/(https:\/\/[^\s<>"]+[^\s<>".,;:!?)]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/).map((part, i) => i % 2
   ? <a key={i} className="link" href={part.startsWith('https://') ? part : `mailto:${part}`} target={part.startsWith('https://') ? '_blank' : undefined} rel="noreferrer">{part}</a> : part)
 
-export function Chat() {
+function ChatInner() {
   const open = chatOpen.use()
   const setOpen = chatOpen.set
   const [messages, setMessages] = useState<Message[]>([])
@@ -111,4 +112,9 @@ export function Chat() {
         className={`btn btn-fill fixed right-4 bottom-4 z-40 !min-h-12 shadow-lg !transition-[translate,opacity,background-color] duration-200 ${tucked && !open ? 'max-sm:translate-y-20 max-sm:opacity-0 max-sm:focus-visible:translate-y-0 max-sm:focus-visible:opacity-100' : ''}`}><Icon name={open ? 'close' : 'chat'} /><span className="max-sm:sr-only">{open ? 'Close' : 'Ask AI'}</span></button>
     </div>
   )
+}
+
+/** Wrapped so its animations respect visitors who reduce motion. */
+export function Chat() {
+  return <MotionPrefs><ChatInner /></MotionPrefs>
 }

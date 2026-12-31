@@ -7,39 +7,37 @@ import { play } from '../../lib/sound'
 import { Icon } from '../Icon'
 import { Reveal } from '../Reveal'
 import { SpotlightCard } from '../SpotlightCard'
-import { ActionRush } from './ActionRush'
-import { LogicMind } from './LogicMind'
-import { MemoryMaster } from './MemoryMaster'
 import { NeonDash } from './NeonDash'
+import { Pagoda } from './Pagoda'
+import { GUIDES, HowToPlay, type Guide } from './guides'
 import { SkyStrike } from './SkyStrike'
-import { CodeBreaker } from './CodeBreaker'
 
 // The two 3D games bring in three.js, so they load only when someone opens them.
 const Loading = () => <p className="grid h-full place-items-center" role="status">Loading 3D engine…</p>
 const CanyonFlight = dynamic(() => import('./CanyonFlight').then((m) => m.CanyonFlight), { ssr: false, loading: Loading })
 const LastStand = dynamic(() => import('./LastStand').then((m) => m.LastStand), { ssr: false, loading: Loading })
+const LastOneStanding = dynamic(() => import('./LastOneStanding').then((m) => m.LastOneStanding), { ssr: false, loading: Loading })
+const RingRun = dynamic(() => import('./RingRun').then((m) => m.RingRun), { ssr: false, loading: Loading })
 
 /** Small looping pictures for the cards. They are CSS only, so they cost nothing while the games are closed. */
-const previews: Record<GameId, ReactNode> = {
-  logic: <div className="pv pv-logic" aria-hidden>{['2', '4', '8', '16'].map((n) => <span key={n}>{n}</span>)}<span className="q">?</span></div>,
-  rush: <div className="pv pv-rush" aria-hidden><i /><i /><i /><i className="trap" /><i /></div>,
-  memory: <div className="pv pv-memory" aria-hidden>{[0, 1, 2, 3, 4, 5].map((n) => <span key={n} style={{ animationDelay: `${n * 0.35}s` }}><b>{['🚀', '🧠', '🚀', '⚡', '🧠', '⚡'][n]}</b></span>)}</div>,
+const previews: Partial<Record<GameId, ReactNode>> = {
   strike: <div className="pv pv-strike" aria-hidden><i className="e1" /><i className="e2" /><i className="e3" /><b className="s1" /><b className="s2" /><span className="jet" /></div>,
-  code: <div className="pv pv-code" aria-hidden>{['#22d3ee', '#8b5cf6', '#ff3d8b', '#facc15'].map((c, n) => <span key={c} style={{ background: c, boxShadow: '0 0 14px ' + c, animationDelay: n * 0.4 + 's' }} />)}</div>,
   canyon: <div className="pv pv-canyon" aria-hidden><i className="m1" /><i className="m2" /><i className="dr" /><span className="jet" /></div>,
   arena: <div className="pv pv-arena" aria-hidden><i className="ring" /><b className="u1" /><b className="u2" /><b className="u3" /><b className="me" /></div>,
+  royale: <div className="pv pv-royale" aria-hidden><i className="m1" /><i className="m2" /><i className="pagoda" /><b className="flag" /><span className="me" /></div>,
+  run: <div className="pv pv-run" aria-hidden><i className="rail l" /><i className="rail r" /><b className="blk" /><b className="rg" /><span className="ball" /></div>,
   dash: <div className="pv pv-dash" aria-hidden><i className="o1" /><i className="o2" /><i className="b1" /><i className="b2" /><span className="ship" /></div>,
+  pagoda: <div className="pv pv-pagoda" aria-hidden><i className="moon" /><i className="hill" /><i className="steps" /><b className="f1" /><b className="f2" /><b className="f3" /><b className="f4" /></div>,
 }
 
-const games: { id: GameId; title: string; category: string; text: string; tag: string; Game: ComponentType }[] = [
-  { id: 'logic', title: 'Logical Mind', category: 'Logical thinking', tag: 'Puzzle Challenge', text: 'Number sequences, patterns and reasoning. Three levels, a countdown and hints that cost points.', Game: LogicMind },
-  { id: 'rush', title: 'Action Rush', category: 'Action / reflex', tag: 'Reaction Challenge', text: 'Hit the glowing targets, dodge the traps and chain a combo before the thirty seconds run out.', Game: ActionRush },
-  { id: 'memory', title: 'Memory Master', category: 'Memory', tag: 'Brain Training', text: 'Flip cards and match every pair. Three grid sizes, scored on speed and accuracy.', Game: MemoryMaster },
-  { id: 'dash', title: 'Neon Dash', category: 'Arcade', tag: 'Arcade Challenge', text: 'Steer through a neon grid, grab orbs and dodge blocks as the speed climbs. Three lives.', Game: NeonDash },
-  { id: 'strike', title: 'Sky Strike', category: 'Shooter / levels', tag: 'Fighter Plane Challenge', text: 'Fly a fighter through nine levels. Shoot rocks, drones and heavy ships, grab power-ups and beat a boss every third level.', Game: SkyStrike },
-  { id: 'code', title: 'Code Breaker', category: 'Deduction', tag: 'Logic Challenge', text: 'Crack a hidden colour code from the hints after each guess. Fewer tries and a faster time score higher.', Game: CodeBreaker },
-  { id: 'canyon', title: 'Canyon Flight', category: '3D flight', tag: 'Realistic 3D Challenge', text: 'Fly a jet through a mountain canyon in 3D. Thread the gaps, shoot rocks and catch water drops as the canyon speeds up.', Game: CanyonFlight },
-  { id: 'arena', title: 'Last Stand', category: '3D survival', tag: 'Realistic 3D Challenge', text: 'You against twenty bots in a 3D arena with a shrinking safe circle. Dodge, grab medkits and be the last one alive.', Game: LastStand },
+const games: { id: GameId; title: string; category: string; text: string; tag: string; Game: ComponentType; guide?: Guide }[] = [
+  { id: 'dash', title: 'Neon Dash', category: 'Arcade', tag: 'Arcade Challenge', text: 'Steer through a neon grid, grab orbs and dodge blocks as the speed climbs. Three lives.', Game: NeonDash, guide: GUIDES.dash },
+  { id: 'pagoda', title: 'Pagoda', category: 'Arcade / stacking', tag: 'Timing Challenge', text: 'Drop each sliding floor onto the tower. Whatever hangs over the edge breaks off, so time it well and build the tallest pagoda in the valley.', Game: Pagoda },
+  { id: 'strike', title: 'Sky Strike', category: 'Shooter / levels', tag: 'Fighter Plane Challenge', text: 'Fly a fighter through nine levels. Shoot rocks, drones and heavy ships, grab power-ups and beat a boss every third level.', Game: SkyStrike, guide: GUIDES.strike },
+  { id: 'canyon', title: 'Canyon Flight', category: '3D flight', tag: 'Realistic 3D Challenge', text: 'Fly a jet through a mountain canyon in 3D. Thread the gaps, shoot rocks and catch water drops as the canyon speeds up.', Game: CanyonFlight, guide: GUIDES.canyon },
+  { id: 'arena', title: 'Last Stand', category: '3D survival', tag: 'Realistic 3D Challenge', text: 'You against twenty bots in a 3D arena with a shrinking safe circle. Dodge, grab medkits and be the last one alive.', Game: LastStand, guide: GUIDES.arena },
+  { id: 'run', title: 'Ring Run', category: '3D runner', tag: 'Realistic 3D Challenge', text: 'Roll a chrome ball down an endless blue rail track in 3D. Steer round blocks, jump the gaps and roll through glowing rings as it speeds up.', Game: RingRun, guide: GUIDES.run },
+  { id: 'royale', title: 'Last One Standing', category: '3D battle royale', tag: 'Realistic 3D Challenge', text: 'Land on a Himalayan island by parachute and outlast your rivals. Walk, aim and shoot in 3D, and be the last one left. You have three lives.', Game: LastOneStanding, guide: GUIDES.royale },
 ]
 const ids: GameId[] = games.map((g) => g.id)
 const readBests = () => Object.fromEntries(ids.map((id) => [id, bestScore(id)])) as Record<GameId, number>
@@ -57,6 +55,9 @@ function GameView({ id, onClose }: { id: GameId | null; onClose: () => void }) {
     if (!id) return
     ref.current?.scrollIntoView({ behavior: reducedNow() ? 'auto' : 'smooth', block: 'start' })
     ref.current?.focus({ preventScroll: true })
+    // The page's background glow stops moving while a game is open, so the game gets all of the graphics card.
+    document.documentElement.dataset.playing = 'on'
+    return () => { delete document.documentElement.dataset.playing }
   }, [id])
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.fullscreenElement) onClose() }
@@ -68,7 +69,8 @@ function GameView({ id, onClose }: { id: GameId | null; onClose: () => void }) {
 
   if (!game) return null
   return (
-    <section ref={ref} tabIndex={-1} aria-label={`${game.title}, now playing`} className="game-panel card glow-border mb-10 flex scroll-mt-24 flex-col overflow-hidden outline-none">
+    <>
+    <section ref={ref} tabIndex={-1} aria-label={`${game.title}, now playing`} className={`game-panel card glow-border ${game.guide ? 'mb-6' : 'mb-10'} flex scroll-mt-24 flex-col overflow-hidden outline-none`}>
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3 sm:px-6">
         <div className="mr-auto min-w-0"><p className="eyebrow">{game.category} · now playing</p><h3 className="truncate text-[1.25rem] font-semibold">{game.title}</h3></div>
         <label className="flex items-center gap-2 text-[0.9rem]"><span className="max-sm:sr-only">Name</span>
@@ -80,6 +82,9 @@ function GameView({ id, onClose }: { id: GameId | null; onClose: () => void }) {
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6"><game.Game key={game.id} /></div>
     </section>
+    {/* How to play, in its own section under the game. Pagoda shows its own guide inside the game. */}
+    {game.guide && <HowToPlay id={game.id} guide={game.guide} />}
+    </>
   )
 }
 

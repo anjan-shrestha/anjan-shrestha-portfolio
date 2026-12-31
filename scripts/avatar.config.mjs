@@ -1,6 +1,6 @@
 // Features of the cartoon avatar. Adjust, then run `npm run avatar`.
 export default {
-  skin: '#C68A62', skinShade: '#AE7049', lips: '#A85F52',
+  skin: '#DCA882', skinShade: '#C48B63', lips: '#B56B5C',
   hair: '#14110F', brow: '#1C1512', iris: '#2C1910', beardColor: '#33251D',
   hoodie: '#2B302C', trim: '#84CC16',
   jaw: 1.04,         // 1 is round, lower is narrower

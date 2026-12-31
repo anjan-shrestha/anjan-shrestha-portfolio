@@ -45,6 +45,16 @@ What this site is, how it fits together, and why it was built this way. Add a da
 - **The avatar was modeled from a photo.** The photo is not stored in this project.
 
 ## Changes
+### 2026-12-31
+- **Layouts**: `/admin` → Layout switches the whole site between Classic, Portfolio v2 and Editorial (`design.layout`). `app/ClientApp.tsx` picks the layout; `src/layouts/RouteContent.tsx` draws every non-home page for v2 and Editorial. Editorial is new (`src/components/editorial/`, `src/editorial.css`). `/portfolio-v2` stays as a preview
+- **Project pages** at `/projects/<id>` (`src/components/ProjectDetail.tsx`): overview, what I did, how it works, features, trade-off, stack, previous and next. The popup links to it. New project fields: When, Built at, Full description, What I did
+- **Experience** keeps its year-by-year layout, now animated (`src/components/ExperienceTimeline.tsx`): a line down the left draws itself while scrolling, each year's dot lights up as the line reaches it, and that year's work slides in. Reduced motion, or turning off scroll effects, shows it finished
+- **Contact** redesigned with email, LinkedIn, Instagram, GitHub and resume cards, and a local-time card. New profile field: Instagram link
+- Nav photo shows a messaging-style presence dot: green in working hours in Nepal, amber overnight (`src/components/Presence.tsx`)
+- Fixed the local time: pages are built ahead of time, and the clock kept the build time until it ticked. It now renders in the browser and updates on the minute (`src/lib/clock.ts`)
+- Editor preview code moved to `src/lib/previewBridge.ts` so it works in every layout
+- Nav: GitHub and LinkedIn icons removed. The Resume button (`src/components/ResumeButton.tsx`) shows a file icon, and hovering or tabbing to it opens a large, scrollable preview of the resume. **After replacing the resume PDF, run `npm run cv-preview`** to refresh the page images (`public/images/cv-page-*.webp`, `src/cv-pages.json`)
+- Every project link opens its project page; the project popup and engineering drawer were removed
 ### 2026-12-29
 - Moved from Vite to Next.js (App Router). Pages are server-rendered, so search engines read real HTML. Every route has its own metadata (`src/seo.ts`), plus JSON-LD, sitemap, robots and manifest
 - `/admin` is now a Next route. Local saving works in `npm run dev` only (`src/server/cms.ts`); the deployed editor publishes through GitHub as before

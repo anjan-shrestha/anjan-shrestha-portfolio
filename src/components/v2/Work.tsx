@@ -11,7 +11,7 @@ export function Work() {
       <ul className="mt-10 grid gap-5 text-left md:grid-cols-2 lg:grid-cols-3">
         {projects.map((p) => (
           <li key={p.id}>
-            <Link href="/projects" className="v2-tile group block h-full p-3">
+            <Link href={`/projects/${p.id}`} className="v2-tile group block h-full p-3">
               <div className="overflow-hidden rounded-[1.3rem] bg-card"><Preview project={p} size="card" /></div>
               <div className="flex items-end justify-between gap-3 px-2 pt-4 pb-2">
                 <div className="min-w-0">

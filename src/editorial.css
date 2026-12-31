@@ -1,0 +1,32 @@
+/* Editorial layout: warm paper, ink-dark type and one terracotta accent. Scoped to pages that contain .ed, so the other layouts are untouched. */
+html:has(.ed) {
+  --page: #f4efe6; --card: #fbf8f2; --line: #e3d9c8; --ink: #1d1a16; --body: #5d5549;
+  --accent: #a9471f; --edge: #d49a6a; --fill: #1d1a16; --on-fill: #fbf8f2; --fill-hover: #3a342c;
+  --raise: #ede6d9; --badge: #f1dcc9; --on-badge: #7a3416; --glass: rgb(251 248 242 / 0.82); --glow: transparent; --dot: transparent; --bad: #a83a28;
+  --font-head: 'Bricolage Grotesque Variable', system-ui, sans-serif; --font-body: 'Instrument Sans Variable', system-ui, sans-serif;
+  color-scheme: light;
+}
+html[data-theme='dark']:has(.ed) {
+  --page: #14120f; --card: #1c1915; --line: #322d26; --ink: #f3ede2; --body: #b3a998;
+  --accent: #ec9267; --edge: #9c5f3a; --fill: #f3ede2; --on-fill: #14120f; --fill-hover: #d8d0c2;
+  --raise: #25211c; --badge: #4a2a18; --on-badge: #f6d5bf; --glass: rgb(28 25 21 / 0.82); --bad: #f29b8c;
+  color-scheme: dark;
+}
+.ed { position: relative; min-height: 100vh; background: var(--page); }
+.ed h1, .ed h2, .ed h3 { letter-spacing: -0.03em; }
+.ed .eyebrow { color: var(--accent); }
+.ed .btn { border-radius: 999px; }
+/* Pages written for a fixed top bar get less space at the top here, as the sidebar sits beside them. */
+.ed main .wrap { width: min(1000px, 100% - 2.5rem); }
+@media (min-width: 1024px) { .ed main > section.wrap, .ed main > article.wrap { padding-top: 4.5rem; } }
+
+.ed-nav a { position: relative; display: flex; align-items: center; gap: 0.9rem; padding: 0.45rem 0; color: var(--body); }
+.ed-nav a::before { content: ''; width: 1.75rem; height: 1px; background: currentColor; opacity: 0.5; transition: width 0.25s, opacity 0.25s; }
+.ed-nav a:hover, .ed-nav a[aria-current] { color: var(--ink); }
+.ed-nav a:hover::before, .ed-nav a[aria-current]::before { width: 3.5rem; opacity: 1; background: var(--accent); }
+
+.ed-row { transition: background 0.2s, border-color 0.2s; }
+.ed-row:hover { background: var(--card); border-color: var(--line); }
+.ed-num { font-family: var(--font-code); font-size: 0.8rem; color: var(--accent); }
+html[data-motion='full'] .ed-rise { animation: ed-rise 0.7s cubic-bezier(0.2, 0.75, 0.2, 1) both; }
+@keyframes ed-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

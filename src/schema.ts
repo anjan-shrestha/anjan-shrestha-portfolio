@@ -7,10 +7,22 @@ export type Project = {
   breakdown: { problem: string; architecture: string; challenge: string; impact: string }
   flow: FlowStep[]
   tradeoff: { title: string; before: string; after: string; why: string }
+  /** When it was built, e.g. "2024" or "Aug 2023 to Apr 2025". */
+  dates: string
+  /** The company it was built at, matching a company in Experience. Links the project to that job on the timeline. */
+  company: string
+  /** The full description at the top of the project page. Blank lines separate paragraphs. */
+  overview: string
+  /** What you did on it, one item each. */
+  contributions: string[]
 }
 export type Block = { type: 'heading' | 'text' | 'list' | 'image' | 'quote' | 'code' | 'button'; text: string; url: string }
 export type Page = { slug: string; title: string; intro: string; published: boolean; inNav: boolean; blocks: Block[] }
-export type Design = { defaultTheme: ThemeName; colors: Record<ThemeName, Palette>; fonts: { heading: string; body: string; mono: string }; headingWeight: number; radius: number }
+/** How the whole site is laid out. Each one uses the same content. */
+export const layouts = ['classic', 'v2', 'editorial'] as const
+export type Layout = (typeof layouts)[number]
+export const layoutNames: Record<Layout, string> = { classic: 'Classic', v2: 'Portfolio v2', editorial: 'Editorial' }
+export type Design = { layout: Layout; defaultTheme: ThemeName; colors: Record<ThemeName, Palette>; fonts: { heading: string; body: string; mono: string }; headingWeight: number; radius: number }
 export type Effects = {
   background: 'dots' | 'grid' | 'none'; glow: number; speed: number; headline: boolean; spotlight: boolean; marquee: boolean
   marqueeSeconds: number; playground: boolean; avatar3d: boolean; avatarDock: boolean; story: boolean; lab: boolean; glass: boolean
@@ -19,9 +31,11 @@ export type Effects = {
 }
 export const demoNames = { kyc: 'Account opening flow', mapping: 'One form, several accounts', valuation: 'Live portfolio', builder: 'Form built from a list', cache: 'Shared cache' } as const
 export type LabDemo = { demo: keyof typeof demoNames; project: string; title: string; text: string; points: string[] }
+/** One job. */
+export type Job = { role: string; company: string; dates: string; location?: string; summary?: string; tech?: string[]; points: string[] }
 export type Hero = { greeting: string; subtitle: string; phrases: string[]; keywords: string[]; primary: string; secondary: string }
 export type Site = {
-  profile: { name: string; role: string; location: string; email: string; github: string; linkedin: string; repo: string; cv: string; status: string; headline: string; tagline: string; bio: string }
+  profile: { name: string; role: string; location: string; email: string; github: string; linkedin: string; instagram: string; repo: string; cv: string; status: string; headline: string; tagline: string; bio: string }
   seo: { title: string; description: string; keywords: string[]; url: string }
   hero: Hero
   headings: { projects: string; projectsIntro: string; playground: string; playgroundIntro: string; lab: string; labIntro: string; experience: string; contact: string }
@@ -29,7 +43,7 @@ export type Site = {
   ticker: string[]
   projects: Project[]
   moreWork: { name: string; text: string; live: string; image: string }[]
-  experience: { role: string; company: string; dates: string; location?: string; summary?: string; tech?: string[]; points: string[] }[]
+  experience: Job[]
   stack: { group: string; items: string[] }[]
   focus: { title: string; text: string }
   education: { name: string; place: string; dates: string }[]
@@ -58,12 +72,12 @@ export const isUpload = (u: string) => /^data:(image\/(webp|png|jpeg)|applicatio
 /** Older drafts and backups had a third, Ultra theme. Its colors are now the dark theme. */
 const legacyDesign = (d: Site['design']): Site['design'] => {
   const { ultra, ...colors } = d.colors as Site['design']['colors'] & { ultra?: Palette }
-  return { ...d, colors: ultra ? { ...colors, dark: ultra } : colors }
+  return { ...d, layout: (layouts as readonly string[]).includes(d.layout) ? d.layout : 'classic', colors: ultra ? { ...colors, dark: ultra } : colors }
 }
 
 /** Fills in settings added after a draft or backup was made. */
 export const withDefaults = (s: Site, base: Site): Site => ({
-  ...base, ...s, design: legacyDesign(s.design ?? base.design), profile: { ...base.profile, ...s.profile }, effects: { ...base.effects, ...s.effects }, hero: { ...base.hero, ...s.hero }, seo: { ...base.seo, ...s.seo }, projects: (s.projects ?? base.projects).map((p) => ({ ...p, features: p.features ?? [] })), headings: { ...base.headings, ...s.headings }, story: { ...base.story, ...s.story }, contact: { ...base.contact, ...s.contact },
+  ...base, ...s, design: legacyDesign(s.design ?? base.design), profile: { ...base.profile, ...s.profile }, effects: { ...base.effects, ...s.effects }, hero: { ...base.hero, ...s.hero }, seo: { ...base.seo, ...s.seo }, projects: (s.projects ?? base.projects).map((p) => ({ ...p, features: p.features ?? [], contributions: p.contributions ?? [], dates: p.dates ?? '', company: p.company ?? '', overview: p.overview ?? '' })), headings: { ...base.headings, ...s.headings }, story: { ...base.story, ...s.story }, contact: { ...base.contact, ...s.contact },
 })
 const zoneOk = (z: string) => { try { new Intl.DateTimeFormat('en', { timeZone: z }); return !!z } catch { return false } }
 
@@ -72,7 +86,7 @@ export function clean(site: Site): Site {
   const lines = (a: string[]) => a.map((x) => x.trim()).filter(Boolean)
   return {
     ...site, ticker: lines(site.ticker), seo: { ...site.seo, keywords: lines(site.seo.keywords ?? []) }, hero: { ...site.hero, phrases: lines(site.hero.phrases), keywords: lines(site.hero.keywords) }, chat: { ...site.chat, suggestions: lines(site.chat.suggestions) },
-    projects: site.projects.map((p) => ({ ...p, stack: lines(p.stack), features: lines(p.features ?? []) })),
+    projects: site.projects.map((p) => ({ ...p, stack: lines(p.stack), features: lines(p.features ?? []), contributions: lines(p.contributions ?? []) })),
     experience: site.experience.map((e) => ({ ...e, tech: lines(e.tech ?? []), points: lines(e.points) })),
     stack: site.stack.map((g) => ({ ...g, items: lines(g.items) })),
     story: { ...site.story, steps: site.story.steps.map((s) => ({ ...s, tech: lines(s.tech ?? []) })) },
@@ -88,7 +102,7 @@ export function validate(s: Site): string[] {
   const file = (v: string, label: string) => { if (v && !isUpload(v) && !safeUrl(v)) out.push(`${label} is not a valid file or link`) }
   need(s.profile.name, 'Your name'); if (s.seo.url && !/^https:\/\/[^\s/]+\.[^\s/]+\/?$/.test(s.seo.url)) out.push('Site address must look like https://www.example.com'); need(s.profile.headline, 'Headline'); need(s.seo.title, 'Browser title')
   if (!/^\S+@\S+\.\S+$/.test(s.profile.email)) out.push('Email address is not valid')
-  link(s.profile.github, 'GitHub link'); link(s.profile.linkedin, 'LinkedIn link'); file(s.profile.cv, 'Resume')
+  link(s.profile.github, 'GitHub link'); link(s.profile.linkedin, 'LinkedIn link'); link(s.profile.instagram ?? '', 'Instagram link'); file(s.profile.cv, 'Resume')
   if (s.profile.repo && !/^[\w.-]+\/[\w.-]+$/.test(s.profile.repo)) out.push('Repository must look like owner/name')
   s.projects.forEach((p, i) => {
     const n = p.name || `Project ${i + 1}`
@@ -103,6 +117,7 @@ export function validate(s: Site): string[] {
   })
   s.moreWork.forEach((m, i) => { need(m.name, `More work ${i + 1} name`); link(m.live, `${m.name}: live link`); file(m.image, `${m.name}: image`) })
   s.experience.forEach((e, i) => need(e.role, `Experience ${i + 1} role`))
+  if (!(layouts as readonly string[]).includes(s.design.layout ?? 'classic')) out.push('Choose a layout')
   s.stack.forEach((g, i) => need(g.group, `Skill group ${i + 1} name`))
   const known = (name: string, label: string) => { if (name && !s.projects.some((p) => p.name === name)) out.push(`${label}: there is no featured project called "${name}"`) }
   known(s.story.project, 'Scroll story')

@@ -140,3 +140,50 @@
 .pad-btn:active { transform: scale(0.93); }
 .pad-special { width: 64px; height: 64px; font-size: 0.72rem; background: radial-gradient(circle at 35% 30%, #c4b5fd, #7c3aed); box-shadow: 0 0 20px -4px #7c3aed, inset 0 -4px 10px #0006; }
 .pad-btn:disabled { opacity: 0.38; }
+
+/* Ring Run card preview: a blue track running away, a pink block, a ring and a chrome ball */
+.pv-run { overflow: hidden; background: linear-gradient(#0b1a4a, #3b6fd8 60%, #2b4aa8 60%); }
+.pv-run .rail { position: absolute; bottom: 0; width: 5px; height: 62%; background: #c9d4ea; transform-origin: bottom; }
+.pv-run .l { left: 34%; transform: rotate(-24deg); } .pv-run .r { right: 34%; transform: rotate(24deg); }
+.pv-run .blk { position: absolute; left: 53%; bottom: 36%; width: 26px; height: 20px; border-radius: 3px; background: #ff4fa3; box-shadow: 0 0 14px #ff4fa3; }
+.pv-run .rg { position: absolute; left: 40%; bottom: 44%; width: 26px; height: 26px; border: 3px solid #6fd8ff; border-radius: 50%; box-shadow: 0 0 12px #6fd8ff; }
+.pv-run .ball { position: absolute; left: 50%; bottom: 10px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #9fb0d6 60%, #4b5b86); box-shadow: 0 6px 10px #0006; }
+[data-motion='full'] .pv-run .blk, [data-motion='full'] .pv-run .rg { animation: runin 1.8s ease-in infinite; }
+[data-motion='full'] .pv-run .ball { animation: sway 4s ease-in-out infinite; }
+@keyframes runin { from { transform: translateY(-24px) scale(0.5); opacity: 0.4; } to { transform: translateY(26px) scale(1.2); opacity: 1; } }
+
+/* Last One Standing card preview: dusk mountains, a pagoda, a prayer flag and a person walking in */
+.pv-royale { overflow: hidden; background: linear-gradient(#2b2f63, #f3a475 62%, #5f7a3c 62%); }
+.pv-royale i { position: absolute; bottom: 38%; width: 46%; height: 52%; background: linear-gradient(160deg, #8a8794, #4b4857); clip-path: polygon(0 100%, 28% 22%, 50% 55%, 76% 8%, 100% 100%); }
+.pv-royale .m1 { left: -8%; } .pv-royale .m2 { right: -10%; transform: scaleX(-1); }
+.pv-royale .pagoda { left: 47%; width: 18px; height: 34px; bottom: 36%; background: #c4452f; clip-path: polygon(50% 0, 100% 36%, 80% 36%, 92% 66%, 74% 66%, 82% 100%, 18% 100%, 26% 66%, 8% 66%, 20% 36%, 0 36%); }
+.pv-royale .flag { position: absolute; left: 30%; bottom: 40%; width: 22px; height: 12px; background: linear-gradient(90deg, #2f6fd0 25%, #f1f1f1 25% 50%, #d33b2f 50% 75%, #f0c229 75%); }
+.pv-royale .me { position: absolute; bottom: 8px; left: 50%; width: 14px; height: 30px; margin-left: -7px; border-radius: 7px 7px 3px 3px; background: #1f9d8a; box-shadow: 0 5px 8px #0006; }
+[data-motion='full'] .pv-royale .me { animation: sway 4.6s ease-in-out infinite; }
+[data-motion='full'] .pv-royale .flag { animation: stroll 2.4s ease-in-out infinite alternate; }
+
+/* Last One Standing: the screen edge turns red for a moment when you are hurt. */
+.royale-hurt { animation: royale-hurt 0.45s ease-out forwards; }
+@keyframes royale-hurt { from { opacity: 1; } to { opacity: 0; } }
+
+/* Pagoda card preview: a dusk sky, a moon, hills, and floors stacked on stone steps while the next one slides */
+.pv-pagoda { overflow: hidden; background: linear-gradient(#534070, #93709c 55%, #f2c7a5); }
+.pv-pagoda .moon { position: absolute; top: 16px; right: 18%; width: 26px; height: 26px; border-radius: 50%; background: #fff0cf; box-shadow: 0 0 0 10px #fff0cf24; }
+.pv-pagoda .hill { position: absolute; bottom: 0; left: -5%; width: 110%; height: 50px; background: #6f5392; clip-path: polygon(0 100%, 0 55%, 14% 30%, 28% 60%, 44% 18%, 60% 55%, 76% 25%, 90% 50%, 100% 35%, 100% 100%); }
+.pv-pagoda .steps { position: absolute; bottom: 0; left: 50%; width: 100px; height: 14px; margin-left: -50px; background: #b5684b; border-top: 3px solid #8f4b35; }
+.pv-pagoda b { position: absolute; left: 50%; height: 15px; border-top: 2px solid #f2c15f; border-radius: 7px 7px 0 0 / 4px 4px 0 0; background: linear-gradient(#c4603f 0 5px, transparent 5px), repeating-linear-gradient(90deg, #8f4b35 0 4px, #ffd68a 4px 9px, #8f4b35 9px 12px); }
+.pv-pagoda .f1 { bottom: 14px; width: 72px; margin-left: -36px; }
+.pv-pagoda .f2 { bottom: 29px; width: 64px; margin-left: -30px; }
+.pv-pagoda .f3 { bottom: 44px; width: 56px; margin-left: -28px; }
+.pv-pagoda .f4 { bottom: 66px; width: 56px; margin-left: -28px; }
+[data-motion='full'] .pv-pagoda .f4 { animation: sway 3.2s ease-in-out infinite; }
+
+/* Pagoda: the game's own buttons and key caps */
+.pagoda-canvas { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.pagoda-main { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 1.6rem; border-radius: 12px; font-weight: 600; color: #fff8ef; background: #b9522f; transition: background 0.15s, transform 0.12s; }
+.pagoda-main:hover { background: #a3461f; }
+.pagoda-main:active { transform: scale(0.97); }
+.pagoda-main:focus-visible { outline: 3px solid #2e2038; outline-offset: 3px; }
+.pagoda-btn { min-height: 46px; border-radius: 12px; font-weight: 600; }
+.pagoda-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.pagoda-key { display: inline-grid; place-items: center; min-width: 2rem; height: 1.8rem; margin-right: 0.25rem; padding: 0 0.5rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--raise); color: var(--ink); font: 600 0.8rem/1 Figtree, system-ui, sans-serif; }

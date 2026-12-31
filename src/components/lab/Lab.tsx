@@ -1,7 +1,7 @@
+import Link from 'next/link'
 import { useEffect, useRef, useState, type ComponentType, type KeyboardEvent } from 'react'
 import { motion } from 'motion/react'
 import { headings, lab, projects, type LabDemo } from '../../content'
-import { breakdown } from '../../lib/actions'
 import { setMoodSource } from '../../lib/avatarMood'
 import { play } from '../../lib/sound'
 import { Icon } from '../Icon'
@@ -11,10 +11,11 @@ import { FormBuilder } from './FormBuilder'
 import { FormMapping } from './FormMapping'
 import { KycFlow } from './KycFlow'
 import { Valuation } from './Valuation'
+import { MotionPrefs } from '../MotionPrefs'
 
 const demos: Record<LabDemo['demo'], ComponentType> = { kyc: KycFlow, mapping: FormMapping, valuation: Valuation, builder: FormBuilder, cache: CacheRace }
 
-export function Lab() {
+function LabInner() {
   const ref = useRef<HTMLElement>(null)
   const [index, setIndex] = useState(0)
   useEffect(() => {
@@ -47,10 +48,15 @@ export function Lab() {
             {item.project && <h4 className="text-[1.15rem] font-semibold text-ink">In {item.project}</h4>}
             {project && <p className="mt-1">{project.summary}</p>}
             <ul className="mt-6 grid gap-4">{item.points.map((p) => <li key={p} className="flex gap-3 text-ink"><span className="mt-0.5 text-accent"><Icon name="check" size={18} /></span>{p}</li>)}</ul>
-            {project && <button type="button" className="btn mt-7" onClick={() => { play('open'); breakdown.set(project.name) }}>How it was built</button>}
+            {project && <Link href={`/projects/${project.id}`} className="btn mt-7" onClick={() => play('open')}>How it was built</Link>}
           </aside>
         </motion.div>
       </Reveal>
     </section>
   )
+}
+
+/** Wrapped so its animations respect visitors who reduce motion. */
+export function Lab() {
+  return <MotionPrefs><LabInner /></MotionPrefs>
 }

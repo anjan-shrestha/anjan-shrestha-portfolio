@@ -13,7 +13,8 @@
     "avatar": "node scripts/build-avatar.mjs",
     "logos": "node scripts/build-logos.mjs",
     "build:deploy": "node scripts/pulse.mjs && npm run build",
-    "measure": "node scripts/measure-bundle.mjs"
+    "measure": "node scripts/measure-bundle.mjs",
+    "cv-preview": "node scripts/build-cv-preview.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

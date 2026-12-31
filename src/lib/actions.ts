@@ -8,8 +8,6 @@ import { play } from './sound'
 export const toast = createStore<{ id: number; text: string } | null>(null)
 export const paletteOpen = createStore(false)
 export const flash = createStore(0)
-/** Name of the project whose breakdown is open. */
-export const breakdown = createStore('')
 
 let timer: ReturnType<typeof setTimeout> | undefined
 export function showToast(text: string) {

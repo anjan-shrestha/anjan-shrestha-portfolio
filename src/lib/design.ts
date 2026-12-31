@@ -27,7 +27,7 @@ export function designCss(d: Design, e: Effects) {
     + themeNames.map((t) => themeCss(t, d.colors[t], clamp(e.glow, 0, 60))).join('')
 }
 export const designAttrs = (e: Effects) => ({
-  'data-bg': e.background, 'data-spot': e.spotlight ? 'on' : 'off', 'data-glass': e.glass ? 'on' : 'off', 'data-headline': e.headline ? 'on' : 'off',
+  'data-bg': e.background, 'data-spot': e.spotlight ? 'on' : 'off', 'data-glass': e.glass ? 'on' : 'off', 'data-headline': e.headline ? 'on' : 'off', 'data-reveal': e.reveal ? 'on' : 'off',
 })
 export function applyDesign(d: Design, e: Effects) {
   let el = document.getElementById('design')

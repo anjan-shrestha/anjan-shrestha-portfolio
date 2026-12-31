@@ -1,12 +1,13 @@
+import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { effects, projects, story } from '../content'
-import { breakdown } from '../lib/actions'
 import { useReduced } from '../lib/preferences'
 import { play, playStep } from '../lib/sound'
 import { Icon } from './Icon'
 import { Logo } from './Logo'
 import { Reveal } from './Reveal'
+import { MotionPrefs } from './MotionPrefs'
 
 const Line = ({ w, on }: { w: string; on?: boolean }) => <span className="block h-2.5 rounded-full transition-colors duration-500" style={{ width: w, background: on ? 'var(--accent)' : 'var(--line)' }} />
 const fields = ['Full name', 'Client code', 'Address']
@@ -42,12 +43,12 @@ function Intro() {
     <Reveal side="left" className="wrap pt-24 lg:pt-32">
       <h2 className="title max-w-[18ch]">{story.title}</h2>
       {story.intro && <p className="mt-5 max-w-[60ch] text-[1.1rem]">{story.intro}</p>}
-      {project && <button type="button" className="btn mt-7" onClick={() => { play('open'); breakdown.set(project.name) }}>See how {project.name} is built</button>}
+      {project && <Link href={`/projects/${project.id}`} className="btn mt-7" onClick={() => play('open')}>See how {project.name} is built</Link>}
     </Reveal>
   )
 }
 
-export function Story() {
+function StoryInner() {
   const ref = useRef<HTMLElement>(null)
   const reduced = useReduced()
   const [stage, setStage] = useState(0)
@@ -101,4 +102,9 @@ export function Story() {
       </section>
     </>
   )
+}
+
+/** Wrapped so its animations respect visitors who reduce motion. */
+export function Story() {
+  return <MotionPrefs><StoryInner /></MotionPrefs>
 }

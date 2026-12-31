@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { motion } from 'motion/react'
 import { checkContact, MAX_MESSAGE, type ContactErrors, type ContactFields } from '../server/shared'
 import { contact, headings, site } from '../content'
 import { copyEmail } from '../lib/actions'
 import { wave } from '../lib/avatarMood'
 import { play } from '../lib/sound'
-import { Icon } from './Icon'
-import { DotField } from './lab/DotField'
+import { Icon, type IconName } from './Icon'
+import { Presence } from './Presence'
+import { useZoneTime } from '../lib/clock'
 import { Reveal } from './Reveal'
 
 const empty: ContactFields = { name: '', email: '', company: '', topic: '', message: '' }
@@ -49,11 +49,11 @@ export function ContactForm() {
   const optional = <span className="text-body"> (optional)</span>
 
   if (state === 'sent') return (
-    <motion.div ref={done} tabIndex={-1} role="status" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="grid h-full min-h-[380px] content-center justify-items-start gap-4 outline-none">
+    <div ref={done} tabIndex={-1} role="status" className="pop-in grid h-full min-h-[380px] content-center justify-items-start gap-4 outline-none">
       <span className="grid size-14 place-items-center rounded-full bg-fill text-on-fill"><Icon name="check" size={28} /></span>
       <p className="text-[1.6rem] font-semibold tracking-tight text-ink">Message sent</p><p className="max-w-[44ch]">{contact.thanks}</p>
       <button type="button" className="btn mt-2" onClick={() => setState('idle')}>Write another</button>
-    </motion.div>
+    </div>
   )
   return (
     <form ref={form} onSubmit={(e) => void submit(e)} noValidate className="grid gap-5" aria-label="Contact form">
@@ -78,30 +78,85 @@ export function ContactForm() {
   )
 }
 
-const clock = () => new Intl.DateTimeFormat('en-GB', { timeZone: contact.timeZone, hour: '2-digit', minute: '2-digit' }).format(new Date())
+/** The time where you are. Filled in by the browser, so it is always the visitor's real moment and never the time the page was built. */
 export function LocalTime() {
-  const [now, setNow] = useState(clock)
-  useEffect(() => { const id = setInterval(() => setNow(clock()), 15_000); return () => clearInterval(id) }, [])
-  // The server and the browser can be a minute apart, so the clock text may differ on first load.
-  return <time suppressHydrationWarning>{now}</time>
+  const now = useZoneTime(contact.timeZone)
+  return <time suppressHydrationWarning>{now?.time ?? '\u00a0'}</time>
+}
+
+/** A short, readable form of a profile link, e.g. "@name". */
+export function handle(url: string) {
+  try {
+    const u = new URL(url)
+    const path = u.pathname.replace(/\/+$/, '').split('/').filter(Boolean)
+    // LinkedIn adds a number to most profile addresses, e.g. /in/anjan-shrestha-582496310. The name alone reads better.
+    if (/linkedin\./.test(u.hostname)) return path.length ? `in/${path.slice(-1)[0].replace(/-\d{5,}$/, '')}` : 'LinkedIn'
+    return path.length ? `@${path[0]}` : u.hostname.replace(/^www\./, '')
+  } catch { return url }
+}
+
+type Channel = { label: string; text: string; href: string; icon: IconName; download?: boolean }
+export const channels = (): Channel[] => [
+  ...(site.linkedin ? [{ label: 'LinkedIn', text: handle(site.linkedin), href: site.linkedin, icon: 'linkedin' as const }] : []),
+  ...(site.instagram ? [{ label: 'Instagram', text: handle(site.instagram), href: site.instagram, icon: 'instagram' as const }] : []),
+  ...(site.github ? [{ label: 'GitHub', text: handle(site.github), href: site.github, icon: 'github' as const }] : []),
+  ...(site.cv ? [{ label: 'Resume', text: 'Download PDF', href: site.cv, icon: 'file' as const, download: true }] : []),
+]
+
+/** Where you are, the time there, and whether you are likely to reply soon. */
+function Clock() {
+  const now = useZoneTime(contact.timeZone)
+  return (
+    <div className="card flex items-center gap-4 p-5">
+      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-raise text-accent"><Icon name="clock" size={22} /></span>
+      <div className="min-w-0">
+        <p className="font-mono text-[1.5rem] leading-none text-ink" suppressHydrationWarning>{now?.time ?? '\u00a0'}</p>
+        <p className="mt-1.5 text-[0.92rem]" suppressHydrationWarning>{site.location}{now && ` · ${now.offset}`}</p>
+        <p className="mt-0.5 text-[0.92rem] text-ink" suppressHydrationWarning>{!now ? '\u00a0' : now.awake ? 'Working hours here. I usually reply the same day.' : 'It is night here. I will reply in the morning.'}</p>
+      </div>
+    </div>
+  )
 }
 
 export function Contact() {
-  const row = 'flex min-h-11 items-center gap-3 text-ink'
+  const links = channels()
   return (
     <section id="contact" tabIndex={-1} className="wrap pt-24 pb-16 lg:py-28">
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
-        <Reveal side="left" className="flex flex-col">
-          <h2 className="title max-w-[12ch]">{headings.contact}</h2>
-          <p className="mt-5 max-w-[46ch] text-[1.1rem]">{contact.intro}</p>
-          <div className="mt-7 grid justify-items-start">
-            <button type="button" className={`${row} max-w-full text-left hover:text-accent`} onClick={() => void copyEmail()} aria-label={`Copy email address ${site.email}`}><Icon name="copy" /><span className="min-w-0 break-words">{site.email}</span></button>
-            <p className={row}><Icon name="pin" />{site.location}</p>
-            <p className={row}><Icon name="clock" /><span><LocalTime /> my time</span></p>
+      <Reveal side="left" className="max-w-[60ch]">
+        <p className="eyebrow">Contact</p>
+        <h2 className="title mt-4">{headings.contact}</h2>
+        <p className="mt-5 text-[1.1rem]">{contact.intro}</p>
+        <p className="mt-5 inline-flex items-center gap-2.5 rounded-full border border-line bg-card py-1.5 pr-4 pl-1.5 text-[0.94rem] text-ink">
+          <span className="relative"><img src="/images/nav-portrait.webp" alt="" width={28} height={28} className="size-7 rounded-full object-cover" /><Presence /></span>{site.status}
+        </p>
+      </Reveal>
+      <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_1.25fr] lg:gap-8">
+        <Reveal side="left" className="grid content-start gap-4">
+          <div className="card p-5 sm:p-6">
+            <p className="flex items-center gap-2 text-[0.8rem] tracking-widest uppercase"><Icon name="mail" size={16} />Email, the quickest way</p>
+            <p className="mt-2 text-[clamp(1.15rem,2.4vw,1.45rem)] font-semibold break-all text-ink">{site.email}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <a className="btn btn-fill" href={`mailto:${site.email}`}><Icon name="mail" size={17} />Write an email</a>
+              <button type="button" className="btn" onClick={() => void copyEmail()} aria-label={`Copy email address ${site.email}`}><Icon name="copy" size={17} />Copy</button>
+            </div>
           </div>
-          <div className="card mt-8 min-h-[180px] flex-1 overflow-hidden max-lg:hidden"><DotField /></div>
+          {links.length > 0 && <ul className="grid gap-3 sm:grid-cols-2" aria-label="Find me elsewhere">
+            {links.map((c) => (
+              <li key={c.label}><a href={c.href} {...(c.download ? { download: true } : { target: '_blank', rel: 'noreferrer' })} onClick={() => play('tap')}
+                className="card group flex h-full items-center gap-3 p-4 transition-colors hover:border-edge">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-raise text-ink transition-colors group-hover:text-accent"><Icon name={c.icon} size={20} /></span>
+                <span className="min-w-0 flex-1"><span className="block font-semibold text-ink">{c.label}</span><span className="block truncate text-[0.9rem]">{c.text}</span></span>
+                <span className="text-accent transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"><Icon name="arrow" size={16} /></span>
+              </a></li>
+            ))}
+          </ul>}
+          <Clock />
         </Reveal>
-        <Reveal side="right"><div className="card h-full p-6 sm:p-8"><ContactForm /></div></Reveal>
+        <Reveal side="right"><div className="card h-full p-6 sm:p-8">
+          <h3 className="text-[1.35rem] font-semibold tracking-tight">Send a message</h3>
+          <p className="mt-1 mb-6 text-[0.95rem]">It comes straight to my inbox.</p>
+          <ContactForm />
+        </div></Reveal>
       </div>
     </section>
   )

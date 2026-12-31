@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { toast } from '../lib/actions'
 import { Icon } from './Icon'
+import { MotionPrefs } from './MotionPrefs'
 
-export function Toast() {
+function ToastInner() {
   const t = toast.use()
   return (
     <div role="status" className="no-print pointer-events-none fixed inset-x-4 bottom-6 z-50 flex justify-center">
@@ -16,4 +17,9 @@ export function Toast() {
       </AnimatePresence>
     </div>
   )
+}
+
+/** Wrapped so its animations respect visitors who reduce motion. */
+export function Toast() {
+  return <MotionPrefs><ToastInner /></MotionPrefs>
 }

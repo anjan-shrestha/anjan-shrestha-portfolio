@@ -6,8 +6,8 @@ const H2 = ({ children }: { children: string }) => <h2 className="mt-12 mb-4 tex
 
 export function RecruiterView() {
   const rows = [
-    ...projects.map((p) => ({ name: p.name, text: p.summary, role: p.role, stack: p.stack.join(', '), live: p.live })),
-    ...moreWork.map((m) => ({ name: m.name, text: m.text, role: '', stack: '', live: m.live })),
+    ...projects.map((p) => ({ name: p.name, text: p.summary, role: p.role, stack: p.stack.join(', '), live: p.live, page: `/projects/${p.id}` })),
+    ...moreWork.map((m) => ({ name: m.name, text: m.text, role: '', stack: '', live: m.live, page: '' })),
   ]
   return (
     <div className="wrap max-w-[980px] pt-28 pb-20 print:pt-0 print:pb-0">
@@ -32,7 +32,7 @@ export function RecruiterView() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.name} className="keep border-b border-line max-md:block max-md:py-4 md:[&>*]:py-3 md:[&>*]:pr-5 md:[&>*]:align-top max-md:[&>*]:block">
-                <th scope="row" className="font-semibold text-ink md:w-[24%]">{r.name}{r.live && <a className="link block w-fit font-normal" href={r.live} target="_blank" rel="noreferrer">Live site</a>}</th>
+                <th scope="row" className="font-semibold text-ink md:w-[24%]">{r.page ? <a className="hover:text-accent" href={r.page}>{r.name}</a> : r.name}{r.live && <a className="link block w-fit font-normal" href={r.live} target="_blank" rel="noreferrer">Live site</a>}</th>
                 <td className="md:w-[32%]">{r.text}</td><td className="md:w-[22%]">{r.role}</td><td>{r.stack}</td>
               </tr>
             ))}

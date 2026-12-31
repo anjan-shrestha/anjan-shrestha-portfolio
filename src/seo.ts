@@ -1,7 +1,7 @@
 // Search and sharing information for every route. It reads content/site.json, so editing the site in /admin updates it too.
 import type { Metadata, Viewport } from 'next'
 import raw from '../content/site.json'
-import { sections, type Page, type Section, type Site } from './schema'
+import { sections, type Page, type Project, type Section, type Site } from './schema'
 
 const site = raw as unknown as Site
 const { profile, seo } = site
@@ -30,7 +30,8 @@ export const baseMetadata: Metadata = {
   openGraph: { ...shared, title: seo.title, description: seo.description, url: siteUrl },
   twitter: { card: 'summary_large_image', title: seo.title, description: seo.description, images: [image.url] },
   formatDetection: { telephone: false, email: false, address: false },
-  icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }] },
+  // Your photo, shown beside the page title in browser tabs and as the icon when the site is saved to a phone.
+  icons: { icon: [{ url: '/icon-32.png', sizes: '32x32', type: 'image/png' }, { url: '/icon-96.png', sizes: '96x96', type: 'image/png' }], apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }] },
   // Set GOOGLE_SITE_VERIFICATION and BING_SITE_VERIFICATION in the host's settings to prove you own the site.
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION, other: process.env.BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } : undefined },
 }
@@ -88,7 +89,7 @@ export const jsonLdString = (page?: Pick<Page, 'slug' | 'title' | 'intro'>) => J
 /** Titles and descriptions for the main pages. Written for search: they say what the page holds and name the person. */
 export const sectionInfo: Record<Section, { title: string; description: string }> = {
   projects: { title: 'Projects', description: `Software projects by ${profile.name}: banking process automation, investment management, broker and core banking systems, built with React, TypeScript and modern web tools.` },
-  playground: { title: 'Playground: Browser Games', description: `Play Canyon Flight and Last Stand in 3D, plus Sky Strike, Neon Dash, Logical Mind, Memory Master, Action Rush and Code Breaker. Interactive games built by ${profile.name}, with scores kept on your device.` },
+  playground: { title: 'Playground: Browser Games', description: `Play Canyon Flight, Last Stand, Ring Run and Last One Standing in 3D, plus Sky Strike and Neon Dash. Interactive games built by ${profile.name}, with scores kept on your device.` },
   lab: { title: 'Lab: Interactive Demos', description: `Interactive engineering demos by ${profile.name}: account opening flows, form mapping, live portfolio valuation and caching, explained step by step.` },
   experience: { title: 'Experience and Skills', description: `Work experience, skills and education of ${profile.name}, ${profile.role}. Technologies include ${[...new Set(site.stack.flatMap((g) => g.items))].slice(0, 8).join(', ')}.` },
   contact: { title: 'Contact', description: `Get in touch with ${profile.name}, ${profile.role} based in ${profile.location}. Send a message about projects, jobs or collaboration.` },
@@ -97,3 +98,7 @@ export const sectionPage = (s: Section) => ({ slug: s, title: sectionInfo[s].tit
 export const sectionMetadata = (s: Section): Metadata => pageMetadata(sectionPage(s))
 /** Main pages that are switched on (Playground and Lab can be turned off in the editor). */
 export const activeSections = () => sections.filter((s) => (s !== 'playground' || site.effects.playground) && (s !== 'lab' || site.effects.lab))
+
+/** A project page, as search engines see it. */
+export const projectPage = (p: Project) => ({ slug: `projects/${p.id}`, title: p.name, intro: [p.summary, p.role && `My part: ${p.role}.`, p.stack.length && `Built with ${p.stack.slice(0, 5).join(', ')}.`].filter(Boolean).join(' ') })
+export const projectMetadata = (p: Project): Metadata => pageMetadata(projectPage(p))

@@ -8,7 +8,16 @@ import { typingStart, typingStep, type Typing } from '../lib/typing'
 import dynamic from 'next/dynamic'
 import { Icon } from './Icon'
 
-const AvatarCard = dynamic(() => import('./AvatarCard').then((m) => m.AvatarCard), { ssr: false, loading: () => <div className="card mx-auto aspect-[1/1.08] w-full max-w-[480px]" aria-hidden /> })
+// The card needs the browser (WebGL, sizes), so it is drawn there. Until it is, the server sends the same card with the
+// still portrait in it, so the largest image on the page arrives with the HTML and nothing moves when the card takes over.
+const AvatarCard = dynamic(() => import('./AvatarCard').then((m) => m.AvatarCard), {
+  ssr: false,
+  loading: () => (
+    <div className="card relative mx-auto aspect-[1/1.08] w-full max-w-[480px]" style={{ backgroundImage: 'radial-gradient(circle at 50% 55%, var(--glow), transparent 68%)' }}>
+      <img src="/images/avatar-cartoon.webp" width={717} height={777} alt={`Cartoon portrait of ${site.name}`} fetchPriority="high" className="absolute inset-0 h-full w-full object-contain object-bottom" />
+    </div>
+  ),
+})
 
 /** Types, pauses, deletes and moves on. With reduced motion it simply swaps phrases. */
 function useTyping(phrases: string[], reduced: boolean) {
