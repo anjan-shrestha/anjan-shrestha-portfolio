@@ -10,12 +10,12 @@ import { Icon } from './Icon'
  * The page images load only the first time the preview is wanted, so they never slow the page down.
  * Run `npm run cv-preview` after replacing the resume PDF to refresh the images.
  */
-export function ResumeButton({ className = '' }: { className?: string }) {
+export function ResumeButton({ className = '', plain = false }: { className?: string; plain?: boolean }) {
   const [wanted, setWanted] = useState(false)
   const want = () => { if (!wanted) setWanted(true) }
   return (
     <div className={`cv-wrap ${className}`} onPointerEnter={want} onFocus={want}>
-      <a className="btn btn-fill !min-h-10 !px-3.5" href={site.cv} download aria-describedby={pages.length ? 'cv-peek-title' : undefined} onClick={() => play('select')}>
+      <a className={`btn ${plain ? '' : 'btn-fill'} !min-h-10 !px-3.5`} href={site.cv} download aria-describedby={pages.length ? 'cv-peek-title' : undefined} onClick={() => play('select')}>
         <Icon name="file" size={17} />Resume
       </a>
       {pages.length > 0 && (

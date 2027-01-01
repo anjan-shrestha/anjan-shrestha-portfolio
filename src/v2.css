@@ -2,10 +2,10 @@
 html:has(.v2) {
   color-scheme: light;
   --page: #f5f4f5; --card: #ffffff; --line: #e4e2e5; --ink: #0b0b0b; --body: #5a5658;
-  --accent: #0b0b0b; --edge: #b5c7cf; --fill: #0b0b0b; --on-fill: #ffffff; --fill-hover: #2b2b2d;
+  --accent: #1f3f6b; --edge: #9fb4c4; --fill: #0b0b0b; --on-fill: #ffffff; --fill-hover: #2b2b2d;
   --raise: #ecebed; --badge: #efe6d6; --on-badge: #6b4a2c; --glass: rgb(255 255 255 / 0.75); --glow: transparent; --dot: transparent; --bad: #b4321f;
 }
-.v2 { position: relative; isolation: isolate; min-height: 100vh; background: var(--page); }
+.v2 { position: relative; isolation: isolate; min-height: 100vh; background: transparent; }
 .v2 h1, .v2 h2, .v2 h3 { letter-spacing: -0.035em; font-weight: 550; }
 .v2 .btn { border-radius: 999px; }
 .v2 .btn-fill { box-shadow: 0 12px 24px -12px rgb(11 11 11 / 0.6); }
@@ -28,3 +28,94 @@ html[data-motion='full'] .v2-orb { animation: v2-bob calc(7s / var(--speed, 1)) 
 @keyframes v2-bob { to { transform: translateY(-12px); } }
 .v2 summary { list-style: none; cursor: pointer; }
 .v2 summary::-webkit-details-marker { display: none; }
+
+/* ---- Classic editorial system ---- */
+.v2-wrap, .v2 .wrap { width: min(1160px, 100% - 2.5rem); margin-inline: auto; }
+.v2 h1 { letter-spacing: -0.045em; font-weight: 600; }
+/* A fine grid behind the hero, fading out at the edges. */
+.v2-grid { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 64px 64px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 64px 64px;
+  mask: radial-gradient(ellipse 70% 60% at 50% 35%, #000 20%, transparent 75%); opacity: 0.55; }
+.v2-progress { position: fixed; inset: 0 0 auto; z-index: 60; height: 2px; background: var(--ink); transform-origin: 0 50%; }
+.v2-label { display: flex; align-items: center; gap: 0.75rem; font: 600 0.76rem/1 var(--font-code); letter-spacing: 0.18em; text-transform: uppercase; color: var(--body); }
+.v2-label::before { content: ''; width: 1.75rem; height: 1px; background: currentColor; }
+.v2-card { border-radius: 1.6rem; border: 1px solid var(--line); background: var(--card); transition: transform 0.45s cubic-bezier(0.22, 0.7, 0.2, 1), box-shadow 0.45s, border-color 0.3s; }
+.v2-card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--line), var(--ink) 18%); box-shadow: 0 28px 50px -34px rgb(11 11 11 / 0.35); }
+.v2-shot { overflow: hidden; border-radius: 1.6rem; border: 1px solid var(--line); background: var(--raise); box-shadow: 0 40px 70px -48px rgb(11 11 11 / 0.45); }
+.v2-badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.28rem 0.7rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 0.82rem; transition: border-color 0.25s, transform 0.25s; }
+.v2-badge:hover { border-color: var(--ink); transform: translateY(-1px); }
+.v2-skill { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.55rem 0.9rem; border-radius: 0.9rem; border: 1px solid var(--line); background: var(--page); color: var(--ink); font-size: 0.93rem; transition: transform 0.3s cubic-bezier(0.22, 0.7, 0.2, 1), border-color 0.3s, background 0.3s; }
+.v2-skill:hover { transform: translateY(-3px); border-color: var(--ink); background: var(--card); }
+.v2-skill svg { transition: transform 0.4s cubic-bezier(0.22, 0.7, 0.2, 1); }
+.v2-skill:hover svg { transform: scale(1.15) rotate(-6deg); }
+/* Links with an underline that draws in from the left. */
+.v2-link { position: relative; display: inline-flex; align-items: center; gap: 0.35rem; color: var(--ink); font-weight: 500; }
+.v2-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(0.35); transform-origin: left; transition: transform 0.35s cubic-bezier(0.22, 0.7, 0.2, 1); }
+.v2-link:hover::after, .v2-link:focus-visible::after { transform: scaleX(1); }
+.v2-row { transition: padding-left 0.35s cubic-bezier(0.22, 0.7, 0.2, 1), background 0.3s; }
+.v2-row:hover { padding-left: 0.75rem; background: color-mix(in srgb, var(--card) 70%, transparent); }
+.v2 .btn { transition: transform 0.15s, background 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.v2 .btn:active { transform: scale(0.97); }
+.v2-avatar .card { border-radius: 2rem; background: linear-gradient(180deg, #ffffff, #eef1f4); box-shadow: 0 50px 90px -55px rgb(11 11 11 / 0.45); }
+html[data-motion='reduce'] .v2-card, html[data-motion='reduce'] .v2-skill, html[data-motion='reduce'] .v2-row { transition: none; }
+html[data-motion='reduce'] .v2-card:hover, html[data-motion='reduce'] .v2-skill:hover { transform: none; }
+.v2-bar { transition: background 0.35s, border-color 0.35s, backdrop-filter 0.35s; border-bottom: 1px solid transparent; }
+.v2-bar[data-scrolled] { background: rgb(245 244 245 / 0.78); backdrop-filter: blur(14px) saturate(1.2); border-bottom-color: var(--line); }
+.v2 .v2-progress { top: 0; z-index: 61; }
+/* Centre-line timeline. On phones the line runs down the left. */
+.v2-line { position: absolute; top: 0.5rem; bottom: 0.5rem; left: 1rem; width: 1.5px; margin-left: -0.75px; background: var(--line); transform-origin: top; }
+.v2-line-fill { background: var(--ink); }
+.v2-node { position: absolute; top: 0.45rem; left: 1rem; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: var(--page); border: 2px solid var(--ink); z-index: 1; }
+.v2-node[data-now] { background: var(--ink); box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 12%, transparent); }
+@media (min-width: 1024px) { .v2-line, .v2-node { left: 50%; } }
+/* The portrait that pays attention. The turned photos fade by script; the frame tilts a little toward the gaze
+   (--gx, --gy from -1 to 1) and a soft highlight slides the other way, for the angles between the photos. */
+.v2-portrait-stage { perspective: 1100px; }
+.v2-portrait { background: #bbbbbb; box-shadow: 0 50px 90px -55px rgb(11 11 11 / 0.5); transform: rotateY(calc(var(--gx, 0) * 7deg)) rotateX(calc(var(--gy, 0) * -5deg)); transform-style: preserve-3d; will-change: transform; }
+.v2-turn { opacity: 0; will-change: opacity; }
+.v2-portrait-sheen { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 50% at calc(50% - var(--gx, 0) * 30%) calc(25% - var(--gy, 0) * 20%), rgb(255 255 255 / 0.22), transparent 70%); mix-blend-mode: soft-light; }
+.v2-mail { display: inline-block; font-size: clamp(1.5rem, 4.6vw, 3rem); font-weight: 600; letter-spacing: -0.03em; color: var(--ink); background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size 0.5s cubic-bezier(0.22, 0.7, 0.2, 1); word-break: break-all; }
+.v2-mail:hover, .v2-mail:focus-visible { background-size: 100% 2px; }
+.v2-pill { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 0.93rem; transition: border-color 0.25s, transform 0.25s, background 0.25s; }
+.v2-pill:hover { border-color: var(--ink); transform: translateY(-2px); }
+.v2-index { transition: background 0.35s; }
+.v2-index:hover { background: color-mix(in srgb, var(--card) 60%, transparent); }
+
+/* ---- Backdrop: a flowing pastel mesh gradient that takes on each section's colours ---- */
+@property --c1 { syntax: '<color>'; inherits: true; initial-value: #ffd9c2; }
+@property --c2 { syntax: '<color>'; inherits: true; initial-value: #d9ccff; }
+@property --c3 { syntax: '<color>'; inherits: true; initial-value: #c6e4ff; }
+@property --c4 { syntax: '<color>'; inherits: true; initial-value: #ffe9b8; }
+html:has(.v2) body { background: #f6f4f1; }
+.v2-backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #f7f5f2;
+  transition: --c1 1.6s ease, --c2 1.6s ease, --c3 1.6s ease, --c4 1.6s ease; }
+.v2-backdrop[data-scene='top'] { --c1: #ffc9ad; --c2: #cdb9ff; --c3: #b3d8ff; --c4: #ffe09e; }
+.v2-backdrop[data-scene='about'] { --c1: #bfe6ff; --c2: #c9f2e0; --c3: #e3dcff; --c4: #fff1c9; }
+.v2-backdrop[data-scene='work'] { --c1: #dcc2ff; --c2: #ffc2d6; --c3: #c2d6ff; --c4: #ffd9bd; }
+.v2-backdrop[data-scene='experience'] { --c1: #ffe4bf; --c2: #f4d6c6; --c3: #e8e2d2; --c4: #d9e7f2; }
+.v2-backdrop[data-scene='skills'] { --c1: #bff0ea; --c2: #cdd3ff; --c3: #d6f0ff; --c4: #e9dcff; }
+.v2-backdrop[data-scene='contact'] { --c1: #ffd0c7; --c2: #ffe3c2; --c3: #f1d4ef; --c4: #d2e6ff; }
+/* Four soft colour fields. Each is a radial gradient fading to nothing, so no blur filter is needed. */
+.v2-field { position: absolute; width: 74vmax; height: 74vmax; border-radius: 50%; will-change: transform; opacity: 1; filter: saturate(1.25); }
+.v2-f1 { left: -18vmax; top: -22vmax; background: radial-gradient(circle, var(--c1) 0%, transparent 62%); }
+.v2-f2 { right: -20vmax; top: -8vmax; background: radial-gradient(circle, var(--c2) 0%, transparent 62%); }
+.v2-f3 { left: 10vmax; bottom: -30vmax; background: radial-gradient(circle, var(--c3) 0%, transparent 62%); }
+.v2-f4 { right: 0; bottom: -26vmax; width: 55vmax; height: 55vmax; background: radial-gradient(circle, var(--c4) 0%, transparent 62%); }
+/* A slow silk sheen turning across the colours. */
+.v2-sheen { position: absolute; inset: -50%; background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgb(255 255 255 / 0.55) 60deg, transparent 130deg, rgb(255 255 255 / 0.35) 220deg, transparent 300deg); mix-blend-mode: soft-light; will-change: transform; }
+.v2-grain { position: absolute; inset: 0; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+html[data-motion='full'] .v2-f1 { animation: v2-flow-a calc(26s / var(--speed, 1)) ease-in-out infinite alternate; }
+html[data-motion='full'] .v2-f2 { animation: v2-flow-b calc(32s / var(--speed, 1)) ease-in-out infinite alternate; }
+html[data-motion='full'] .v2-f3 { animation: v2-flow-c calc(28s / var(--speed, 1)) ease-in-out infinite alternate; }
+html[data-motion='full'] .v2-f4 { animation: v2-flow-b calc(36s / var(--speed, 1)) ease-in-out infinite alternate-reverse; }
+html[data-motion='full'] .v2-sheen { animation: v2-turn calc(60s / var(--speed, 1)) linear infinite; }
+@keyframes v2-flow-a { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(18vmax, 10vmax, 0) scale(1.15); } 100% { transform: translate3d(6vmax, 24vmax, 0) scale(0.95); } }
+@keyframes v2-flow-b { 0% { transform: translate3d(0, 0, 0) scale(1.05); } 50% { transform: translate3d(-16vmax, 14vmax, 0) scale(0.9); } 100% { transform: translate3d(-6vmax, -8vmax, 0) scale(1.12); } }
+@keyframes v2-flow-c { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(14vmax, -16vmax, 0) scale(1.1); } 100% { transform: translate3d(-12vmax, -6vmax, 0) scale(1); } }
+@keyframes v2-turn { to { transform: rotate(360deg); } }
+/* The hero's clouds were a lighter version of this; the backdrop replaces them. */
+.v2 .v2-cloud { display: none; }
+/* While a game is open the backdrop rests. */
+html[data-playing] .v2-field, html[data-playing] .v2-sheen { animation: none !important; }
+.v2-bar[data-scrolled] { background: rgb(246 245 242 / 0.8); }

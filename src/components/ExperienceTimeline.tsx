@@ -115,7 +115,12 @@ export function ExperienceTimeline() {
   const groups = groupByCompany(experience, now)
   const rows = yearRows(groups.map((g) => ({ role: '', company: g.company, dates: g.dates })), now)
   const reduced = useReduced()
-  const still = reduced || !effects.reveal
+  // The server cannot know a visitor's motion setting, so the first draw is always the animated version, matching the
+  // server's HTML. Right after, visitors who reduce motion (or when scroll effects are off) get the still timeline.
+  // Switching before that point left the server's hidden styles in place, and the entries stayed invisible.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const still = mounted && (reduced || !effects.reveal)
   const wrap = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: wrap, offset: ['start 60%', 'end 60%'] })
   const grow = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 })
