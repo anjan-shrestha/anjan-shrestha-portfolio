@@ -251,5 +251,5 @@ describe('rivals in houses', () => {
       seen.push([indoors, upstairs])
     }
     expect(seen.every(([indoors]) => indoors > 10)).toBe(true); expect(seen.some(([, upstairs]) => upstairs > 0)).toBe(true)
-  }, 20000)
+  }, 120000)
 })

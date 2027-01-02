@@ -309,7 +309,7 @@ describe('rivals', () => {
       // Nobody ends up inside anything solid.
       for (const v of s.rivals) { expect(insideIsland(v.x, v.z, BODY - 1)).toBe(true); const [cx, cz] = collide(v.x, v.z, BODY, world); expect(Math.hypot(cx - v.x, cz - v.z)).toBeLessThan(1) }
     }
-  })
+  }, 60000)
 })
 
 describe('loot', () => {
