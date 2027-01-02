@@ -2,7 +2,10 @@
  * The island for Last One Standing, copied from the original's map. The original measures from the top-left
  * corner (x right, y down, 0 to 2400). Here the middle of the island is 0,0: x runs east and z runs south,
  * so a point (x, y) on the original map is (x - 1200, y - 1200) here. A person is 72 tall.
+ * The houses are larger than on the original map and moved a little, so there is room for people inside them.
  */
+import { COTTAGE, DOOR_TALL, DOOR_WIDE, HOUSE, STEP_UP, STOREY, blocks, cottage, house, stairsAt, type Door, type Home, type Spot, type Window } from './houses'
+
 export const WORLD = 2400
 export const HALF = WORLD / 2
 /** The sea around the island, and how round its corners are. */
@@ -12,14 +15,17 @@ export const CORNER = 420
 export const LAND = HALF - SHORE
 export const PERSON = 72
 export const BODY = 16
-export const HOUSE_HEIGHT = 92
+/** The height of one floor. Houses have one or two. */
+export const HOUSE_HEIGHT = STOREY
 export const WALL_HEIGHT = 82
 
 export type Place = { name: string; x: number; z: number; r: number }
-export type Box = { x: number; z: number; hw: number; hd: number; h: number; kind: 'house' | 'wall' | 'pagoda'; roof: number }
+export type Box = { x: number; z: number; hw: number; hd: number; h: number; kind: 'house' | 'wall' | 'pagoda'; roof: number
+  /** What is inside. A house without it is solid. */
+  home?: Home }
 export type Disc = { x: number; z: number; r: number; kind: 'tree' | 'pine' | 'rock' | 'lake' | 'bush' | 'flower' | 'patch' }
 /** `discs` is everything round that stops people: trees, rocks and lakes. Bushes stop nothing, they only hide. */
-export type World = { boxes: Box[]; discs: Disc[]; bushes: Disc[]; lakes: Disc[]; flowers: Disc[]; patches: Disc[]; paths: [number, number][][] }
+export type World = { doors?: (Door & { home: number })[]; chests?: Spot[]; boxes: Box[]; discs: Disc[]; bushes: Disc[]; lakes: Disc[]; flowers: Disc[]; patches: Disc[]; paths: [number, number][][] }
 
 // ---------- The original map, in its own numbers
 
@@ -52,29 +58,18 @@ const places = [
 /** The pagoda in the middle. It is solid, like the houses. */
 const temple: R = { x: 1110, y: 1090, w: 180, h: 180 }
 
-const houses: (R & { roof: number })[] = [
+/** `floors` is 1 for a cottage and 2 for a house. `flip` mirrors the rooms. */
+const small = (x: number, y: number, roof: number, flip = false) => ({ x, y, w: COTTAGE.w, h: COTTAGE.h, roof, floors: 1, flip })
+const large = (x: number, y: number, roof: number, flip = false) => ({ x, y, w: HOUSE.w, h: HOUSE.h, roof, floors: 2, flip })
+const houses = [
   // Old Bazaar: two rows with a lane between them.
-  { x: 290, y: 350, w: 130, h: 110, roof: 0 },
-  { x: 455, y: 330, w: 110, h: 130, roof: 1 },
-  { x: 605, y: 360, w: 140, h: 100, roof: 2 },
-  { x: 280, y: 570, w: 120, h: 130, roof: 2 },
-  { x: 450, y: 580, w: 150, h: 105, roof: 0 },
-  { x: 650, y: 565, w: 105, h: 125, roof: 1 },
+  small(250, 300, 0), small(490, 290, 1, true), small(730, 280, 2), small(220, 580, 2, true), large(460, 575, 0), small(770, 640, 1),
   // Tea Garden, Farm, Riverside.
-  { x: 2030, y: 300, w: 130, h: 105, roof: 0 },
-  { x: 1010, y: 330, w: 170, h: 110, roof: 0 },
-  { x: 1290, y: 400, w: 115, h: 135, roof: 2 },
-  { x: 1950, y: 1010, w: 120, h: 120, roof: 1 },
-  { x: 2090, y: 1200, w: 110, h: 140, roof: 0 },
-  { x: 1890, y: 1260, w: 140, h: 105, roof: 2 },
+  small(1930, 230, 0), large(985, 150, 0, true), small(1290, 490, 2, true), small(2060, 960, 1), large(1990, 1220, 0), small(1620, 1230, 2, true),
   // Lake and Fort.
-  { x: 270, y: 1590, w: 130, h: 105, roof: 1 },
-  { x: 800, y: 1960, w: 115, h: 130, roof: 0 },
-  { x: 1790, y: 1800, w: 150, h: 130, roof: 2 },
+  small(220, 1520, 1), large(790, 1900, 0, true), large(1730, 1760, 2),
   // On their own between the villages.
-  { x: 830, y: 860, w: 125, h: 105, roof: 1 },
-  { x: 1520, y: 1500, w: 130, h: 115, roof: 0 },
-  { x: 1500, y: 800, w: 110, h: 120, roof: 2 },
+  small(690, 880, 1, true), large(1340, 1470, 0), large(1500, 840, 2, true),
 ]
 
 const walls: R[] = [
@@ -104,8 +99,8 @@ const lakes: C[] = [
 
 const paths = [
   [{ x: 180, y: 515 }, { x: 860, y: 515 }, { x: 1200, y: 720 }, { x: 1200, y: 1500 }, { x: 1210, y: 2200 }],
-  [{ x: 860, y: 515 }, { x: 1240, y: 300 }, { x: 1880, y: 500 }, { x: 2050, y: 880 }, { x: 1860, y: 1190 }, { x: 1200, y: 1180 }],
-  [{ x: 1200, y: 1180 }, { x: 560, y: 1190 }, { x: 330, y: 1500 }, { x: 330, y: 1760 }],
+  [{ x: 860, y: 515 }, { x: 1240, y: 420 }, { x: 1880, y: 500 }, { x: 2050, y: 880 }, { x: 1860, y: 1190 }, { x: 1200, y: 1180 }],
+  [{ x: 1200, y: 1180 }, { x: 560, y: 1190 }, { x: 470, y: 1480 }, { x: 460, y: 1660 }],
   [{ x: 1860, y: 1190 }, { x: 1860, y: 2190 }],
 ]
 
@@ -155,7 +150,7 @@ function scatter() {
   const flowers = Array.from({ length: 190 }, () => {
     const angle = random() * Math.PI * 2, far = Math.sqrt(random()) * 250
     return { x: 1210 + Math.cos(angle) * far * 1.2, y: 1990 + Math.sin(angle) * far * 0.75, r: 4 + random() * 4 }
-  }).filter((p) => !nearRound(p, { x: 1210, y: p.y, r: 0 }, 34))
+  }).filter((p) => !nearRound(p, { x: 1210, y: p.y, r: 0 }, 34) && !rects.some((rect) => insideRect(p, rect, 12)))
   // Darker grass, so that you can see how fast you move.
   const patches = Array.from({ length: 150 }, () => ({
     x: SHORE + 60 + random() * (WORLD - SHORE * 2 - 120),
@@ -176,8 +171,11 @@ export function buildWorld(): World {
   const s = scatter()
   const lakeDiscs = lakes.map((l) => disc(l, 'lake'))
   const trees = s.trees.map((t, i) => disc(t, i < s.pines ? 'pine' : 'tree'))
+  const homes = houses.map((h): Box => { const b = box(h, HOUSE_HEIGHT * h.floors, 'house', h.roof); return { ...b, home: (h.floors === 2 ? house : cottage)(b.x, b.z, h.flip) } })
   return {
-    boxes: [...houses.map((h) => box(h, HOUSE_HEIGHT, 'house', h.roof)), ...walls.map((w) => box(w, WALL_HEIGHT, 'wall')), box(temple, 330, 'pagoda')],
+    doors: homes.flatMap((b, home) => b.home!.doors.map((d) => ({ ...d, home }))),
+    chests: homes.flatMap((b) => b.home!.chest ?? []),
+    boxes: [...homes, ...walls.map((w) => box(w, WALL_HEIGHT, 'wall')), box(temple, 330, 'pagoda')],
     discs: [...trees, ...s.rocks.map((r) => disc(r, 'rock')), ...lakeDiscs],
     bushes: s.bushes.map((b) => disc(b, 'bush')),
     lakes: lakeDiscs,
@@ -194,18 +192,27 @@ export function insideIsland(x: number, z: number, margin = 0) {
   return ax * ax + az * az <= (CORNER - margin) ** 2
 }
 
-/** Pushes a round body out of everything solid, and back onto the land. Leaving one thing can push into the next, so it goes round twice. */
-export function collide(x: number, z: number, r: number, w: World): [number, number] {
+/** Pushes a round body out of one block. */
+function leave(b: { x: number; z: number; hw: number; hd: number }, x: number, z: number, r: number): [number, number] {
+  const cx = Math.max(b.x - b.hw, Math.min(b.x + b.hw, x)), cz = Math.max(b.z - b.hd, Math.min(b.z + b.hd, z))
+  const dx = x - cx, dz = z - cz, d2 = dx * dx + dz * dz
+  if (d2 >= r * r) return [x, z]
+  if (d2 > 1e-6) { const d = Math.sqrt(d2); return [cx + (dx / d) * r, cz + (dz / d) * r] }
+  // Right inside: leave by the nearest side.
+  const ox = b.hw - Math.abs(x - b.x), oz = b.hd - Math.abs(z - b.z)
+  return ox < oz ? [b.x + Math.sign(x - b.x || 1) * (b.hw + r), z] : [x, b.z + Math.sign(z - b.z || 1) * (b.hd + r)]
+}
+
+/**
+ * Pushes a round body out of everything solid, and back onto the land. Leaving one thing can push into the next, so it goes round twice.
+ * `y` is the height of the feet and `tall` the height of the body, for walls and furniture inside houses.
+ */
+export function collide(x: number, z: number, r: number, w: World, y = 0, tall = PERSON): [number, number] {
   for (let pass = 0; pass < 2; pass++) {
     for (const b of w.boxes) {
-      const cx = Math.max(b.x - b.hw, Math.min(b.x + b.hw, x)), cz = Math.max(b.z - b.hd, Math.min(b.z + b.hd, z))
-      const dx = x - cx, dz = z - cz, d2 = dx * dx + dz * dz
-      if (d2 >= r * r) continue
-      if (d2 > 1e-6) { const d = Math.sqrt(d2); x = cx + (dx / d) * r; z = cz + (dz / d) * r }
-      else { // right inside: leave by the nearest side
-        const ox = b.hw - Math.abs(x - b.x), oz = b.hd - Math.abs(z - b.z)
-        if (ox < oz) x = b.x + Math.sign(x - b.x || 1) * (b.hw + r); else z = b.z + Math.sign(z - b.z || 1) * (b.hd + r)
-      }
+      if (Math.abs(x - b.x) >= b.hw + r || Math.abs(z - b.z) >= b.hd + r) continue
+      if (!b.home) { [x, z] = leave(b, x, z, r); continue }
+      for (const p of b.home.parts) if (blocks(p, y, tall)) [x, z] = leave(p, x, z, r)
     }
     for (const c of w.discs) {
       const dx = x - c.x, dz = z - c.z, min = c.r + r, d2 = dx * dx + dz * dz
@@ -224,36 +231,59 @@ export function collide(x: number, z: number, r: number, w: World): [number, num
   return [x, z]
 }
 
-/** How far along a line from (x0,z0) to (x1,z1) the first house, wall, tree or rock is. Infinity when the way is clear. Shots fly over the lakes. */
-export function firstHit(x0: number, z0: number, x1: number, z1: number, w: World): number {
-  const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz)
+/** How far along a line, from 0 to 1, it enters a block. Infinity when it misses. */
+function enter(x0: number, y0: number, z0: number, dx: number, dy: number, dz: number, b: { x: number; z: number; hw: number; hd: number }, low: number, high: number) {
+  let t0 = 0, t1 = 1
+  for (let k = 0; k < 3; k++) {
+    const o = k === 0 ? x0 : k === 1 ? z0 : y0, d = k === 0 ? dx : k === 1 ? dz : dy, lo = k === 0 ? b.x - b.hw : k === 1 ? b.z - b.hd : low, hi = k === 0 ? b.x + b.hw : k === 1 ? b.z + b.hd : high
+    if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) return Infinity; continue }
+    const a = (lo - o) / d, c = (hi - o) / d
+    t0 = Math.max(t0, Math.min(a, c)); t1 = Math.min(t1, Math.max(a, c))
+    if (t0 > t1) return Infinity
+  }
+  return t0
+}
+
+/** Chest height: shots and looks go from here unless told otherwise. */
+export const CHEST = 45
+/** How far open each door in `World.doors` is, from 0 to 1. Shots and looks stop at a door that is mostly shut. */
+export type DoorsOpen = { open: number }[]
+/** How high rocks are. Trees stop shots at any height. */
+const ROCK_HIGH = 62
+
+/**
+ * How far along a line from (x0,z0) to (x1,z1) the first house, wall, tree or rock is, measured on the ground. Infinity when the way is clear.
+ * `y0` and `y1` are the heights at its two ends. Shots fly over the lakes, through open windows and doorways, and over anything lower.
+ */
+export function firstHit(x0: number, z0: number, x1: number, z1: number, w: World, y0 = CHEST, y1 = CHEST, doors?: DoorsOpen): number {
+  const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, len = Math.hypot(dx, dz)
   if (len < 1e-6) return Infinity
   let best = Infinity
-  for (const b of w.boxes) {
-    let t0 = 0, t1 = 1
-    for (const [o, d, lo, hi] of [[x0, dx, b.x - b.hw, b.x + b.hw], [z0, dz, b.z - b.hd, b.z + b.hd]] as const) {
-      if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) { t0 = 2; break } continue }
-      let a = (lo - o) / d, c = (hi - o) / d
-      if (a > c) [a, c] = [c, a]
-      t0 = Math.max(t0, a); t1 = Math.min(t1, c)
-      if (t0 > t1) { t0 = 2; break }
-    }
-    if (t0 <= 1 && t0 < best / len) best = t0 * len
-  }
+  w.boxes.forEach((b, i) => {
+    const t = enter(x0, y0, z0, dx, dy, dz, b, -1, b.h + 1)
+    if (t >= best) return
+    if (!b.home) { best = t; return }
+    for (const p of b.home.parts) best = Math.min(best, enter(x0, y0, z0, dx, dy, dz, p, p.y0, p.y1))
+    if (doors) w.doors?.forEach((d, k) => {
+      if (d.home !== i || (doors[k]?.open ?? 1) > 0.6) return
+      const across = d.along === 'x'
+      best = Math.min(best, enter(x0, y0, z0, dx, dy, dz, { x: d.x, z: d.z, hw: across ? DOOR_WIDE / 2 : 1.5, hd: across ? 1.5 : DOOR_WIDE / 2 }, d.y, d.y + DOOR_TALL))
+    })
+  })
   for (const c of w.discs) {
     if (c.kind === 'lake') continue
     const fx = x0 - c.x, fz = z0 - c.z
     const A = dx * dx + dz * dz, B = 2 * (fx * dx + fz * dz), C = fx * fx + fz * fz - c.r * c.r
-    if (C <= 0) return 0
+    if (C <= 0) { if (c.kind !== 'rock' || y0 < ROCK_HIGH) return 0; continue }
     const disc = B * B - 4 * A * C
     if (disc < 0) continue
     const t = (-B - Math.sqrt(disc)) / (2 * A)
-    if (t >= 0 && t <= 1 && t * len < best) best = t * len
+    if (t >= 0 && t <= 1 && t < best && (c.kind !== 'rock' || y0 + dy * t < ROCK_HIGH)) best = t
   }
-  return best
+  return best * len
 }
 
-export const clearShot = (x0: number, z0: number, x1: number, z1: number, w: World) => firstHit(x0, z0, x1, z1, w) >= Math.hypot(x1 - x0, z1 - z0) - 1
+export const clearShot = (x0: number, z0: number, x1: number, z1: number, w: World, y0 = CHEST, y1 = CHEST, doors?: DoorsOpen) => firstHit(x0, z0, x1, z1, w, y0, y1, doors) >= Math.hypot(x1 - x0, z1 - z0) - 1
 
 /** Whether someone this wide could stand here: on the land, and clear of houses, walls, trees, rocks and lakes. */
 export function isFree(x: number, z: number, gap: number, w: World) {
@@ -275,3 +305,113 @@ export function freeSpot(x: number, z: number, w: World, gap = 24): [number, num
 export const inBush = (w: World, x: number, z: number) => w.bushes.some((b) => Math.hypot(b.x - x, b.z - z) < b.r + 4)
 /** The named place someone is in, if any. */
 export const placeAt = (x: number, z: number) => PLACES.find((p) => Math.hypot(p.x - x, p.z - z) < p.r * 0.75) ?? null
+
+// ---------- Inside the houses
+
+/** The house whose walls surround a point, as an index in `World.boxes`, or -1. */
+export const houseAt = (w: World, x: number, z: number) => w.boxes.findIndex((b) => !!b.home && Math.abs(x - b.x) < b.hw && Math.abs(z - b.z) < b.hd)
+
+/** The highest thing to stand on at a point, for someone whose feet are at `y`: the ground, a floor or the stairs. */
+export function floorAt(w: World, x: number, z: number, y: number): number {
+  const b = w.boxes[houseAt(w, x, z)]
+  if (!b?.home) return 0
+  let best = 0
+  const s = stairsAt(b.home, x, z)
+  if (s !== null && s <= y + STEP_UP) best = s
+  for (const p of b.home.parts) if (p.kind === 'floor' && p.y1 > best && p.y1 <= y + STEP_UP && Math.abs(x - p.x) <= p.hw && Math.abs(z - p.z) <= p.hd) best = p.y1
+  return best
+}
+
+/** The underside of the next floor above someone, or Infinity outdoors. */
+export function ceilingAt(w: World, x: number, z: number, y: number): number {
+  const b = w.boxes[houseAt(w, x, z)]
+  let low = Infinity
+  for (const p of b?.home?.parts ?? []) if (p.kind === 'floor' && p.y0 > y + STEP_UP && p.y0 < low && Math.abs(x - p.x) <= p.hw && Math.abs(z - p.z) <= p.hd) low = p.y0
+  return low
+}
+
+/** The window someone could climb through: right in front of them, on their floor, with room to land on the other side. */
+export function windowAhead(w: World, x: number, z: number, y: number, yaw: number): { window: Window; toX: number; toZ: number } | null {
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw)
+  for (const b of w.boxes) {
+    if (!b.home || Math.abs(x - b.x) > b.hw + 60 || Math.abs(z - b.z) > b.hd + 60) continue
+    for (const v of b.home.windows) {
+      if (Math.abs(v.y - y) > 6) continue
+      const out = (x - v.x) * v.nx + (z - v.z) * v.nz, side = Math.abs((x - v.x) * v.nz - (z - v.z) * v.nx), way = out > 0 ? -1 : 1
+      if (Math.abs(out) > 48 || side > 26 || (fx * v.nx + fz * v.nz) * way < 0.6) continue
+      const toX = v.x + v.nx * way * 26, toZ = v.z + v.nz * way * 26, [cx, cz] = collide(toX, toZ, BODY, w, y)
+      if (Math.hypot(cx - toX, cz - toZ) < 4) return { window: v, toX, toZ }
+    }
+  }
+  return null
+}
+
+/** Whether someone could walk straight from one point to another on the same floor. */
+export function canWalk(w: World, x0: number, z0: number, x1: number, z1: number, y: number) {
+  const len = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(len / 8)
+  for (let i = 1; i <= n; i++) {
+    const x = x0 + ((x1 - x0) * i) / n, z = z0 + ((z1 - z0) * i) / n, [cx, cz] = collide(x, z, BODY - 2, w, y)
+    if (Math.hypot(cx - x, cz - z) > 0.5 || Math.abs(floorAt(w, x, z, y) - y) > STEP_UP) return false
+  }
+  return true
+}
+
+/** The shortest way between two nodes of a house, as a list of nodes. */
+function route(h: Home, from: number, to: number): number[] {
+  const back = new Map<number, number>([[from, -1]]), queue = [from]
+  for (let at = queue.shift(); at !== undefined && at !== to; at = queue.shift()) {
+    for (const [a, b] of h.links) { const next = a === at ? b : b === at ? a : -1; if (next >= 0 && !back.has(next)) { back.set(next, at); queue.push(next) } }
+  }
+  const list: number[] = []
+  for (let at = back.has(to) ? to : -1; at >= 0; at = back.get(at)!) list.unshift(at)
+  return list
+}
+/** The nearest node someone could walk straight to, or just the nearest when there is none. */
+function nearest(w: World, h: Home, x: number, z: number, y: number) {
+  const list = h.nodes.map((n, i) => ({ i, n, d: Math.hypot(n.x - x, n.z - z) + Math.abs(n.y - y) * 3 })).sort((a, b) => a.d - b.d)
+  return (list.find(({ n }) => Math.abs(n.y - y) < STEP_UP && canWalk(w, x, z, n.x, n.z, y)) ?? list[0]).i
+}
+
+/** The next point to walk to on the way somewhere: through doors, up and down stairs, and around houses. */
+export function wayTo(w: World, x: number, z: number, y: number, gx: number, gz: number, gy: number): [number, number] {
+  const here = houseAt(w, x, z), there = houseAt(w, gx, gz)
+  if (here >= 0) {
+    const h = w.boxes[here].home!
+    if (here === there && Math.abs(gy - y) < STEP_UP && canWalk(w, x, z, gx, gz, y)) return [gx, gz]
+    const goal = here === there ? nearest(w, h, gx, gz, gy) : 0, step = stairsAt(h, x, z)
+    if (step !== null && Math.abs(step - y) < STEP_UP) {
+      // On the stairs: to the end that is on the way, up or down.
+      const [foot, top] = h.links.find(([a, b]) => h.nodes[a].y !== h.nodes[b].y)!, end = h.nodes[route(h, foot, goal).includes(top) ? top : foot]
+      return [end.x, end.z]
+    }
+    const list = route(h, nearest(w, h, x, z, y), goal), a = h.nodes[list[0]], b = h.nodes[list[1]]
+    // The farthest point along the way that can be walked to in a straight line.
+    for (let i = list.length - 1; i >= 0; i--) { const n = h.nodes[list[i]]; if (Math.abs(n.y - y) < STEP_UP && canWalk(w, x, z, n.x, n.z, y)) { if (i > 0 || Math.hypot(n.x - x, n.z - z) > 10) return [n.x, n.z]; break } }
+    // About to take the stairs: go to the far end.
+    if (a && b && a.y !== b.y) return [b.x, b.z]
+    if (a && Math.hypot(a.x - x, a.z - z) > 10) return [a.x, a.z]
+    return b ? [b.x, b.z] : [gx, gz]
+  }
+  if (there >= 0) {
+    const [door, inside] = w.boxes[there].home!.nodes
+    if (Math.abs(x - door.x) < 12 && Math.abs(z - door.z) < 40) return [inside.x, inside.z]
+    gx = door.x; gz = door.z
+  }
+  // Around the first house in the way, by the corner that makes the shorter trip.
+  let way: [number, number] = [gx, gz], first = Infinity
+  for (const b of w.boxes) {
+    if (!b.home) continue
+    const wide = { x: b.x, z: b.z, hw: b.hw + BODY + 1, hd: b.hd + BODY + 1 }, t = enter(x, 0, z, gx - x, 0, gz - z, wide, -1, 1)
+    if (t >= first) continue
+    let best = Infinity
+    // How close to the walls a way may pass: 12, or less for someone who already stands closer.
+    const gap = Math.max(0, Math.min(12, Math.max(Math.abs(x - b.x) - b.hw, Math.abs(z - b.z) - b.hd) - 1))
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const cx = b.x + sx * (b.hw + 24), cz = b.z + sz * (b.hd + 24), d = Math.hypot(cx - x, cz - z)
+      if (d < 8 || enter(x, 0, z, cx - x, 0, cz - z, { ...wide, hw: b.hw + gap, hd: b.hd + gap }, -1, 1) <= 1) continue
+      const on = Math.hypot(gx - cx, gz - cz) + (enter(cx, 0, cz, gx - cx, 0, gz - cz, { ...wide, hw: b.hw + 12, hd: b.hd + 12 }, -1, 1) <= 1 ? b.hw + b.hd : 0)
+      if (d + on < best) { best = d + on; way = [cx, cz]; first = t }
+    }
+  }
+  return way
+}

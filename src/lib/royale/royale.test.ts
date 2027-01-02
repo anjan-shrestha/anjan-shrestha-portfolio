@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  BUSH_SEEN, DROP_TIME, GUNS, LIFE_GRACE, LIVES, MAX_HUNTERS, MEDKIT_HEAL, PISTOL, PLAYER, RIVALS, SAFE_AFTER_LAND, STORM_RADII, STORM_START, STORM_WAITS,
+  BREATH, BUSH_SEEN, DROP_TIME, GUNS, HANDLING, LIFE_GRACE, LIVES, MAX_HUNTERS, MEDKIT_HEAL, PISTOL, PLAYER, RIVALS, SAFE_AFTER_LAND, SPEED, SPRINT, STANCES, STORM_RADII, STORM_START, STORM_WAITS,
   bearing, dropHeight, newRoyale, pickCircle, place, points, startDrop, step, type Ev, type Input, type Royale,
 } from './game'
 import { BODY, CORNER, HOUSE_HEIGHT, LAND, PLACES, WALL_HEIGHT, buildWorld, clearShot, collide, firstHit, freeSpot, inBush, insideIsland, isFree, type World } from './world'
@@ -42,7 +42,7 @@ describe('the island', () => {
     const pagoda = world.boxes.find((b) => b.kind === 'pagoda')!
     expect([pagoda.x, pagoda.z]).toEqual([0, -20])
     expect(world.lakes.length).toBe(2)
-    expect(world.boxes.filter((b) => b.kind === 'house').every((b) => b.h === HOUSE_HEIGHT)).toBe(true)
+    expect(world.boxes.filter((b) => b.kind === 'house').every((b) => b.home && b.h === HOUSE_HEIGHT * b.home.floors)).toBe(true)
     expect(world.boxes.filter((b) => b.kind === 'wall').every((b) => b.h === WALL_HEIGHT)).toBe(true)
   })
   it('is built the same way every time, with pines in the Pine Wood and rows of tea bushes', () => {
@@ -60,7 +60,7 @@ describe('the island', () => {
     }
   })
   it('stops people at houses, walls, trees, rocks, the lakes and the water', () => {
-    for (const b of world.boxes) {
+    for (const b of world.boxes.filter((v) => !v.home)) {
       const [x, z] = collide(b.x, b.z, BODY, world)
       expect(Math.abs(x - b.x) >= b.hw || Math.abs(z - b.z) >= b.hd).toBe(true)
     }
@@ -118,6 +118,75 @@ describe('walking', () => {
     expect(Math.hypot(t.x, t.z)).toBeCloseTo(104, 0)
     const b = ground(); step(b, empty, 1, { ...idle, mz: -1 }, seeded(1))
     expect(Math.hypot(b.x, b.z)).toBeCloseTo(208 * 0.72, 0)
+  })
+})
+
+describe('running, jumping and staying low', () => {
+  const pace = (s: Royale) => Math.hypot(s.vx, s.vz)
+  it('runs 1.5 times as fast until out of breath, then walks until some of it is back', () => {
+    const s = calm(ground([[1000, 1000]])), go = { ...idle, mz: 1, sprint: true }
+    run(s, empty, 1, go); expect(pace(s)).toBeCloseTo(SPEED * SPRINT, 0)
+    s.x = s.z = 0
+    expect(run(s, empty, BREATH, go, 1, (e) => e.some((x) => x.kind === 'winded')).some((e) => e.kind === 'winded')).toBe(true)
+    run(s, empty, 0.5, go); expect(s.winded).toBe(true); expect(pace(s)).toBeCloseTo(SPEED, 0)
+    run(s, empty, 3, idle); expect(s.winded).toBe(false)
+  })
+  it('does not run backwards, while aiming or while crouching', () => {
+    for (const input of [{ ...idle, mz: -1, sprint: true }, { ...idle, mz: 1, sprint: true, aim: true }]) { const s = calm(ground([[1000, 1000]])); run(s, empty, 1, input); expect(s.sprinting).toBe(false); expect(pace(s)).toBeLessThan(SPEED) }
+    const s = calm(ground([[1000, 1000]])); s.stance = 'crouch'
+    run(s, empty, 1, { ...idle, mz: 1, sprint: true }); expect(pace(s)).toBeCloseTo(SPEED * STANCES.crouch.speed, 0)
+  })
+  it('jumps once, comes back to the ground, and cannot jump in the air', () => {
+    const s = calm(ground([[1000, 1000]])), r = seeded(1), ev: Ev[] = []
+    let top = 0
+    for (let i = 0; i < 50; i++) { ev.push(...step(s, empty, 1 / 60, { ...idle, jump: i < 10 }, r)); top = Math.max(top, s.y) }
+    expect(top).toBeGreaterThan(40); expect(top).toBeLessThan(50)
+    expect(s.y).toBe(0)
+    expect(ev.filter((e) => e.kind === 'jump').length).toBe(1); expect(ev.filter((e) => e.kind === 'thud').length).toBe(1)
+  })
+  it('crouches, lies down and stands up again, and the jump key stands you up first', () => {
+    const s = calm(ground([[1000, 1000]])), tap = (i: Partial<Input>) => step(s, empty, 1 / 60, { ...idle, ...i }, seeded(1))
+    tap({ stance: 'crouch' }); expect(s.stance).toBe('crouch')
+    tap({ stance: 'prone' }); expect(s.stance).toBe('prone')
+    tap({ stance: 'prone' }); expect(s.stance).toBe('stand')
+    tap({ stance: 'crouch' }); tap({ jump: true }); expect(s.stance).toBe('stand'); expect(s.y).toBe(0)
+  })
+  it('hides you from rivals farther away when you lie down', () => {
+    const seen = (stance: Royale['stance']) => { const s = ground([[0, -400]]); s.stance = stance; step(s, empty, 1 / 60, idle, seeded(1)); return s.rivals[0].target === PLAYER }
+    expect(seen('stand')).toBe(true); expect(seen('prone')).toBe(false)
+  })
+})
+
+describe('reloading and changing guns', () => {
+  const armed = () => { const s = calm(ground([[1000, 1000]])); s.pickups.push({ id: 9, kind: 'gun', gun: 'rifle', ammo: 50, x: 0, z: 0, hold: 0 }); step(s, empty, 1 / 60, idle, seeded(1)); return s }
+  it('loads a magazine from the rounds you carry, and no shot leaves during a reload', () => {
+    const s = armed(); expect([s.gun, s.clip, s.ammo]).toEqual(['rifle', 30, 50])
+    run(s, empty, 20, { ...idle, fire: true }, 1, () => s.reload > 0)
+    expect([s.clip, s.ammo]).toEqual([0, 20])
+    expect(run(s, empty, HANDLING.rifle.reload - 0.1, { ...idle, fire: true }).some((e) => e.kind === 'shot')).toBe(false)
+    run(s, empty, 0.3); expect([s.clip, s.ammo]).toEqual([20, 20])
+  })
+  it('reloads with the key, but not when the magazine is full', () => {
+    const s = armed(), key = { ...idle, reload: true }
+    step(s, empty, 1 / 60, key, seeded(1)); expect(s.reload).toBe(0)
+    step(s, empty, 1 / 60, { ...idle, fire: true }, seeded(1)); step(s, empty, 1 / 60, key, seeded(1)); expect(s.reload).toBeGreaterThan(0)
+    run(s, empty, HANDLING.rifle.reload + 0.1); expect([s.clip, s.ammo]).toEqual([30, 49])
+  })
+  it('keeps both magazines as they were when you change guns', () => {
+    const s = armed(), r = seeded(1)
+    step(s, empty, 1 / 60, { ...idle, fire: true }, r); expect(s.clip).toBe(29)
+    step(s, empty, 1 / 60, { ...idle, slot: 2 }, r); expect([s.gun, s.clip]).toEqual(['pistol', HANDLING.pistol.clip])
+    run(s, empty, 0.5); step(s, empty, 1 / 60, { ...idle, fire: true }, r); expect(s.clip).toBe(HANDLING.pistol.clip - 1)
+    step(s, empty, 1 / 60, { ...idle, slot: 1 }, r); expect([s.gun, s.clip, s.ammo]).toEqual(['rifle', 29, 49])
+    step(s, empty, 1 / 60, { ...idle, slot: 2 }, r); expect(s.clip).toBe(HANDLING.pistol.clip - 1)
+  })
+  it('never loses the gun on your back when you find another one', () => {
+    const s = armed(), r = seeded(1)
+    step(s, empty, 1 / 60, { ...idle, slot: 2 }, r)
+    s.pickups.push({ id: 10, kind: 'gun', gun: 'rifle', ammo: 5, x: 0, z: 0, hold: 0 }, { id: 11, kind: 'gun', gun: 'sniper', ammo: 5, x: 0, z: 0, hold: 0 })
+    step(s, empty, 1 / 60, idle, r); expect(s.stowed).toMatchObject({ gun: 'rifle', ammo: 55 }); expect(s.hint).toBe('sniper')
+    step(s, empty, 1 / 60, { ...idle, pick: true }, r); expect([s.gun, s.stowed]).toEqual(['sniper', null])
+    expect(s.pickups).toContainEqual(expect.objectContaining({ gun: 'rifle', ammo: 55 }))
   })
 })
 
@@ -247,11 +316,12 @@ describe('loot', () => {
   it('lies by every house and in every place, taking turns', () => {
     const s = newRoyale(3)
     startDrop(s, world, 0, 0, seeded(5))
-    expect(s.pickups.length).toBe(18 + 9)
+    const inside = world.boxes.reduce((n, b) => n + (b.home?.loot.length ?? 0), 0)
+    expect(s.pickups.length).toBe(18 + 9 + inside)
     expect(s.pickups[0].kind === 'gun' && s.pickups[0].gun).toBe('shotgun')
     expect(s.pickups[1].kind).toBe('med')
     expect(s.pickups[2].gun).toBe('rifle')
-    for (const p of s.pickups) expect(isFree(p.x, p.z, BODY, world)).toBe(true)
+    for (const p of s.pickups.slice(0, 27)) expect(isFree(p.x, p.z, BODY, world)).toBe(true)
   })
   it('leaves a medkit and their gun with the rounds left when a rival is knocked out', () => {
     const s = calm(ground([[0, -300]])); s.rivals[0].gun = 'rifle'; s.rivals[0].ammo = 23

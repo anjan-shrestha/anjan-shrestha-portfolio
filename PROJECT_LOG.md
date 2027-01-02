@@ -45,6 +45,11 @@ What this site is, how it fits together, and why it was built this way. Add a da
 - **The avatar was modeled from a photo.** The photo is not stored in this project.
 
 ## Changes
+### 2027-01-02
+- Last One Standing, phase 1 of 5: run with limited breath, jump, crouch, lie down, magazines and reloading, two gun slots, zoom with the right mouse button, recoil, muzzle flash, and a sound for each gun. Space now jumps; aim and shoot moved to Q
+- Last One Standing, phase 2 of 5: 18 houses with real rooms (7 with stairs and an upper floor), doors that open by themselves, windows to climb through, falling, shots that go up and down, head shots, a bag with five medical items, spare rounds, vests, helmets, backpacks and chests. Rivals use doors and stairs too. Layouts are in `src/lib/royale/houses.ts`, items in `items.ts`, drawing in `royaleHouses.ts`
+- Fixed: on phones, Last One Standing never shot for you, because the game loop kept its first answer to "is this a touch screen"
+- Fixed: Last One Standing could crash while closing, and a three.js warning about a removed shadow type
 ### 2026-12-31
 - **Layouts**: `/admin` → Layout switches the whole site between Classic, Portfolio v2 and Editorial (`design.layout`). `app/ClientApp.tsx` picks the layout; `src/layouts/RouteContent.tsx` draws every non-home page for v2 and Editorial. Editorial is new (`src/components/editorial/`, `src/editorial.css`). `/portfolio-v2` stays as a preview
 - **Project pages** at `/projects/<id>` (`src/components/ProjectDetail.tsx`): overview, what I did, how it works, features, trade-off, stack, previous and next. The popup links to it. New project fields: When, Built at, Full description, What I did

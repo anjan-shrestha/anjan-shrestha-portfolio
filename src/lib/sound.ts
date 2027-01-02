@@ -30,6 +30,22 @@ const sounds = {
   hint: { notes: [{ f: 523, len: 0.1, vol: 0.6 }, { f: 415, at: 0.09, len: 0.18, vol: 0.6 }] },
   lose: { notes: [{ f: 392, len: 0.16 }, { f: 330, at: 0.14, len: 0.16 }, { f: 262, at: 0.28, len: 0.4 }] },
   lime: { notes: [{ f: 160, to: 1500, len: 0.6, vol: 0.5 }], air: { from: 300, to: 7000, len: 0.7 } },
+  gunPistol: { notes: [{ f: 210, to: 70, len: 0.09, vol: 0.9 }], air: { from: 2400, to: 500, len: 0.11, vol: 2.4 } },
+  gunSmg: { notes: [{ f: 260, to: 90, len: 0.06, vol: 0.7 }], air: { from: 3000, to: 800, len: 0.08, vol: 2 } },
+  gunRifle: { notes: [{ f: 180, to: 60, len: 0.09, vol: 0.9 }], air: { from: 2000, to: 400, len: 0.13, vol: 2.6 } },
+  gunShotgun: { notes: [{ f: 130, to: 42, len: 0.2, vol: 1.2 }], air: { from: 1500, to: 200, len: 0.3, vol: 3.4 } },
+  gunSniper: { notes: [{ f: 150, to: 40, len: 0.26, vol: 1.2 }], air: { from: 2800, to: 180, len: 0.5, vol: 3.2 } },
+  reload: { notes: [{ f: 900, to: 500, len: 0.04, vol: 0.5 }, { f: 420, at: 0.16, len: 0.04, vol: 0.6 }] },
+  loaded: { notes: [{ f: 480, len: 0.03, vol: 0.6 }, { f: 860, at: 0.06, len: 0.04, vol: 0.6 }] },
+  jump: { air: { from: 300, to: 900, len: 0.14, vol: 0.9 } },
+  thud: { notes: [{ f: 110, to: 55, len: 0.1, vol: 0.9 }] },
+  doorOpen: { notes: [{ f: 190, to: 260, len: 0.14, vol: 0.35 }], air: { from: 500, to: 1100, len: 0.18, vol: 0.9 } },
+  doorShut: { notes: [{ f: 150, to: 80, len: 0.09, vol: 0.8 }], air: { from: 900, to: 300, len: 0.1, vol: 0.9 } },
+  chest: { notes: [{ f: 240, to: 360, len: 0.16, vol: 0.5 }, { f: 659, at: 0.16, len: 0.1, vol: 0.6 }, { f: 988, at: 0.24, len: 0.16, vol: 0.6 }] },
+  rustle: { air: { from: 1600, to: 3800, len: 0.22, vol: 0.9 } },
+  healed: { notes: [{ f: 440, len: 0.1, vol: 0.7 }, { f: 587, at: 0.08, len: 0.1, vol: 0.7 }, { f: 740, at: 0.16, len: 0.2, vol: 0.7 }] },
+  broke: { notes: [{ f: 320, to: 120, len: 0.14, vol: 0.8 }], air: { from: 3200, to: 900, len: 0.16, vol: 1.4 } },
+  footstep: { air: { from: 420, to: 160, len: 0.07, vol: 0.8 } },
 } satisfies Record<string, Sound>
 export type SoundName = keyof typeof sounds
 

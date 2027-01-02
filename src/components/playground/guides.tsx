@@ -50,12 +50,12 @@ export const GUIDES: Record<'dash' | 'strike' | 'canyon' | 'arena' | 'run' | 'ro
     ],
   },
   royale: {
-    goal: 'Parachute onto the island, find better guns and white boxes, stay inside the circle, and knock out all 20 rivals before you lose your three lives.',
+    goal: 'Parachute onto the island, search the houses for guns, bandages and armour, stay inside the circle, and knock out all 20 rivals before you lose your three lives.',
     cards: [
-      { title: 'Controls', rows: [['W A S D', 'Walk'], ['Mouse or ← →', 'Look around'], ['Space', 'Aim and shoot for you'], ['Click', 'Shoot where you aim'], ['E', 'Swap to the gun you stand on'], ['M', 'Open the map'], ['V', 'Change the view'], ['Esc', 'Pause']] },
-      { title: 'On a touch screen', touch: true, rows: [['Left thumb', 'Walk'], ['Right thumb', 'Look around'], ['Face a rival', 'Shoots for you'], ['Swap button', 'Take the gun you stand on'], ['Small map', 'Tap to open']] },
-      { title: 'What to pick up', rows: [['Pistol', 'Always with you, never empty'], ['Rifle', 'For rivals far away'], ['Shotgun', 'For rivals up close'], ['SMG', 'Fast, for short range'], ['Sniper', 'Very far, slow, big hits'], ['White box', 'Gives back 50% of your life']] },
-      { title: 'Good to know', rows: [['Lives', 'You have three. Rivals have one'], ['Knock-outs', 'Every rival drops a white box and their gun'], ['The circle', 'It keeps closing. The storm outside hurts'], ['Bushes', 'Hide you until you shoot'], ['Red marks', 'Point to whoever is shooting at you'], ['Points', '100 a knock-out, 500 for winning, 100 per life left']] },
+      { title: 'Controls', rows: [['W A S D', 'Walk'], ['Shift', 'Run, until you are out of breath'], ['Space', 'Jump, or climb through a window'], ['C', 'Crouch'], ['Z', 'Lie down'], ['Mouse or ← →', 'Look around'], ['Click', 'Shoot where you aim'], ['Right click', 'Hold to zoom in'], ['Q', 'Aim and shoot for you'], ['R', 'Reload'], ['1 and 2', 'Your gun, or the pistol'], ['F or E', 'Open a chest, prop a door, or swap guns'], ['Tab', 'Open your bag'], ['4 to 8', 'Use a bandage, first aid, med kit, drink or painkiller'], ['M', 'Open the map'], ['V', 'Change the view'], ['Esc', 'Pause']] },
+      { title: 'On a touch screen', touch: true, rows: [['Left thumb', 'Walk. Push all the way up to run'], ['Right thumb', 'Look around'], ['Round buttons', 'Bag, jump, crouch, zoom, reload and change gun'], ['Face a rival', 'Shoots for you'], ['Swap button', 'Take the gun you stand on'], ['Small map', 'Tap to open']] },
+      { title: 'What to pick up', rows: [['Pistol', 'Always with you, never empty'], ['Rifle', 'For rivals far away'], ['Shotgun', 'For rivals up close'], ['SMG', 'Fast, for short range'], ['Sniper', 'Very far, slow, big hits'], ['White box', 'Gives back 50% of your life'], ['Bandage, kits', 'Heal you after a few seconds'], ['Drink, painkiller', 'Heal you slowly'], ['Vest, helmet', 'Take part of each hit'], ['Backpack', 'Room for more']] },
+      { title: 'Good to know', rows: [['Lives', 'You have three. Rivals have one'], ['Knock-outs', 'Every rival drops a white box and their gun'], ['The circle', 'It keeps closing. The storm outside hurts'], ['Bushes', 'Hide you until you shoot'], ['Staying low', 'Harder to see and hit, and steadier shots'], ['Houses', 'Doors open for you. Look upstairs for a chest'], ['Head shots', 'Aim a little higher for more damage'], ['Red marks', 'Point to whoever is shooting at you'], ['Points', '100 a knock-out, 500 for winning, 100 per life left']] },
     ],
   },
 }

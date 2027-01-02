@@ -14,7 +14,7 @@ export function createStage(box: HTMLElement, o: StageOptions) {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }) } catch (e) { canvas.remove(); throw e }
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = THREE.PCFShadowMap
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = o.exposure ?? 1
   renderer.outputColorSpace = THREE.SRGBColorSpace

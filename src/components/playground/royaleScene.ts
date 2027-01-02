@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { CORNER, HALF, LAND, WORLD, type Box, type World } from '../../lib/royale/world'
+import { CORNER, HALF, HOUSE_HEIGHT, LAND, WORLD, type Box, type World } from '../../lib/royale/world'
 import { PAL, drawGround, ridgeHeights } from './royaleMap'
+import { drawHome, windowHole } from './royaleHouses'
 
 /** The island at dusk, built from code. Still things are joined into a few shapes and plants are copies of one shape, so the whole island is a handful of draw calls. */
 const tint = (g: THREE.BufferGeometry, hex: string) => {
@@ -268,39 +269,44 @@ export function buildIsland(scene: THREE.Scene, w: World) {
   const moonGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot('rgba(255,244,226,0.5)', 'rgba(255,244,226,0)'), fog: false, depthWrite: false, transparent: true }))
   moonGlow.position.copy(moon.position); moonGlow.scale.set(900, 900, 1); scene.add(moonGlow)
 
-  // Houses: walls on a stone foot with beams at the corners, a tiled roof with a ridge, a door with a step, a little roof and a lantern,
-  // framed and lit windows with shutters and flower boxes, a chimney with smoke, and firewood by some of them.
+  // Houses: real rooms inside (see royaleHouses), a stone foot, beams at the corners, a tiled roof with a ridge, a step, a little roof and
+  // a lantern at the door, framed windows with shutters and flower boxes, a chimney with smoke, and firewood by some of them.
   const walls: THREE.BufferGeometry[] = [], roofs: THREE.BufferGeometry[] = [], glow: THREE.BufferGeometry[] = [], gold: THREE.BufferGeometry[] = []
   const halos: number[] = [], chimneys: [number, number, number][] = []
+  let homeNumber = 0
   const framed = (x: number, y: number, z: number, rot: number, ww: number, hh: number, flowers: boolean) => {
-    const win = new THREE.PlaneGeometry(ww, hh); win.rotateY(rot); glow.push(at(win, x, y, z))
     const nx = Math.sin(rot), nz = Math.cos(rot), rx = Math.cos(rot), rz = -Math.sin(rot)
     const bar = (bw: number, bh: number, along: number, yy: number, out = 1.2, depth = 2.5, color: string = PAL.trunk) => { const g = new THREE.BoxGeometry(bw, bh, depth); g.rotateY(rot); walls.push(tint(at(g, x + rx * along + nx * out, yy, z + rz * along + nz * out), color)) }
-    bar(ww + 6, 3, 0, y + hh / 2 + 1.5); bar(ww + 8, 3, 0, y - hh / 2 - 1.5, 2.2, 5); bar(3, hh, -ww / 2 - 1.5, y); bar(3, hh, ww / 2 + 1.5, y); bar(ww, 1.5, 0, y, 0.8, 1.5); bar(1.5, hh, 0, y, 0.8, 1.5)
+    bar(ww + 6, 3, 0, y + hh / 2 + 1.5); bar(ww + 8, 3, 0, y - hh / 2 - 1.5, 2.2, 5); bar(3, hh, -ww / 2 - 1.5, y); bar(3, hh, ww / 2 + 1.5, y)
     for (const sd of [-1, 1]) bar(8, hh + 2, sd * (ww / 2 + 7), y, 1.6, 2, '#7a4a3a')
     if (flowers) {
       bar(ww + 4, 6, 0, y - hh / 2 - 7, 4, 7, '#6e4a36')
       for (let i = 0; i < 4; i++) { const f = new THREE.SphereGeometry(2.4, 6, 4); walls.push(tint(at(f, x + rx * (-ww / 2 + 3 + i * (ww - 6) / 3) + nx * 4.5, y - hh / 2 - 3, z + rz * (-ww / 2 + 3 + i * (ww - 6) / 3) + nz * 4.5), i % 2 ? '#e0607a' : '#f2b13a')) }
     }
-    halos.push(x + nx * 6, y, z + nz * 6)
   }
+  const put = (color: string, x: number, y: number, z: number, bw: number, bh: number, bd: number) => { walls.push(tint(at(new THREE.BoxGeometry(bw, bh, bd), x, y, z), color)) }
+  const lamp = (x: number, y: number, z: number) => { put(PAL.trunk, x, y + 5, z, 1.5, 4, 1.5); glow.push(at(new THREE.BoxGeometry(7, 5, 7), x, y, z)); halos.push(x, y - 2, z) }
   for (const b of w.boxes) {
     if (b.kind === 'house') {
-      walls.push(tint(at(new THREE.BoxGeometry(b.hw * 2 + 10, 8, b.hd * 2 + 10), b.x, 4, b.z), PAL.stone))
-      walls.push(tint(at(new THREE.BoxGeometry(b.hw * 2, b.h - 8, b.hd * 2), b.x, 8 + (b.h - 8) / 2, b.z), PAL.wall))
-      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) walls.push(tint(at(new THREE.BoxGeometry(8, b.h - 6, 8), b.x + sx * (b.hw - 2), 8 + (b.h - 8) / 2, b.z + sz * (b.hd - 2)), PAL.trunk))
-      walls.push(tint(at(new THREE.BoxGeometry(b.hw * 2 + 2, 5, b.hd * 2 + 2), b.x, b.h - 2, b.z), PAL.trunk))
+      const home = b.home!, door = home.doors[0], south = b.z + b.hd
+      drawHome(put, lamp, b, homeNumber++)
+      // The stone foot runs round the outside and leaves the doorway free.
+      put(PAL.stone, b.x, 4, b.z - b.hd - 1.5, b.hw * 2 + 8, 8, 3)
+      for (const s of [-1, 1]) {
+        put(PAL.stone, b.x + s * (b.hw + 1.5), 4, b.z, 3, 8, b.hd * 2 + 2)
+        const edge = door.x + s * 26, end = b.x + s * (b.hw + 3); put(PAL.stone, (edge + end) / 2, 4, south + 1.5, Math.abs(end - edge), 8, 3)
+      }
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put(PAL.trunk, b.x + sx * (b.hw - 2), b.h / 2, b.z + sz * (b.hd - 2), 7, b.h, 7)
+      for (let y = HOUSE_HEIGHT; y <= b.h; y += HOUSE_HEIGHT) for (const s of [-1, 1]) { put(PAL.trunk, b.x, y - 3, b.z + s * b.hd, b.hw * 2 + 3, 6, 3); put(PAL.trunk, b.x + s * b.hw, y - 3, b.z, 3, 6, b.hd * 2 + 3) }
       const r = tiledRoof(b, b.h, 12, PAL.roofs[b.roof])
       roofs.push(...r.tiles); walls.push(tint(r.ends, PAL.wall))
       const fz = b.z + b.hd
-      walls.push(tint(at(new THREE.BoxGeometry(28, 52, 3), b.x, 34, fz + 1), '#5a3a2c'))
-      walls.push(tint(at(new THREE.BoxGeometry(34, 4, 4), b.x, 62, fz + 2), PAL.trunk))
-      for (const sd of [-1, 1]) walls.push(tint(at(new THREE.BoxGeometry(4, 54, 4), b.x + sd * 16, 35, fz + 2), PAL.trunk))
-      walls.push(tint(at(new THREE.BoxGeometry(40, 5, 14), b.x, 2.5, fz + 9), PAL.stone))
-      roofs.push(tint(at(new THREE.BoxGeometry(46, 4, 20), b.x, 68, fz + 9), PAL.roofs[b.roof]))
-      glow.push(at(new THREE.BoxGeometry(6, 9, 6), b.x + 24, 56, fz + 6)); halos.push(b.x + 24, 56, fz + 10)
-      framed(b.x - b.hw * 0.6, 58, fz + 1.5, 0, 18, 22, true); framed(b.x + b.hw * 0.6, 58, fz + 1.5, 0, 18, 22, true)
-      framed(b.x, 58, b.z - b.hd - 1.5, Math.PI, 18, 22, false); framed(b.x + b.hw + 1.5, 58, b.z, Math.PI / 2, 18, 22, false); framed(b.x - b.hw - 1.5, 58, b.z, -Math.PI / 2, 18, 22, false)
+      put(PAL.trunk, door.x, 80, fz + 1, 54, 4, 5)
+      for (const sd of [-1, 1]) put(PAL.trunk, door.x + sd * 24, 39, fz + 1, 4, 78, 5)
+      put(PAL.stone, door.x, 0.8, fz + 9, 56, 1.6, 16)
+      roofs.push(tint(at(new THREE.BoxGeometry(64, 4, 22), door.x, 85, fz + 10), PAL.roofs[b.roof]))
+      glow.push(at(new THREE.BoxGeometry(6, 9, 6), door.x + 33, 62, fz + 6)); halos.push(door.x + 33, 62, fz + 10)
+      for (const v of home.windows) framed(v.x + v.nx * 5, v.y + windowHole.middle, v.z + v.nz * 5, Math.atan2(v.nx, v.nz), windowHole.wide, windowHole.high, v.nz > 0)
       const cx = r.alongX ? b.x + r.len * 0.25 : b.x - b.hw * 0.4, cz = r.alongX ? b.z - b.hd * 0.4 : b.z + r.len * 0.25, ch = b.h + r.rh * 0.55
       walls.push(tint(at(new THREE.BoxGeometry(14, 46, 14), cx, ch, cz), PAL.stone)); walls.push(tint(at(new THREE.BoxGeometry(18, 4, 18), cx, ch + 23, cz), '#9d8e91'))
       chimneys.push([cx, ch + 26, cz])
@@ -583,11 +589,37 @@ export function makePerson(jacket: string, look: { skin?: string; hair?: string;
     part(new THREE.BoxGeometry(4, 5, 8), '#6a4632', 0, -1, 9), part(new THREE.BoxGeometry(3.6, 7, 4), '#6a4632', 0, -5, 3, 0.3),
     part(new THREE.SphereGeometry(3.2, 12, 8), skin, 1, -3, 5), part(new THREE.SphereGeometry(3.2, 12, 8), skin, -2, -2, -8),
   ]))
+  const flash = makeFlash(); flash.position.set(0, 1.2, -22); gun.add(flash)
   upper.add(head, gun)
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(22, 24), people().shadow)
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.8; shadow.scale.setScalar(1.25)
   g.add(legL, legR, upper, shadow)
-  return { group: g, legL, legR, upper, head, gun }
+  g.rotation.order = 'YXZ'
+  return { group: g, legL, legR, upper, head, gun, flash, shadow }
+}
+
+/**
+ * Bends the player after animatePerson: `crouch` and `prone` go from 0 to 1, `y` is the height of the feet, `floor` the height of what is under them, and `reload` runs from 0 to 1 while a reload lasts.
+ * Lying down turns the whole body forward, and the head and gun back up to face ahead.
+ */
+export function posePerson(p: ReturnType<typeof makePerson>, crouch: number, prone: number, y: number, floor: number, reload: number) {
+  const low = crouch * (1 - prone), air = Math.min(1, Math.max(0, y - floor) / 20), flat = prone * Math.PI / 2
+  p.group.rotation.x = -flat; p.group.position.y = y + prone * 13
+  p.group.position.x += Math.sin(p.group.rotation.y) * prone * 32; p.group.position.z += Math.cos(p.group.rotation.y) * prone * 32
+  for (const leg of [p.legL, p.legR]) { leg.position.y = 30 - low * 12; leg.scale.y = 1 - low * 0.4 }
+  p.legL.rotation.x += air * 0.5; p.legR.rotation.x -= air * 0.35
+  p.upper.position.y -= low * 12; p.upper.rotation.x -= low * 0.18
+  p.head.rotation.x = flat * 0.8 + low * 0.18
+  p.gun.position.y = 16 + prone * 14; p.gun.rotation.x += flat - Math.sin(reload * Math.PI) * 0.7
+  p.shadow.visible = prone < 0.5; p.shadow.position.y = 0.8 - (y - floor)
+}
+
+let flashLook: { geo: THREE.BufferGeometry; mat: THREE.Material } | undefined
+/** The flash at the end of a gun. Hidden until a shot. */
+function makeFlash() {
+  flashLook ??= { geo: new THREE.OctahedronGeometry(3.4, 0).scale(1, 1, 2.2), mat: new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd28a').multiplyScalar(2), transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }) }
+  const m = new THREE.Mesh(flashLook.geo, flashLook.mat); m.visible = false
+  return m
 }
 
 /** Walk, lean, breathe and kick, the same way for the player and the rivals. */
@@ -598,6 +630,7 @@ export function animatePerson(p: ReturnType<typeof makePerson>, walk: number, sp
   p.upper.rotation.x = -go * 0.12; p.upper.rotation.z = Math.sin(ph) * 0.04 * go
   p.head.rotation.y = Math.sin(t * 0.7 + seed) * 0.12 * (1 - go)
   p.gun.position.z = -14 + kick * 4; p.gun.rotation.x = kick * 0.18
+  p.flash.visible = kick > 0.65; p.flash.rotation.z = t * 40
 }
 
 /** Different jackets, hair, skin and hats for the rivals, the same each game. */
@@ -635,6 +668,23 @@ export function makeTag(name: string) {
   }
 }
 
+/** What `makeLoot` draws: its shape, its colour, and `plain` for things that lie on a floor without a crate and a beam of light. */
+export type LootLook = { shape: 'med' | 'gun' | 'ammo' | 'bandage' | 'aid' | 'kit' | 'drink' | 'pills' | 'vest' | 'helmet' | 'pack'; color: string; plain: boolean }
+
+/** The small things found inside houses. */
+function smallThing(shape: LootLook['shape'], c: string) {
+  const cross = (y: number, k: number, color: string) => [part(new THREE.BoxGeometry(9 * k, 0.8, 3 * k), color, 0, y), part(new THREE.BoxGeometry(3 * k, 0.8, 9 * k), color, 0, y)]
+  if (shape === 'ammo') return join([part(new THREE.BoxGeometry(14, 8, 10), '#5d6a48'), part(new THREE.BoxGeometry(14.6, 2, 10.6), c, 0, 1.5), ...[-4, 0, 4].map((x) => part(new THREE.CylinderGeometry(1.1, 1.1, 6, 8), PAL.gold, x, 6.5))])
+  if (shape === 'bandage') return join([part(new THREE.CylinderGeometry(5, 5, 7, 18), '#f4efe6'), part(new THREE.CylinderGeometry(1.8, 1.8, 7.4, 12), '#c9b9a4'), part(new THREE.BoxGeometry(6, 6.6, 1), '#e7dccb', 4, 0, 4.4)])
+  if (shape === 'aid') return join([part(new THREE.BoxGeometry(16, 9, 11), '#f4efe6'), ...cross(4.8, 0.9, '#d9605a')])
+  if (shape === 'kit') return join([part(new THREE.BoxGeometry(21, 12, 15), '#c94b45'), part(new THREE.BoxGeometry(21.6, 1.5, 15.6), '#8f2f2b', 0, 1), ...cross(6.3, 1.1, '#ffffff'), part(new THREE.TorusGeometry(4, 1, 6, 12, Math.PI), '#5a2320', 0, 6)])
+  if (shape === 'drink') return join([part(new THREE.CylinderGeometry(3.4, 3.4, 12, 16), '#3f8f5a'), part(new THREE.CylinderGeometry(3.5, 3.5, 3.5, 16), '#f2c15f', 0, 1), part(new THREE.CylinderGeometry(2.9, 3.2, 1, 16), '#c9ced6', 0, 6.3)])
+  if (shape === 'pills') return join([part(new THREE.CylinderGeometry(3.6, 3.6, 9, 16), '#d98a3d'), part(new THREE.CylinderGeometry(3.8, 3.8, 3, 16), '#ffffff', 0, 5.5), part(new THREE.CylinderGeometry(3.7, 3.7, 4, 16), '#f4efe6', 0, -0.5)])
+  if (shape === 'vest') return join([part(new THREE.CapsuleGeometry(8, 8, 4, 14), '#4a5140', 0, 0, 0, 0, 0, 0, 1.15, 0.9, 0.6), part(new THREE.BoxGeometry(12, 9, 2), c, 0, -1, 5), ...[-5, 5].map((x) => part(new THREE.BoxGeometry(4, 7, 8), '#373d30', x, 9))])
+  if (shape === 'helmet') return join([part(new THREE.SphereGeometry(9, 20, 12, 0, Math.PI * 2, 0, Math.PI / 1.9), '#565e49'), part(new THREE.TorusGeometry(8.9, 1, 6, 24), c, 0, 0.3, 0, Math.PI / 2)])
+  return join([part(new THREE.CapsuleGeometry(8, 9, 4, 14), '#6b4f3a', 0, 0, 0, 0, 0, 0, 1.1, 1, 0.75), part(new THREE.BoxGeometry(12, 8, 4), c, 0, -3, 6), part(new THREE.CapsuleGeometry(3, 12, 4, 10), '#8a6a4e', 0, 11, 0, 0, 0, Math.PI / 2)])
+}
+
 /**
  * Things to pick up float and turn slowly over a wooden crate, in a thin beam of light. The white box has a red cross.
  * Each is three draw calls: the crate, the thing, and the beam.
@@ -652,29 +702,40 @@ export function makeLoot(scene: THREE.Scene) {
   const crateMat = new THREE.MeshLambertMaterial({ vertexColors: true }), itemMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.3 })
   const beams = new Map<string, THREE.MeshBasicMaterial>()
   const beam = (c: string) => { let v = beams.get(c); if (!v) { v = new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(0.9), transparent: true, opacity: 0.12, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }); beams.set(c, v) } return v }
-  const live = new Map<number, { g: THREE.Group; item: THREE.Mesh; seen: number }>()
-  const make = (kind: 'med' | 'gun', color: string) => {
-    const g = new THREE.Group(), item = new THREE.Mesh(kind === 'med' ? medGeo : gunGeo(color), itemMat)
-    g.add(new THREE.Mesh(crateGeo, crateMat), item, new THREE.Mesh(beamGeo, beam(kind === 'med' ? '#9fffb5' : color)))
-    return { g, item, seen: 0 }
+  const live = new Map<number, { g: THREE.Group; item: THREE.Mesh; plain: boolean; seen: number }>()
+  const smalls = new Map<string, THREE.BufferGeometry>()
+  const shapeOf = ({ shape, color }: LootLook) => {
+    if (shape === 'med') return medGeo
+    if (shape === 'gun') return gunGeo(color)
+    let v = smalls.get(shape + color)
+    if (!v) { v = smallThing(shape, color); smalls.set(shape + color, v) }
+    return v
+  }
+  const make = (look: LootLook) => {
+    const g = new THREE.Group(), item = new THREE.Mesh(shapeOf(look), itemMat)
+    g.add(item)
+    if (!look.plain) g.add(new THREE.Mesh(crateGeo, crateMat), new THREE.Mesh(beamGeo, beam(look.shape === 'med' ? '#9fffb5' : look.color)))
+    return { g, item, plain: look.plain, seen: 0 }
   }
   let frame = 0
   return {
     /** Adds new loot, removes what was picked up, and makes everything bob and turn. Far-away loot is not drawn. */
-    sync(list: { id: number; kind: 'med' | 'gun'; gun: string; x: number; z: number }[], colorOf: (gun: string) => string, t: number, px: number, pz: number) {
+    sync<T extends { id: number; x: number; z: number; y?: number }>(list: T[], lookOf: (p: T) => LootLook, t: number, px: number, pz: number) {
       frame++
       for (const p of list) {
         let v = live.get(p.id)
-        if (!v) { v = make(p.kind, colorOf(p.gun)); v.g.position.set(p.x, 0, p.z); scene.add(v.g); live.set(p.id, v) }
+        if (!v) { v = make(lookOf(p)); v.g.position.set(p.x, p.y ?? 0, p.z); scene.add(v.g); live.set(p.id, v) }
         v.seen = frame
-        v.g.visible = Math.abs(p.x - px) < 1100 && Math.abs(p.z - pz) < 1100
+        // Things on a floor are too small to see from far away.
+        const far = v.plain ? 480 : 1100
+        v.g.visible = Math.abs(p.x - px) < far && Math.abs(p.z - pz) < far
         if (!v.g.visible) continue
-        v.item.rotation.y = t * 0.9 + p.id; v.item.position.y = 26 + Math.sin(t * 2 + p.id) * 3
+        v.item.rotation.y = t * 0.9 + p.id; v.item.position.y = (v.plain ? 13 : 26) + Math.sin(t * 2 + p.id) * (v.plain ? 1.5 : 3)
       }
       for (const [id, v] of live) if (v.seen !== frame) { scene.remove(v.g); live.delete(id) }
     },
     /** One of every kind, so their look can be prepared before the game starts. */
-    samples(colors: string[]) { const g = new THREE.Group(); g.add(make('med', '').g, ...colors.map((c) => make('gun', c).g)); return g },
+    samples(colors: string[]) { const g = new THREE.Group(); g.add(make({ shape: 'med', color: '', plain: false }).g, ...colors.map((c) => make({ shape: 'gun', color: c, plain: false }).g)); return g },
   }
 }
 
@@ -719,14 +780,14 @@ export function makeBullets(scene: THREE.Scene, max = 120) {
   const mine = new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff3c8').multiplyScalar(3), fog: false }), theirs = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff9d8c').multiplyScalar(3), fog: false })
   const pool = Array.from({ length: max }, () => { const m = new THREE.Mesh(geo, mine); m.visible = false; scene.add(m); return m })
   return {
-    sync(list: { x: number; z: number; vx: number; vz: number; from: number }[]) {
+    sync(list: { x: number; y: number; z: number; vx: number; vy: number; vz: number; from: number }[]) {
       pool.forEach((m, i) => {
         const b = list[i]
         m.visible = !!b
         if (!b) return
         const sp = Math.hypot(b.vx, b.vz), len = Math.min(60, sp * 0.02)
         m.material = b.from === -2 ? mine : theirs
-        m.position.set(b.x - (b.vx / sp) * len * 0.5, 46, b.z - (b.vz / sp) * len * 0.5); m.rotation.set(0, Math.atan2(b.vx, b.vz), 0); m.scale.set(1, 1, len)
+        m.position.set(b.x - (b.vx / sp) * len * 0.5, b.y - (b.vy / sp) * len * 0.5, b.z - (b.vz / sp) * len * 0.5); m.rotation.set(-Math.atan2(b.vy, sp), Math.atan2(b.vx, b.vz), 0, 'YXZ'); m.scale.set(1, 1, len)
       })
     },
   }
@@ -739,12 +800,14 @@ export function makeViewModel(camera: THREE.Camera, jacket: string) {
   const metal = new THREE.MeshStandardMaterial({ color: '#2a2630', metalness: 0.75, roughness: 0.3 })
   const gun = new THREE.Group(); gun.position.set(5, -7, -20)
   const body = new THREE.Mesh(new THREE.BoxGeometry(3, 4, 18), metal), muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 8, 10), metal)
-  muzzle.rotation.x = Math.PI / 2; muzzle.position.set(0, 0.8, -12); gun.add(body, muzzle)
+  muzzle.rotation.x = Math.PI / 2; muzzle.position.set(0, 0.8, -12); const flash = makeFlash(); flash.position.set(0, 0.8, -18); flash.scale.setScalar(0.7); gun.add(body, muzzle, flash)
   const armR = new THREE.Mesh(new THREE.CapsuleGeometry(2.6, 14, 4, 10), cloth); armR.position.set(9, -11, -10); armR.rotation.set(Math.PI / 2.4, 0, 0.3)
   const armL = new THREE.Mesh(new THREE.CapsuleGeometry(2.6, 16, 4, 10), cloth); armL.position.set(-2, -11, -16); armL.rotation.set(Math.PI / 2.3, 0, -0.7)
   const hand = new THREE.Mesh(new THREE.SphereGeometry(2.4, 12, 8), skin); hand.position.set(4, -9, -27)
   g.add(gun, armR, armL, hand)
+  // Half as big and half as far away looks the same, but does not reach into walls you stand against.
+  g.scale.setScalar(0.5)
   g.visible = false
   camera.add(g)
-  return { group: g, gun }
+  return { group: g, gun, flash }
 }
